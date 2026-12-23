@@ -760,7 +760,7 @@ function miniSync() {
     for (let c = 1; c <= n; c++) { const w = (W - gap * (c - 1)) / c; if (w < 150) break; const rows = Math.ceil(n / c), h = Math.min(w / 2.4, cap, (avail - gap * (rows - 1)) / rows); if (h > best.h + .5 || (h >= best.h - .5 && rows < Math.ceil(n / best.c))) best = { h: Math.max(h, best.h), c }; }
     const h = Math.max(40, Math.floor(best.h)), w = (W - gap * (best.c - 1)) / best.c, mi = Math.max(24, Math.min(60, Math.round(h * .62)));
     box.classList.add("fit"); box.style.setProperty("--mc", best.c); box.style.setProperty("--mh", h + "px"); box.style.setProperty("--mi", mi + "px");
-    box.style.setProperty("--mf", Math.max(14, Math.min(30, Math.round(h * .3), Math.floor((w - mi - 48) / 6.6))) + "px");
+    box.style.setProperty("--mf", Math.max(12, Math.min(23, Math.round(h * .24), Math.floor((w - mi - 48) / 6.6))) + "px");
   };
   if (on) {
     const top = () => box.getBoundingClientRect().top;
