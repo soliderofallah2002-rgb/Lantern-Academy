@@ -14,7 +14,7 @@
 .psCm::before{content:'Teacher: ';font-weight:700}
 .psCm.on{position:absolute;z-index:4;margin:0;padding:0;background:none;border:0;border-radius:0;display:flex;align-items:center;overflow:hidden;line-height:1.1;pointer-events:none}
 .psCm.on::before{content:none}
-.psStampBg{position:absolute;z-index:3;background:rgba(255,255,255,.82);pointer-events:none}
+.psStampBg{position:absolute;z-index:3;background:#fff;pointer-events:none}
 .psStamp{position:absolute;z-index:4;pointer-events:none;mix-blend-mode:multiply;opacity:.88;object-fit:contain;filter:saturate(1.1)}
 .psStampB{position:absolute;right:14px;top:64px;width:128px;z-index:4;pointer-events:none;mix-blend-mode:multiply;opacity:.88}
 @keyframes psGo{0%,100%{box-shadow:0 0 0 0 rgba(255,138,0,.7)}50%{box-shadow:0 0 0 10px rgba(255,138,0,0)}}`;

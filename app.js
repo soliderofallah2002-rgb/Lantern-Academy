@@ -5126,7 +5126,7 @@ function schForm(S) {
     <div class="row"><button class="btn" id="sfGo">${S ? 'Save' : 'Create my madrasah'}</button></div>
     ${S ? '' : `<h3>Or join another teacher's madrasah</h3><div class="row"><input type="text" id="sCode" placeholder="Madrasah code from the other teacher" autocapitalize="characters" autocomplete="off"><button class="btn alt" id="sJoin">Join with this code</button></div>`}`;
   const show = () => { $('#pvLogo').innerHTML = pic.logo ? `<img src="${pic.logo}" alt="">` : '<span class="note">None</span>';
-    $('#pvStamp').innerHTML = `<img src="${pic.stamp || genStamp($('#sfName').value, store.get('tchName', ''))}" alt="">`; };
+    $('#pvStamp').innerHTML = `<img src="${pic.stamp || 'img/stamp.png'}" alt="">`; };
   show(); $('#sfName').oninput = show;
   const err = (m) => { $('#sfErr').textContent = m; };
   if ($('#sfBack')) $('#sfBack').onclick = () => { TC.mode = ''; tchRender(); }; if ($('#tOut')) $('#tOut').onclick = tchOut;
