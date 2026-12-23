@@ -411,7 +411,7 @@ function psPage(p) {   // the date the last āyah on page p was passed, if all o
 }
 async function psLoad(force) {   // this pupil's passes, copied onto their SchoolTilaawah record by Fruitful Deeds
   if (!CLS.cid || !CLS.sid || !FBS.kid) return;
-  if (!force && Date.now() - store.get('psAt', 0) < 20 * 60000) return;
+  if (!force && Date.now() - store.get('psAt', 0) < 3 * 60000) return;
   store.set('psAt', Date.now());
   try { const k = fsO(await fsReq('kid', 'GET', `/tclasses/${CLS.cid}/students/${CLS.sid}`)); const v = k.ps ? JSON.parse(k.ps) : null;
     if (JSON.stringify(v) !== JSON.stringify(PS)) { PS = v; store.set('passes', v); psBuild(); if (IMGM()) paint13(); if (rvLocked()) { rvSync(); if ($('#sPlan') && $('#sPlan').classList.contains('open')) showRv(); } } } catch (e) {}
@@ -4190,7 +4190,7 @@ async function qrSvg(text) { await lib('lib/qrcode.js'); const q = window.qrcode
 let clsPushT = 0;
 function clsSoon() { if (!fbOn() || (!CLS.cid && !tchIn().length && !FBS.tch) || clsPushT) return; const wait = Math.max(15000, (store.get('clsAt', 0) || 0) + 600000 - Date.now()); clsPushT = setTimeout(() => { clsPushT = 0; clsPush(); }, wait); }   // at most every 10 minutes
 document.addEventListener('visibilitychange', () => { if (document.hidden && clsPushT) { clearTimeout(clsPushT); clsPushT = 0; clsPush(); } if (!document.hidden) psLoad(); });
-setTimeout(() => psLoad(), 4000);
+setTimeout(() => psLoad(), 1500);
 const tchIn = () => store.get('tchIn', []);   // [{ cid, sid }] — classes whose league shows the teacher's own reading
 // the teacher's own line in their classes' leagues: found again from the server on any device they sign in on
 // (it used to be remembered only on the device where "show me in the league" was ticked)

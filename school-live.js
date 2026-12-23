@@ -3,12 +3,14 @@
 (function () {
   var F = (window.SCHOOL || {}).firebase || {}, on = !!(F.apiKey && F.projectId), cbs = [];
   var J = function (k, d) { try { var v = JSON.parse(localStorage.getItem(k)); return v == null ? d : v; } catch (e) { return d; } }, put = function (k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} };
+  // a pupil's own lettering, chosen on their page in Fruitful Deeds ('u' = Uthmani / 15-line, 'i' = IndoPak): it comes before the school's setting
+  var own = function () { return (J('la.cls', {}).cid && J('la.passes', {}).qf) || ''; }, QF = own();
   var C = J('la.live', {}), blobs = {}, asked = {};   // { ip: 1, rv: time of the newest recording, x: { qd: {key: time}, br: {}, ar: {} } }
   var url = function (p) { return 'https://firestore.googleapis.com/v1/projects/' + F.projectId + '/databases/(default)/documents/' + p + '?key=' + F.apiKey; };
   var get = function (p) { return fetch(url(p)).then(function (r) { if (r.status === 404) return {}; if (!r.ok) throw new Error('live ' + r.status); return r.json(); }).then(function (d) { var o = {}, f = d.fields || {}; for (var k in f) o[k] = 'integerValue' in f[k] ? +f[k].integerValue : 'doubleValue' in f[k] ? f[k].doubleValue : f[k].stringValue; return o; }); };
   var sw = function () { return !!(navigator.serviceWorker && navigator.serviceWorker.controller); };
   var Live = window.Live = {
-    get ip() { return C.ip === 1; },
+    get ip() { return QF ? QF === 'i' : C.ip === 1; },
     at: function (b, k) { return (((C.x || {})[b]) || {})[k] || 0; },
     // the address to play: the owner's recording if there is one (the page's worker fetches it once and keeps it), else the usual file
     src: function (b, k, file) {
@@ -29,7 +31,7 @@
   };
   if (!on) return;
   get('appcfg/pub').then(function (d) {
-    var ip = d.font === 'indopak' ? 1 : 0, ch = (C.ip || 0) !== ip, rv = d.rv || 0;
+    var ip = d.font === 'indopak' ? 1 : 0, ch = !QF && (C.ip || 0) !== ip, rv = d.rv || 0;
     C.ip = ip;
     if (rv === (C.rv || 0)) { put('la.live', C); if (ch) cbs.forEach(function (f) { f(true); }); return; }
     return Promise.all(['qd', 'br', 'ar', 'du'].map(function (b) { return get('recidx/' + b); })).then(function (r) {

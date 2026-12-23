@@ -567,7 +567,8 @@
         const nw = H.nw ? tag(H.nw.items, `New juz · Juz ${H.nw.j}`) : [];
         if (H.nw || H.lq.length || H.op.length) rv = { h: 1, d: H.days.map((d) => [...nw, ...(d.last ? tag(d.last.items, `Last juz · Juz ${d.last.j}${app.partName(4, d.last.i)}`) : []), ...(d.old ? tag(d.old.items, `Old hifdh · Juz ${d.old.j}${app.partName(d.old.k, d.old.i)}`) : [])]) };
       } else { const R = app.revision ? app.revision(p, app.revDays ? app.revDays(p) : (p.rev14 ? 14 : 7)) : null; if (R && R.days && R.days.length && R.total) rv = { d: R.days.map((d) => d.items.map((it) => [it.s, it.a, it.b])) }; } } catch (e) { }
-    return { t, mt, rt, sd, rv, qd: !!(p.lv && p.lv.q && p.lv.q.on) };   // qd: the Qaaidah is switched on (unlocks the Qaaidah games)
+    return { t, mt, rt, sd, rv, qd: !!(p.lv && p.lv.q && p.lv.q.on), ...(p.qf ? { qf: p.qf } : {}) };   // qf: this pupil's own Qaaidah lettering ('u' 15-line, 'i' IndoPak)
+    // qd: the Qaaidah is switched on (unlocks the Qaaidah games)
   }
   async function psMap(force) {   // tracker pupil → their SchoolTilaawah record
     const m = jget(PMK); if (!force && m.at && Date.now() - m.at < DAY) return m.v || {};
@@ -578,6 +579,7 @@
     for (const st of sts) { if (st.fd) add(st.fd, st.src); if (st.tp) add(st.tp.id, st.src); }
     jset(PMK, { at: Date.now(), v }); return v;
   }
+  async function linked(pid) { if (!S?.rt) return false; let m = await psMap(); if (!m[pid]) m = await psMap(true); return !!m[pid]; }   // has this pupil a SchoolTilaawah record?
   let psBusy = false;
   let psErr = '';
   async function psPush(pids, force) {   // send the passes that changed since last time
@@ -670,5 +672,5 @@
     const d = obj(await fs('GET', `/schools/${c.sid}/classes/${c.id}`)); try { return d.rel ? JSON.parse(d.rel) : {}; } catch (e) { return {}; }
   }
   setInterval(button, 1500); addEventListener('load', () => setTimeout(button, 800));
-  window.TILAAWAH_READING = { learnRel, learnTopics: topics, learnAward, topicsBox, changed, psPush, psOf, open, classLeague, schoolLeague, adminCard, pruneLeague };
+  window.TILAAWAH_READING = { learnRel, learnTopics: topics, learnAward, topicsBox, changed, linked, psPush, psOf, open, classLeague, schoolLeague, adminCard, pruneLeague };
 })();

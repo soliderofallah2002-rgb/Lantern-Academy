@@ -1200,6 +1200,7 @@ function trackerBody(p) {
   <div class="grid2">
    <div class="card"><h3>Add a test result</h3>
     <div class="rtrk"><span>Also record for this pupil:</span><label class="sw"><input type="checkbox" data-lv="q" ${q.on ? "checked" : ""}>Qaaidah</label><label class="sw"><input type="checkbox" data-lv="b" ${lv.b?.on ? "checked" : ""}>Bridge to Qur'an</label><label class="sw"><input type="checkbox" data-lv="r" ${lv.r?.on ? "checked" : ""}>Qur'an recitation</label></div>
+    <div class="qfr" role="radiogroup" aria-label="Which Qaaidah this pupil sees"><span>Qaaidah in SchoolTilaawah:</span>${[["", "School setting", ""], ["u", "15-line", "cells"], ["i", "IndoPak", "cells-ip"]].map(([k, t, c]) => `<button type="button" role="radio" data-qf="${k}" aria-checked="${(p.qf || "") === k}" class="${(p.qf || "") === k ? "on" : ""}">${c ? `<img src="../bridge/${c}/01-08.webp" alt="">` : ""}${t}</button>`).join("")}</div>
     <div class="row"><label class="f">Test<select id="tty">${(() => { const on = { memo: 1, recit: lv.r?.on, qaidah: q.on, bridge: lv.b?.on }; const last = [...(p.tests || [])].filter(t => on[t.ty]).sort((a, b) => a.d < b.d ? -1 : a.d > b.d ? 1 : 0).pop(); const def = last ? last.ty : on.recit ? "recit" : on.qaidah ? "qaidah" : on.bridge ? "bridge" : "memo";
       return [["memo", "Memorisation"], ["recit", "Qur'an recitation"], ["qaidah", "Qaaidah"], ["bridge", "Bridge to Qur'an"]].filter(([k]) => on[k]).map(([k, t]) => `<option value="${k}" ${k === def ? "selected" : ""}>${t}</option>`).join(""); })()}</select></label><label class="f">Date<input type="date" id="tdate" value="${today()}"></label></div>
     <div class="row" id="tsurah"><label class="f grow">Surah<select id="tsu">${surahOpts(frontier(p)?.s || 114)}</select></label><label class="f">From verse<select id="ta"></select></label><label class="f">To verse<select id="tb"></select></label></div>
@@ -1284,6 +1285,12 @@ function wireTracker(p) {
   su.onchange = fillV; ty.onchange = showFor; fillV(); showFor();
   $("#tqp").onchange = () => boxes($("#tqp"), $("#tqb"));
   $$("[data-lv]").forEach(c => c.onchange = () => { saveLv(); setTimeout(renderTracker, 80); });
+  $$("[data-qf]").forEach(b => b.onclick = async () => {   // this pupil's own Qaaidah (and Bridge) lettering in SchoolTilaawah
+    const k = b.dataset.qf, first = p.first; if ((A.P[id]?.qf || "") === k) return;
+    await mutate(id, d => { if (k) d.qf = k; else delete d.qf; }); renderTracker();
+    let ok = true; try { ok = await window.TILAAWAH_READING.linked(id); } catch (e) { ok = null; }
+    toast(ok ? `Saved. ${first} sees it the next time they open the Qaaidah.` : ok === false ? `Saved, but ${first} isn't in a SchoolTilaawah class yet. It will be used once they are added.` : "Saved here, but SchoolTilaawah couldn't be reached. It will be sent later.", 5000);
+  });
   function saveLv() {
     const on = k => $(`[data-lv=${k}]`).checked;
     mutate(id, d => { const o = d.lv || {}; d.lv = { q: { pg: 1, bx: 0, ...(o.q || {}), on: on("q") }, b: { l: S.bridge[0] || "", ...(o.b || {}), on: on("b") }, r: { l: S.recit[0] || "", ...(o.r || {}), on: on("r") } }; });
