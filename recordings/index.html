@@ -16,6 +16,7 @@ main{display:grid;grid-template-columns:minmax(0,1fr) 380px;gap:16px;max-width:1
 #prog{max-width:1240px;margin:14px auto 0;padding:0 14px}#prog .in{background:#fff;border-radius:18px;padding:14px 16px;box-shadow:0 3px 14px #0002}#prog h2{margin:0;font-size:18px;font-weight:800}
 .ph{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;margin-bottom:10px}.ph span{flex:1 1 200px;font-size:14px;color:#6b5a80}
 #tabs{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin:0}#tabs button{text-align:left;background:#faf7ff;border:2px solid #e3d6f5;padding:9px 13px;color:#2a1840}#tabs button.on{background:#f1e6ff;border-color:#7b2fbe;color:#2a1840}#tabs b{display:flex;justify-content:space-between;font-weight:800}#tabs small,#les small{display:block;font-size:13px;color:#6b5a80}
+#bk{margin:10px 0 0;font-size:14px;color:#6b5a80}#bk.ok{color:#14703a}#bk.w{color:#a3380b}
 .mt{display:block;height:9px;border-radius:9px;background:#e6dcf3;overflow:hidden;margin:6px 0 4px}.mt i{display:block;height:100%;background:#1f8a4c;border-radius:9px}
 #lesD{margin-top:12px}#lesD summary{cursor:pointer;color:#5b1f99;padding:4px 0}#les{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:8px;max-height:300px;overflow:auto;padding:4px 2px}#les button{text-align:left;font-size:14px;line-height:1.25;padding:8px 11px;border-radius:12px;background:#faf7ff;color:#2a1840;border:2px solid #e3d6f5}#les button.on{border-color:#7b2fbe}#les button.ok{background:#e9f7ee;border-color:#1f8a4c}#les .mt{height:6px;margin:5px 0 3px}
 #wv{display:block;width:100%;height:86px;background:#faf7ff;border-radius:12px;margin-top:10px;touch-action:none;cursor:ew-resize}#cl{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-top:8px;font-size:14px}#cl button{padding:5px 12px;min-height:38px;font-size:14px}#cl button.on{background:#7b2fbe;color:#fff}
@@ -26,7 +27,7 @@ main{display:grid;grid-template-columns:minmax(0,1fr) 380px;gap:16px;max-width:1
 <div id="nf"><h2>Page not found</h2><p>There is nothing at this address.</p></div>
 <div id="app" hidden>
 <header><h1>🎙 Recordings</h1><button id="home">Back to Fruitful Deeds</button></header>
-<section id="prog"><div class="in"><div class="ph"><h2>Your progress</h2><span id="tot" role="status"></span><button id="bTodo" class="p">Go to the next one to record</button></div><div id="tabs"></div><details id="lesD"><summary>Progress for each lesson</summary><div id="les"></div></details></div></section>
+<section id="prog"><div class="in"><div class="ph"><h2>Your progress</h2><span id="tot" role="status"></span><button id="bTodo" class="p">Go to the next one to record</button></div><div id="tabs"></div><p id="bk" role="status"></p><details id="lesD"><summary>Progress for each lesson</summary><div id="les"></div></details></div></section>
 <main><div><div class="top"><select id="sel" aria-label="Page or topic"></select><span class="cnt" id="cnt"></span></div><div id="pg"></div></div>
 <aside id="pan"><p id="pos"></p><div id="big"></div>
 <div class="row"><button id="bOld">▶ Original</button><button id="bNew">▶ Yours now</button></div>
@@ -66,7 +67,7 @@ main{display:grid;grid-template-columns:minmax(0,1fr) 380px;gap:16px;max-width:1
       for (const g of data.ar) g.it = await texts(g.L);
       for (const g of await (await fetch('same.json')).json()) for (const id of g) SAME[id] = g.filter((x) => x !== id);
       for (const b in data) data[b].forEach((g, i) => g.it.forEach((x) => { const id = b + '_' + x.k; (LOC[id] ||= []).push({ b, i, x }); }));
-      msg(''); tab(BK[location.hash.slice(1)] ? location.hash.slice(1) : 'qd');
+      msg(''); tab(BK[location.hash.slice(1)] ? location.hash.slice(1) : 'qd'); backup(true);
     } catch (e) { msg('Could not load: ' + (e.message || e), 1); }
   }
   async function freshIdx(b) { const d = await db.doc('recidx/' + b).get(); try { IDX[b] = d.exists ? JSON.parse(d.data().j || '{}') : {}; } catch (e) { IDX[b] = {}; } }
@@ -91,8 +92,17 @@ main{display:grid;grid-template-columns:minmax(0,1fr) 380px;gap:16px;max-width:1
     $('#tot').textContent = `${D.toLocaleString()} of ${N.toLocaleString()} Qaaidah, Bridge and Arabic sounds are yours · ${(N - D).toLocaleString()} to go · ${today} done today`;
     $('#tabs').innerHTML = Object.keys(BK).map((b) => `<button data-b="${b}" class="${b === B ? 'on' : ''}" aria-pressed="${b === B}"><b><span>${BK[b]}</span><span>${pct(...T[b])}%</span></b>${bar(...T[b])}<small>${T[b][0]} of ${T[b][1]} · ${T[b][1] - T[b][0]} to go</small></button>`).join('');
     const y = $('#les').scrollTop; $('#les').innerHTML = G.map((g, i) => { const [d, n] = count(B, g.it); return `<button data-g="${i}" class="${i === gi ? 'on' : ''}${n && d === n ? ' ok' : ''}">${n && d === n ? '✓ ' : ''}${esc(g.t)}${bar(d, n)}<small>${d} of ${n}</small></button>`; }).join(''); $('#les').scrollTop = y;
-    $('#bTodo').disabled = busy || T[B][0] === T[B][1];
+    $('#bTodo').disabled = busy || T[B][0] === T[B][1]; backup();
   }
+  // ---- the backup on GitHub (made by itself every hour): what it holds, compared with what is recorded ----
+  const BKU = 'https://raw.githubusercontent.com/soliderofallah2002-rgb/Lantern-Academy/recordings-backup/manifest.json'; let BM = null;
+  async function backup(load) {
+    if (load) try { const r = await fetch(BKU + '?t=' + Date.now(), { cache: 'no-store' }); BM = r.ok ? await r.json() : r.status === 404 ? { sounds: {} } : null; } catch (e) { BM = null; }
+    let n = 0, wait = 0, first = Infinity; for (const b in BK) for (const k in IDX[b]) { n++; if (!BM || BM.sounds[b + '_' + k] !== IDX[b][k]) { wait++; first = Math.min(first, IDX[b][k]); } }
+    const late = wait && Date.now() - first > 5 * 36e5, el = $('#bk'); el.className = !BM || late ? 'w' : n && !wait ? 'ok' : '';
+    el.textContent = !BM ? 'The GitHub backup could not be checked just now.' : !n ? 'Your recordings will be backed up to GitHub every hour.' : !wait ? `✓ All ${n} recordings are backed up on GitHub.` : late ? `⚠ ${wait} of ${n} recordings have waited more than 5 hours for their GitHub backup. It may have stopped.` : `${n - wait} of ${n} recordings are backed up on GitHub. The other ${wait} go in the next hourly backup.`;
+  }
+  setInterval(() => { if (BM !== undefined && open && !document.hidden) backup(true); }, 10 * 6e4);
   const todo = (x) => need(B, x) && !IDX[B][x.k];
   async function next() {   // the next box without a recording, from here on, then round to the start
     for (let n = 0; n <= G.length; n++) { const i = (gi + n) % G.length, from = n ? 0 : li + 1, j = G[i].it.findIndex((x, q) => q >= from && (n < G.length || q <= li) && todo(x)); if (j >= 0) { if (i !== gi) await group(i); pick(j); return true; } }

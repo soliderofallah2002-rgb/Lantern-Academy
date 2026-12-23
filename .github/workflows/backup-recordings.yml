@@ -1,0 +1,44 @@
+name: Back up the recordings
+# Copies the owner's recordings from the school's database to the branch "recordings-backup", every hour.
+# Nothing is ever deleted there, and older versions of a sound stay in the branch's history.
+on:
+  schedule:
+    - cron: '23 * * * *'
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/backup-recordings.yml', '.github/backup_recordings.py']
+permissions:
+  contents: write
+concurrency:
+  group: backup-recordings
+jobs:
+  backup:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          path: site
+          sparse-checkout: |
+            .github
+            school-config.js
+          sparse-checkout-cone-mode: false
+      - uses: actions/checkout@v4
+        with:
+          path: backup
+          ref: recordings-backup
+      - name: Copy new recordings
+        run: python3 site/.github/backup_recordings.py site/school-config.js backup
+      - name: Save them
+        working-directory: backup
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git diff --cached --quiet && { echo "Nothing new."; exit 0; }
+          git commit -q -m "Recordings backup $(date -u +'%Y-%m-%d %H:%M') UTC"
+          git push origin HEAD:recordings-backup
+      - name: Report anything that could not be copied
+        run: |
+          if [ -f "$RUNNER_TEMP/failed" ]; then cat "$RUNNER_TEMP/failed"; exit 1; fi
