@@ -258,7 +258,7 @@ window.PDF = (() => {
         const cm = (p.cm || []).slice().reverse(); if (!cm.length) { doc.setTextColor(...GREY); doc.text("No comments yet.", 14, y); }
         for (const c of cm) { const lines = doc.splitTextToSize(`${new Date(c.t).toLocaleDateString("en-GB", { day: "numeric", month: "short" })}: ${c.x}`, W - 72); if (y + lines.length * 3.8 > H - 14) break; doc.text(lines, 14, y); y += lines.length * 3.8 + .8; } }
       // ---- the school's stamp, bottom right, at a slight angle like a real one
-      if (A.defStamp) { try { const ip = doc.getImageProperties(A.defStamp), sw = 46, sh = sw * ip.height / ip.width; doc.addImage(A.defStamp, "PNG", W - 14 - sw, H - 12 - sh, sw, sh, "stamp", "MEDIUM", 6); } catch (e) { } }
+      const stp = await A.stampOf(A.classes[p.cid]); if (stp) { try { const ip = doc.getImageProperties(stp), sw = 46, sh = sw * ip.height / ip.width; doc.addImage(stp, "PNG", W - 14 - sw, H - 12 - sh, sw, sh, "stamp_" + (p.cid || ""), "MEDIUM", 6); } catch (e) { } }
       doc.setFont("helvetica", "normal"); doc.setFontSize(7.5); doc.setTextColor(...GREY); doc.text(`Quraan and Behaviour tracker  |  Lantern Academy  |  ${dateLong}`, W / 2, H - 7, { align: "center" }); doc.setTextColor(...INK);
     }
     const fname = sel.length === 1 ? `Student report ${A.nm(sel[0])}.pdf` : `Student reports ${A.classes[A.cid]?.name || ""}.pdf`;

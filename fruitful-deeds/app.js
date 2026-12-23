@@ -485,7 +485,26 @@ async function boot() {
 }
 async function loadDefaultLogos() {
   const toData = async f => { try { const b = await (await fetch(f)).blob(); return await new Promise(r => { const fr = new FileReader(); fr.onload = () => r(fr.result); fr.readAsDataURL(b); }); } catch (e) { return null; } };
-  A.defLogoW = await toData("logo-banner.png"); try { A.defStamp = await toData("stamp.png"); } catch (e) { } A.defLogo = await toData("logo.png");
+  A.defLogoW = await toData("logo-banner.png"); A.defLogo = await toData("logo.png");
+}
+// ---------- each class has its teacher's stamp (school-config.js; or chosen, or uploaded, in Admin) ----------
+const STP = {}, stampPath = c => { const f = SCHOOL.stampFile(c?.name, c?.stamp); return /^data:/.test(f) ? f : "../" + f; };
+async function stampOf(c) {   // the class's stamp as picture data, for the reports
+  const f = stampPath(c); if (/^data:/.test(f)) return f; if (STP[f]) return STP[f];
+  try { const r = await fetch(f); if (!r.ok) return null; const b = await r.blob(); return STP[f] = await new Promise(ok => { const fr = new FileReader(); fr.onload = () => ok(fr.result); fr.onerror = () => ok(null); fr.readAsDataURL(b); }); } catch (e) { return null; }
+}
+A.stampOf = stampOf;
+async function stampPic(file) {   // a picture of a stamp → its ink only, cut to size, the paper made see-through
+  const u = URL.createObjectURL(file), im = new Image(); im.src = u; await im.decode(); const k = Math.min(1, 1400 / Math.max(im.width, im.height)), w = Math.round(im.width * k), h = Math.round(im.height * k), c = document.createElement("canvas"); c.width = w; c.height = h;
+  const x = c.getContext("2d"); x.fillStyle = "#fff"; x.fillRect(0, 0, w, h); x.drawImage(im, 0, 0, w, h); URL.revokeObjectURL(u); const D = x.getImageData(0, 0, w, h), d = D.data; let x0 = w, x1 = 0, y0 = h, y1 = 0, n = 0; const ink = [0, 0, 0], e = Math.ceil(Math.max(w, h) * .01);
+  for (let y = 0; y < h; y++) for (let q = 0; q < w; q++) { const i = (y * w + q) * 4, l = Math.min(d[i], d[i + 1], d[i + 2]), a = y < e || q < e || y >= h - e || q >= w - e ? 0 : Math.max(0, Math.min(1, (215 - l) / 130)); if (a > .9) { n++; for (let j = 0; j < 3; j++) ink[j] += d[i + j]; } if (a > .3) { x0 = Math.min(x0, q); x1 = Math.max(x1, q); y0 = Math.min(y0, y); y1 = Math.max(y1, y); } d[i + 3] = a * 255; }
+  if (!n || n > w * h * .6) throw new Error("not a stamp"); for (let i = 0; i < d.length; i += 4) for (let j = 0; j < 3; j++) d[i + j] = ink[j] / n; x.putImageData(D, 0, 0);
+  const W = x1 - x0 + 1, H = y1 - y0 + 1; for (let m = 640; m > 200; m *= .8) { const z = Math.min(1, m / Math.max(W, H)), o = document.createElement("canvas"); o.width = Math.round(W * z); o.height = Math.round(H * z); const g = o.getContext("2d"); g.imageSmoothingQuality = "high"; g.drawImage(c, x0, y0, W, H, 0, 0, o.width, o.height); const s = o.toDataURL("image/png"); if (s.length < 70000) return s; }
+  throw new Error("too big");
+}
+async function setStamp(cid, s) {   // here, and on the same class in SchoolTilaawah
+  await updDoc("classes/" + cid, { stamp: s }); let n = 0; try { n = await window.TILAAWAH_READING.setStamp(cid, s); } catch (e) { n = -1; }
+  toast(n > 0 ? "Saved. Reports have it now, and pupils get it the next time they open SchoolTilaawah." : n === 0 ? "Saved for reports. This class was not found in SchoolTilaawah, so nothing changed there." : "Saved for reports, but SchoolTilaawah could not be reached. Choose the stamp again later.", 6000); render();
 }
 function subscribeBrand() {
   A.db.doc("pub/brand").onSnapshot(s => { A.brand = s.exists ? s.data() : {}; paintBrand(); }, () => { });
@@ -1777,6 +1796,7 @@ function renderAdmin() {
   <div class="card"><h3>Classes</h3><div class="row"><input type="text" id="ncls" placeholder="e.g. Year 3 Maryam" class="grow"><button class="btn p" id="addcls">＋ Add class</button></div>
    <p class="muted">The year group is read from the class name (Reception, Year 1 … Year 6). Every pupil in a new class starts on 30 points.</p>
    ${C.map(c => `<div style="border:2px solid var(--line);border-radius:14px;padding:10px;margin:8px 0"><div class="row"><b class="grow">${esc(c.name)}</b><span class="chip">${YEARN[yearOf(c.name)]}</span></div>
+     <div class="row stpr"><img src="${esc(stampPath(c))}" alt="This class's stamp"><label class="f">Stamp<select data-stp="${esc(c.id)}">${(() => { const up = /^data:/.test(c.stamp || ""), now = up ? "up" : SCHOOL.stamps[c.stamp] ? c.stamp : SCHOOL.stampByName(c.name) || Object.keys(SCHOOL.stamps)[0]; return Object.entries(SCHOOL.stamps).map(([k, s]) => `<option value="${k}" ${k === now ? "selected" : ""}>${esc(s.n)}</option>`).join("") + (up ? `<option value="up" selected>Your uploaded stamp</option>` : "") + `<option value="new">Upload another stamp…</option>`; })()}</select></label></div>
     <div class="row" style="gap:6px;margin-top:6px"><button class="btn sm" data-c="up:${esc(c.id)}">⬆ Upload pupils</button><button class="btn sm" data-c="add:${esc(c.id)}">＋ Pupil</button><button class="btn sm" data-c="list:${esc(c.id)}">👀 Pupils</button><button class="btn sm" data-c="pdf:${esc(c.id)}">⬇ PDF list</button><button class="btn sm" data-c="ren:${esc(c.id)}">✏ Rename</button><button class="btn sm o" data-c="reset:${esc(c.id)}">↺ Reset to 30</button><button class="btn sm r" data-c="del:${esc(c.id)}">🗑 Delete</button></div></div>`).join("") || `<p class="muted">No classes yet.</p>`}</div>
   <div class="card"><h3>Teachers and teaching assistants</h3><p class="muted">Press <b>👑 Make admin</b> to give a teacher this Admin tab too. Adding someone makes their login. Give them the password shown; they can change it from the 👤 button.</p>
    <div class="row"><input type="text" id="tn" placeholder="Name" class="grow"><input type="email" id="te" placeholder="Email" class="grow"><button class="btn p" id="tadd">＋ Add</button></div>
@@ -1809,6 +1829,8 @@ function wireAdmin(C) {
   const v = $("#view"), S = A.set;
   const setS = patch => setDoc("adm/settings", { ...A.set, ...patch });
   $("#addcls").onclick = async () => { const n = $("#ncls").value.trim(); if (!n) return toast("Type a class name."); const id = uid(); await setDoc("classes/" + id, { name: n.slice(0, 40), created: Date.now(), lessonStart: Date.now(), groups: [] }); toast("Class added."); };
+  $$("[data-stp]").forEach(x => x.onchange = async () => { const cid = x.dataset.stp; if (x.value === "up") return; if (x.value !== "new") return setStamp(cid, x.value);
+    const f = await pickFile("image/png,image/jpeg,image/webp"); if (!f) return render(); try { await setStamp(cid, await stampPic(f)); } catch (e) { toast("Could not use that picture. Use a clear picture of the stamp on plain white paper.", 5000); render(); } });
   v.onclick = async e => {
     const t = e.target.closest("button"); if (!t) return; const k = t.dataset;
     if (k.c) {

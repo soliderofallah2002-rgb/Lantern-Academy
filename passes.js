@@ -21,7 +21,7 @@
   const date = (d) => { try { return new Date(d).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' }); } catch (e) { return d; } };
   const esc = (s) => String(s || '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
   // the teacher's stamp on every page / section a pupil has passed
-  const STAMP = (document.currentScript && document.currentScript.src ? new URL('img/stamp.png', document.currentScript.src).href : 'img/stamp.png');
+  const HERE = document.currentScript && document.currentScript.src, STAMP = () => { const f = window.SCHOOL && window.SCHOOL.myStamp ? window.SCHOOL.myStamp() : 'img/stamp.png'; return HERE && !/^data:/.test(f) ? new URL(f, HERE).href : f; };
   window.Passes = {
     comments(o) {   // the teacher's comment from Fruitful Deeds, written on the page (o.units(): [{ el, c, d, by, pos: [l, t, w, h] in % (optional) }])
       let us = []; try { us = o.units() || []; } catch (e) {}
@@ -38,7 +38,7 @@
       us.forEach((u, i) => {
         if (!u || !u.el) return;
         if (getComputedStyle(u.el).position === 'static') u.el.style.position = 'relative';
-        const im = document.createElement('img'); im.src = STAMP; im.alt = 'Passed'; im.title = 'Passed' + (u.d ? ' ' + date(u.d) : '');
+        const im = document.createElement('img'); im.src = STAMP(); im.alt = 'Passed'; im.title = 'Passed' + (u.d ? ' ' + date(u.d) : '');
         const rot = ((i * 37) % 13) - 6;
         if (u.box) { const [l, t, w, h] = u.box, bg = document.createElement('div'); bg.className = 'psStampBg'; bg.style.cssText = `left:${l + 0.25}%;top:${t + 0.2}%;width:${w - 0.5}%;height:${h - 0.4}%`; u.el.appendChild(bg); im.className = 'psStamp'; im.style.cssText = `left:${l + w * 0.04}%;top:${t + h * 0.06}%;width:${w * 0.92}%;height:${h * 0.88}%;transform:rotate(${rot}deg)`; }
         else { im.className = 'psStampB'; im.style.transform = `rotate(${rot}deg)`; }

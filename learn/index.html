@@ -614,7 +614,7 @@ h2{font-size:22px;color:var(--ink2);margin:22px 0 10px}
       if (pct > (P.best[L.id] || 0)) { P.best[L.id] = pct; saveP(); }
       if (ok) {
         const firstPass = !P.pass[L.id]; if (firstPass) { P.pass[L.id] = Date.now(); P.p += 10; P.sp[subjOf(L.id)] = (P.sp[subjOf(L.id)] || 0) + 10; saveP(); }
-        s.innerHTML = `<div class="win"><img class="stamp" src="../img/stamp.png" alt="Passed"><h2>Topic passed!</h2><p>${first} of ${total} right first time${firstPass ? ' · <b>+10 ⭐ bonus</b>' : ''}</p><button class="next" id="nx">Back to my topics</button></div>`; yay(); setTimeout(yay, 300);
+        s.innerHTML = `<div class="win"><img class="stamp" src="${esc(((f) => (/^data:/.test(f) ? '' : '../') + f)(window.SCHOOL.myStamp()))}" alt="Passed"><h2>Topic passed!</h2><p>${first} of ${total} right first time${firstPass ? ' · <b>+10 ⭐ bonus</b>' : ''}</p><button class="next" id="nx">Back to my topics</button></div>`; yay(); setTimeout(yay, 300);
         s.querySelector('#nx').onclick = () => { $('#pBack').click(); CUR = null; list(); };
       } else {
         s.innerHTML = `<div class="win"><div class="big">💪</div><h2>Nearly there!</h2><p>${first} of ${total} right first time — you need ${Math.ceil(total * 0.8)} to pass.<br>Practise the ones you found tricky, then try again.</p><button class="next" id="ag">Try the challenge again</button> <button class="next" id="nx" style="background:linear-gradient(#b388ff,#7b2ff7);box-shadow:0 5px 0 #4a1b9e">Practise first</button></div>`;

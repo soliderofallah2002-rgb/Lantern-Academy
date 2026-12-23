@@ -10,3 +10,24 @@ window.SCHOOL = {
   sync: null,                                   // null = people use the login the school gave them to sync their devices
   site: ''                                      // the website's address, ending in / (needed by the Android app)
 };
+
+// ---------- stamps: every class has its teacher's stamp ----------
+// The owner can choose another stamp for a class in Fruitful Deeds (Admin → Classes); until then a class named in "classStamps" has the
+// stamp given here (names are compared without spaces, "&" or "and"), and every other class has the first stamp of the list.
+window.SCHOOL.stamps = {
+  hasan: { n: 'Ustaadh Hasan', f: 'img/stamp.png' },
+  ahmadullah: { n: 'Ustaadh Ahmadullah', f: 'img/stamp-ahmadullah.png' }
+};
+window.SCHOOL.classStamps = { year56: 'ahmadullah' };
+// the stamp a class has by its name alone ('' = none of its own)
+window.SCHOOL.stampByName = function (name) { return window.SCHOOL.classStamps[String(name || '').toLowerCase().replace(/\band\b/g, '').replace(/[^a-z0-9]/g, '')] || ''; };
+// where the picture is (from the top of the website), or the picture itself when it was uploaded; chosen = what the owner chose for the class
+window.SCHOOL.stampFile = function (name, chosen, other) {
+  var S = window.SCHOOL.stamps; if (/^data:image\/png;base64,/.test(chosen || '')) return chosen;
+  var k = S[chosen] ? chosen : window.SCHOOL.stampByName(name); return k ? S[k].f : other || S.hasan.f;
+};
+// the stamp for the pupil using this device (their class's)
+window.SCHOOL.myStamp = function () {
+  var J = function (k) { try { return JSON.parse(localStorage.getItem(k)) || {}; } catch (e) { return {}; } }, c = J('la.cls'), t = J('la.clsStamp');
+  return window.SCHOOL.stampFile(c.cid ? c.cname : '', c.cid && t.cid === c.cid ? t.s : '', J('la.schLook').stamp);
+};

@@ -395,7 +395,7 @@ function diaryHTML(p) {
   if (PSG && PSG.cm && PSG.cm[p]) h += `<i class="dyC" style="left:${X(g.cm[0] + 110)};width:${X(g.cm[1] - g.cm[0] - 125)};top:${Y(DYG.box[0] + 6)};height:${Y(DYG.box[1] - DYG.box[0] - 12)}">${clsEsc(PSG.cm[p])}</i>`;
   // the stamp when every āyah on the page has been passed
   const st = psPage(p);
-  if (st) h += `<i class="dyS" style="left:${X(g.st[0])};width:${X(g.st[1] - g.st[0])};top:${Y(DYG.box[0])};height:${Y(DYG.box[1] - DYG.box[0])}"><img src="${clsEsc((schLook() || {}).stamp || 'img/stamp.png')}" alt="Passed"><small>${st}</small></i>`;
+  if (st) h += `<i class="dyS" style="left:${X(g.st[0])};width:${X(g.st[1] - g.st[0])};top:${Y(DYG.box[0])};height:${Y(DYG.box[1] - DYG.box[0])}"><img src="${clsEsc(window.SCHOOL.myStamp())}" alt="Passed"><small>${st}</small></i>`;
   return h;
 }
 const SOF = (g) => { let lo = 1, hi = 114; while (lo < hi) { const m = (lo + hi + 1) >> 1; if (VOFF[m] <= g) lo = m; else hi = m - 1; } return lo; };   // global āyah → surah
@@ -3936,7 +3936,7 @@ function reportCard(force) {
     const K = hzKnown(), have = (g) => K[g] || HZD.has(g) || MEM.has(g) || (PSG && PSG.m.has(g)) || SD.has(SOF(g)), pc = [];
     for (let j = 1; j <= 30; j++) { const a = juzStartG[j - 1], b = j < 30 ? juzStartG[j] : 6236; let n = 0; for (let g = a; g < b; g++) if (have(g)) n++; pc.push(n / (b - a)); }
     let got = []; for (let j = 1; j <= 30; j++) if (pc[j - 1] >= 1) got.push(j); if (HZ.dir !== 'fwd') got.reverse();
-    const nm = (opt.student || '').trim(), d = new Date(), LK = schLook() || {}, tch = LK.teacher || CLS.teacher || '', stampSrc = LK.stamp || (EDITION === 'school' ? 'img/stamp.png' : genStamp(LK.name || CLS.cname || '', tch));   // the school's own stamp
+    const nm = (opt.student || '').trim(), d = new Date(), LK = schLook() || {}, tch = LK.teacher || CLS.teacher || '', stampSrc = (EDITION === 'school' ? window.SCHOOL.myStamp() : LK.stamp || genStamp(LK.name || CLS.cname || '', tch));   // the school's own stamp
     const ov = document.createElement('div'); ov.id = 'rcOv';
     ov.innerHTML = `<div class="rc"><div class="rcHd">${LK.logo ? `<img src="${clsEsc(LK.logo)}" alt="">` : ''}<div class="rcT"><h1>Hifdth Report Card<span lang="ar">بطاقة الحفظ</span></h1><div>${LK.name ? clsEsc(LK.name) + ' · ' : ''}${d.toLocaleDateString(undefined, { day: 'numeric', month: 'long', year: 'numeric' })}</div></div><div class="rcName">${nm ? nm.replace(/[<&>]/g, '') : 'Student'}<small>Student</small></div></div>
       <div class="rcG">${JZN.map(([ar, en], i) => `<div class="bx" data-j="${i + 1}" style="animation-delay:${0.5 + i * 0.03}s"><b>Juz ${i + 1}</b><span class="ar" lang="ar">${ar}</span><i>${en}</i><span class="pb"><s style="width:${Math.round(pc[i] * 100)}%"></s></span></div>`).join('')}</div>
@@ -4258,7 +4258,7 @@ async function learnSync(force) {
   try {
     if (force || Date.now() - (store.get('relAt', 0)) > 10 * 60000) {
       if (!CLS.school) { const c = fsO(await fsReq('kid', 'GET', `/tclasses/${CLS.cid}`)); CLS.school = c.school || ''; store.set('cls', CLS); }
-      if (CLS.school) { const c = fsO(await fsReq('kid', 'GET', `/schools/${CLS.school}/classes/${CLS.cid}`)); let r = {}; try { r = JSON.parse(c.rel || '{}'); } catch (e) {} store.set('rel', r); store.set('relAt', Date.now()); }
+      if (CLS.school) { const c = fsO(await fsReq('kid', 'GET', `/schools/${CLS.school}/classes/${CLS.cid}`)); let r = {}; try { r = JSON.parse(c.rel || '{}'); } catch (e) {} store.set('rel', r); store.set('relAt', Date.now()); store.set('clsStamp', { cid: CLS.cid, s: c.stamp || '' }); }
       // how long pupils must read before Arabic and Islamic Studies open (set by the owner in Fruitful Deeds): 0 = always open, else 5, 10 or 15 minutes
       if (CLS.school) { try { const sc = fsO(await fsReq('kid', 'GET', `/schools/${CLS.school}`)), lm = sc.learnMin == null ? 15 : +sc.learnMin;
         if ([0, 5, 10, 15].includes(lm) && lm !== store.get('learnMin', 15)) { store.set('learnMin', lm); if (window.hubRefill) window.hubRefill(); } } catch (e) {} }
@@ -6140,7 +6140,7 @@ function buildGo() {
   const pc = (p) => p ? `<span class="pc">${p}%</span>` : '';
   $('#tS').innerHTML = NAMES.map((n, i) => { const p = share(VOFF[i + 1], i < 113 ? VOFF[i + 2] : 6236);
     const ok = psSurah(i + 1);   // passed at school: Ustaadh's stamp under the name, with the date
-    return `<button data-s="${i + 1}" ${fill(p)}><span class="n">${i + 1}</span><span>${n}<small>${VC[i]} āyāt · page ${PN(Q.sp[i])}${p ? ' · ' + pc(p) : ''}</small></span><span class="ar${ok ? ' psd' : ''}"><span class="arT">${AR[i]}</span>${ok ? `<span class="psSt"><img src="${clsEsc((schLook() || {}).stamp || 'img/stamp.png')}" alt="Passed"><small>${ok}</small></span>` : ''}</span></button>`; }).join('');
+    return `<button data-s="${i + 1}" ${fill(p)}><span class="n">${i + 1}</span><span>${n}<small>${VC[i]} āyāt · page ${PN(Q.sp[i])}${p ? ' · ' + pc(p) : ''}</small></span><span class="ar${ok ? ' psd' : ''}"><span class="arT">${AR[i]}</span>${ok ? `<span class="psSt"><img src="${clsEsc(window.SCHOOL.myStamp())}" alt="Passed"><small>${ok}</small></span>` : ''}</span></button>`; }).join('');
   $('#tJ').innerHTML = JUZ.map((j, i) => { const p = share(juzStartG[i], i < 29 ? juzStartG[i + 1] : 6236);
     return `<button data-j="${i}" ${fill(p)}>Juz ${i + 1}<br><small class="note">p. ${PN(j[2])}</small>${p ? '<br>' + pc(p) : ''}</button>`; }).join('');
   const wk = manzilWeek();

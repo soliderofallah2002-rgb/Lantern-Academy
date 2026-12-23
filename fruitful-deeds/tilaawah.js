@@ -271,6 +271,11 @@
     for (const id in map) if (map[id] === c.id && cls[id]) return id;
     return Object.keys(cls).find((id) => norm(cls[id].name) === norm(c.name)) || null;
   }
+  async function setStamp(fdId, s) {   // the class's stamp, kept with its SchoolTilaawah class; returns how many classes were found
+    const Sc = await findSchool(true); let n = 0;
+    for (const c of Sc.classes) if (trackerClassOf(c) === fdId) { await fs('PATCH', `/schools/${c.sid}/classes/${c.id}?updateMask.fieldPaths=stamp&currentDocument.exists=true`, { fields: { stamp: { stringValue: s } } }); n++; }
+    return n;
+  }
   // ---------- deleting a class or a pupil from SchoolTilaawah (after confirming), like the app's own league ----------
   const BIN = (a, v, t) => `<button class="lgDel" data-${a}="${esc(v)}" title="${esc(t)}" aria-label="${esc(t)}"><svg viewBox="0 0 24 24"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 12a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2l1-12M9 7V4h6v3" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>`;
   const delOk = (p) => fs('DELETE', p).catch((e) => { if (e.code !== 404) throw e; });
@@ -672,5 +677,5 @@
     const d = obj(await fs('GET', `/schools/${c.sid}/classes/${c.id}`)); try { return d.rel ? JSON.parse(d.rel) : {}; } catch (e) { return {}; }
   }
   setInterval(button, 1500); addEventListener('load', () => setTimeout(button, 800));
-  window.TILAAWAH_READING = { learnRel, learnTopics: topics, learnAward, topicsBox, changed, linked, psPush, psOf, open, classLeague, schoolLeague, adminCard, pruneLeague };
+  window.TILAAWAH_READING = { learnRel, learnTopics: topics, learnAward, topicsBox, setStamp, changed, linked, psPush, psOf, open, classLeague, schoolLeague, adminCard, pruneLeague };
 })();
