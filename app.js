@@ -5004,7 +5004,7 @@ async function tchRender() {
     <h3>Classes</h3><div id="tList" class="nameList">${cls.map((c) => `<button class="nm" data-id="${clsEsc(c.id)}">${clsEsc(c.name)}<small>${cidShow(c.id)}</small></button>`).join('') || '<p class="note">No classes yet — make your first one below.</p>'}</div>
     <div class="row"><input type="text" id="tCls" placeholder="New class name, e.g. Year 4 Hifdth"><button class="btn" id="tMake">Make class</button></div><p class="note err" id="tErr"></p>
     <div${window.SCHOOL.tracker ? '' : ' hidden'}><div class="row"><label class="btn alt" id="tImpB">Import classes from Fruitful Deeds<input type="file" id="tImp" accept=".json,application/json" hidden></label></div>
-    <p class="note">Choose the master export (backup) file from Fruitful Deeds. Each class and its children are added with their fruit, as first name and the initial of the second name. Importing the file again only adds the new children.</p></div>
+    <p class="note">Choose the master export (backup) file from Fruitful Deeds. Each class and its children are added with their fruit, with their full name. Importing the file again adds the new children and changes shortened names (Aisha K.) to full ones.</p></div>
     ${cls.length > 1 ? `<h3>Message to several classes</h3><p class="note">Tap the classes to send it to. Shown at the top of the class league on every student's phone in those classes.</p>
     <div id="tMcl" class="nameList mcl"><button class="nm mAll" data-all="1">All classes<small>Select every class</small></button>${cls.map((c) => `<button class="nm" data-mc="${clsEsc(c.id)}" aria-pressed="false">${clsEsc(c.name)}<small>${c.msg ? 'Has a message' : 'No message'}</small></button>`).join('')}</div>
     <textarea id="tMm" rows="3" maxlength="400" placeholder="e.g. So for such a reward, let everyone race to compete. (83:26)"></textarea>
@@ -5146,8 +5146,9 @@ function schForm(S) {
   if ($('#sJoin')) $('#sJoin').onclick = async () => { const id = cidOf($('#sCode').value); if (!id) return err('That code is not complete — it has 12 letters and numbers.');
     try { await fsReq('tch', 'GET', `/schools/${id}`); TC.sid = id; store.set('tchSch', id); TC.mode = ''; tchRender(); } catch (e) { err(e.code === 404 || e.code === 403 ? 'No madrasah with that code — check it with the teacher who made it.' : e.message); } };
 }
-// Fruitful Deeds master export → classes and children (first name + initial, with their fruit). Already-imported children are skipped.
-const fdNm = (p) => { const f = String(p.first || '').trim().split(/\s+/)[0] || '', l = String(p.last || '').trim(); return (f + (l ? ' ' + l[0].toUpperCase() + '.' : '')).slice(0, 40); };
+// Fruitful Deeds master export → classes and children (full names, with their fruit). Already-imported children are skipped.
+const fdNm = (p) => `${p.first || ''} ${p.last || ''}`.trim().replace(/\s+/g, ' ').slice(0, 40);
+const fdSh = (p) => { const f = String(p.first || '').trim().split(/\s+/)[0] || '', l = String(p.last || '').trim(); return (f + (l ? ' ' + l[0].toUpperCase() + '.' : '')).slice(0, 40); };   // how names were shortened before: still recognised
 const fdKey = (n) => String(n || '').toLowerCase().replace(/[^a-z0-9]/g, '');
 const fdId = (pid) => ('F' + String(pid).replace(/[^A-Za-z0-9_-]/g, '')).slice(0, 60);
 async function fdImport(file, sid) {
@@ -5174,10 +5175,12 @@ async function fdImport(file, sid) {
             await fsPatch('tch', `/schools/${sid}/classes/${id}`, { name: c.name, teacher: store.get('tchName', '') });
             mc = { id, name: c.name, school: sid, fd: c.id }; TC.cls.push(mc); nc++;
           }
-          const have = await fsList('tch', `/tclasses/${mc.id}/students`), ids = new Set(have.map((k) => k.id)), fds = new Set(have.map((k) => k.fd).filter(Boolean)), names = new Set(have.map((k) => fdKey(k.name)));
+          const have = await fsList('tch', `/tclasses/${mc.id}/students`), ids = new Set(have.map((k) => k.id)), fds = new Set(have.map((k) => k.fd).filter(Boolean)), names = new Set(have.map((k) => fdKey(k.name))), typed = new Set(have.filter((k) => !k.fd).map((k) => fdKey(k.name)));
           for (const p of c.kids) {
             const n = fdNm(p), did = fdId(p.id);
-            if (ids.has(did) || fds.has(p.id) || names.has(fdKey(n))) { skip++; continue; }
+            const was = have.find((k) => k.id === did || k.fd === p.id);
+            if (was && fdKey(was.name) === fdKey(fdSh(p)) && was.name !== n) { msg(`${c.name}: ${n}…`); await fsPatch('tch', `/tclasses/${mc.id}/students/${was.id}`, { name: n }); }   // a name shortened by an earlier import
+            if (ids.has(did) || fds.has(p.id) || names.has(fdKey(n)) || typed.has(fdKey(fdSh(p)))) { skip++; continue; }
             msg(`${c.name}: adding ${n}…`);
             try { await fsReq('tch', 'POST', `/tclasses/${mc.id}/students`, fsF({ name: n, dev: '', m: '', mem: 0, rd: 0, up: 0, fruit: String(p.fruit || ''), fd: String(p.id) }), '?documentId=' + did); nk++; names.add(fdKey(n)); }
             catch (e) { if (e.code === 409) skip++; else throw e; }

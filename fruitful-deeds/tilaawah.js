@@ -250,15 +250,16 @@
   const setMap = (m) => { try { localStorage.setItem(MAPK, JSON.stringify(m)); } catch (e) { } };
 
   // Fruitful Deeds pupils who are not in SchoolTilaawah yet (or haven't joined) are added to the league with 0, as
-  // "First L." with their fruit — the same way SchoolTilaawah's import names them.
-  const fdNm = (p) => { const f = String(p.first || '').trim().split(/\s+/)[0] || '', l = String(p.last || '').trim(); return (f + (l ? ' ' + l[0].toUpperCase() + '.' : '')).slice(0, 40); };
+  // their full name with their fruit — the same way SchoolTilaawah's import names them.
+  const fdNm = (p) => `${p.first || ''} ${p.last || ''}`.trim().replace(/\s+/g, ' ').slice(0, 40);
+  const fdSh = (p) => { const f = String(p.first || '').trim().split(/\s+/)[0] || '', l = String(p.last || '').trim(); return (f + (l ? ' ' + l[0].toUpperCase() + '.' : '')).slice(0, 40); };   // how names were shortened before: still recognised
   async function trackerPupils(force) { return (await cached('fdp', 60000, async () => (await A().db.collection('pupils').get()).docs.map((d) => ({ id: d.id, ...d.data() })), force)).v; }
   function withTracker(kids, tps) {
     const out = kids.map((k) => ({ ...k })), used = new Set();
     for (const p of tps.slice().sort((a, b) => fdNm(a).localeCompare(fdNm(b)))) {
-      const full = norm(`${p.first} ${p.last}`), short = norm(fdNm(p)), free = (k) => !used.has(k) && !k.teacher;
+      const full = norm(`${p.first} ${p.last}`), short = norm(fdSh(p)), free = (k) => !used.has(k) && !k.teacher;
       const k = out.find((k) => free(k) && (k.fd === p.id || k.id === 'F' + p.id)) || out.find((k) => free(k) && (norm(k.name) === full || norm(k.name) === short));
-      if (k) { used.add(k); if (!k.fruit) k.fruit = p.fruit; continue; }
+      if (k) { used.add(k); if (!k.fruit) k.fruit = p.fruit; if (norm(k.name) === short) k.name = fdNm(p); continue; }
       const n = { id: 'fd:' + p.id, name: fdNm(p), fruit: p.fruit || '', m: '', rd: 0, mem: 0, fdOnly: true }; out.push(n); used.add(n);
     }
     return out;

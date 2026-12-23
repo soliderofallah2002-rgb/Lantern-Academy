@@ -633,7 +633,7 @@ function renderClass() {
   $("#tools").querySelectorAll("[data-a]").forEach(b => b.onclick = e => classAction(b.dataset.a, e));
   renderTilesOnly(); if (fs) fitTiles();
 }
-function shortName(p) { const l = String(p.last || "").trim(); return `${p.first}${l ? " " + l[0].toUpperCase() + "." : ""}`; }
+function shortName(p) { return nm(p); }   // names are shown in full
 function tileSig(p, cr) { return JSON.stringify([pts(p), p.fruit, p.first, p.last, p.absent, readThisWeek(p), weeksUnread(p), cr, A.sel.has(p.id), A.selMode, (p.cm || []).length > 0]); }
 function tileHTML(p, cr) {
   const v = pts(p), lv = R.levelOf(v), wx = wxOf(v), read = readThisWeek(p), wu = weeksUnread(p);
@@ -648,7 +648,7 @@ function tileHTML(p, cr) {
    ${crown}${ros}<div class="in wx w-${wx}" style="--d:${(p.id.charCodeAt(0) % 10) / 10}s">${top ? `<i class="castles" style="height:${Math.round(cs * 56 * (120 + mg) / 120)}%;background-image:${R.mosqueUrl(p.fruit, mg)}"></i>` : ""}${v >= 60 ? `<i class="bunt"></i>` : ""}${v >= 1300 ? PLANE_HTML.replace('class="plane"', `class="plane" style="--pd:${-((p.id.charCodeAt(0) * 7 + p.id.length * 3) % 9)}s"`) : ""}${fw}
    <span class="ck">✓</span><button class="ab" data-ab="1" title="${p.absent ? "Mark present" : "Mark absent"}" aria-label="${p.absent ? "Mark present" : "Mark absent"}">${R.TOOL.away}</button>
    <button class="fr ${mood}" data-fr="1" aria-label="Open ${esc(nm(p))}">${R.fruit(p.fruit)}</button>
-   <div class="nm"><span>${esc(shortName(p))}</span>${(p.cm || []).length ? `<i title="Has comments">${R.TOOL.bubble}</i>` : ""}</div><div class="pt ${v < 0 ? "neg" : ""}">${v}</div>
+   <div class="nm${nm(p).length > 15 ? " lng" : ""}"><span>${esc(shortName(p))}</span>${(p.cm || []).length ? `<i title="Has comments">${R.TOOL.bubble}</i>` : ""}</div><div class="pt ${v < 0 ? "neg" : ""}">${v}</div>
    <div class="chips"><span class="rd ${read ? "ok" : "no"}">${read ? "<b>✓</b> Read" : "⚠ Not read"}</span>${wu ? `<span class="rd ${wu >= 3 ? "wk3" : "wk"}">! ${wu} wk${wu > 1 ? "s" : ""} not read</span>` : ""}</div></div></div>`;
 }
 const tileCache = {};
@@ -1412,7 +1412,7 @@ function renderOverview() {
   rows.sort((a, b) => { const x = key(a), z = key(b); return (x < z ? -1 : x > z ? 1 : a.name.localeCompare(b.name)) * S0.d; });
   const H = [["name", "Student"], ["year", "Year"], ["mem", "Qur'an memorised"], ["avg", "Avg grade"], ["trend", "Trend"], ["tests", "Tests"], ["last", "Last test"], ["week", "This week"], ["unread", "Weeks unread"], ["pts", "Points"], ["need", "Needs attention"]];
   const gcol = (g, m) => g == null ? "#999" : g / m >= .8 ? "#1aa251" : g / m >= .6 ? "#e08a00" : "#d9303b";
-  const short = p => (p.first || "") + (p.last ? " " + p.last[0] + "." : "");
+  const short = p => nm(p);
   $("#view").innerHTML = `<div class="bar">${classSel()}<span class="grow"></span>${ovTabs()}</div>
   <div class="card ovcard"><h2 class="ovh">📈 Class overview</h2>
    <div class="ovk">
