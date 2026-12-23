@@ -288,6 +288,7 @@ function undoDesc(b, a) {
   if ((a.cm || []).length !== (b.cm || []).length) return (a.cm || []).length > (b.cm || []).length ? "comment" : "deleted comment";
   if (!same(a.lv, b.lv)) return "reading levels";
   if (!same(a.rw, b.rw)) return "reading week";
+  if (!same(a.du, b.du)) return "duaas";
   return "change";
 }
 function undoLabel(bt) {
@@ -1221,6 +1222,7 @@ function trackerBody(p) {
    <div class="surahs">${N.ORDER.map(s => `<button data-su="${s}" class="${(p.known || []).includes(s) ? "k" : m[s] ? "p" : ""}">${s}. ${esc(N.SURAH[s - 1][0])}${m[s] && !(p.known || []).includes(s) ? ` <small>${m[s]}/${N.SURAH[s - 1][2]}</small>` : ""}</button>`).join("")}</div></div>
   <div class="card" style="margin-top:14px"><div class="row"><h3 class="grow" style="margin:0">Revision plan</h3>${p.hifz ? "" : `<label class="sw" title="How many days the revision is spread over. SchoolTilaawah follows this too.">Days <select id="r14">${Array.from({ length: 12 }, (_, i) => i + 3).map(n => `<option value="${n}"${n === revDays(p) ? " selected" : ""}>${n} days</option>`).join("")}</select></label>`}<label class="sw" title="For hifdth students: new juz every day, last juz a quarter a day, old hifdh ¼, ½ or a whole juz a day"><input type="checkbox" id="rhz" ${p.hifz ? "checked" : ""}> Hifdth mode</label><button class="btn sm" id="rpdf">⬇ PDF</button></div>
    ${p.hifz ? hifzHTML(p) : plainRev(rv)}</div>
+  <div class="card" style="margin-top:14px"><h3>🤲 Duaas</h3><div id="duBox"><p class="muted">Loading…</p></div></div>
   <div class="grid2" style="margin-top:14px">
    <div class="card"><h3>Teacher comments</h3><div class="row" style="gap:4px;margin-bottom:6px">${S.comments.map((c, i) => `<button class="btn sm" data-qc="${i}">${esc(c.length > 34 ? c.slice(0, 32) + "…" : c)}</button>`).join("")}</div>
     <div class="row"><input type="text" id="cmt" class="grow" placeholder="Write a comment"><button class="btn p" id="cadd">Add</button></div>
@@ -1253,6 +1255,7 @@ function barsSVG(me, avg) {
 }
 Object.assign(A, { pieSVG, lineSVG, barsSVG });
 function wireTracker(p) {
+  drawDuaas(p.id);
   const id = p.id, S = SET(), y = yearP(p);
   const ty = $("#tty"), su = $("#tsu"), ta = $("#ta"), tb = $("#tb");
   // the last test of a type that recorded a surah (latest date; same date = the one saved last)
@@ -1330,8 +1333,48 @@ function wireTracker(p) {
 
 // ---------- OVERVIEW ----------
 // ---------- Class overview: Arabic and Islamic Studies (online in SchoolTilaawah) ----------
-const ovTabs = () => `<div class="ovtabs">${[["class", "📈 Class"], ["ar", "🔤 Arabic"], ["is", "🕌 Islamic Studies"]].map(([k, t]) => `<button data-ot="${k}" class="${(A.ovTab || "class") === k ? "on" : ""}">${t}</button>`).join("")}</div>`;
+const ovTabs = () => `<div class="ovtabs">${[["class", "📈 Class"], ["ar", "🔤 Arabic"], ["is", "🕌 Islamic Studies"], ["du", "🤲 Duaas"]].map(([k, t]) => `<button data-ot="${k}" class="${(A.ovTab || "class") === k ? "on" : ""}">${t}</button>`).join("")}</div>`;
 function wireOvTabs() { const t = $("#view").querySelector(".ovtabs"); if (t) t.onclick = e => { const b = e.target.closest("[data-ot]"); if (!b) return; A.ovTab = b.dataset.ot; renderOverview(); }; }
+// ---------- Duaas: what each pupil is learning and has learnt by heart, filled in by the teacher ----------
+// on the pupil: du = { "du3-05": { s: 1 (learning) or 2 (learnt), d: date, by: teacher } }
+let DUAAS = null;
+async function duaas() { if (!DUAAS) { const r = await fetch("../duaas/duaas.json"); if (!r.ok) throw new Error("duaas"); DUAAS = await r.json(); } return DUAAS; }
+const duS = (p, id) => ((p.du || {})[id] || {}).s || 0, duYear = p => Math.max(1, Math.min(6, yearP(p) || 1)), DUN = ["Not started", "Learning", "Learnt"];
+function duSet(pids, ids, s) { pids.forEach(pid => mutate(pid, d => { const o = { ...(d.du || {}) }; ids.forEach(i => { if (s) { if ((o[i] || {}).s !== s) o[i] = { s, d: today(), by: by() }; } else delete o[i]; }); if (Object.keys(o).length) d.du = o; else delete d.du; })); }
+const duCount = (p, list) => ({ l: list.filter(t => duS(p, t.id) === 2), g: list.filter(t => duS(p, t.id) === 1), n: list.length });
+Object.assign(A, { duaas, duCount, duYear });
+const duKey = `<p class="muted dukey"><span class="p">📖 Learning</span><span class="k">✓ Learnt</span></p>`;
+async function drawDuaas(id) {   // the Duaas card on a pupil's page
+  const box = $("#duBox"); if (!box) return; let all; try { all = await duaas(); } catch (e) { box.innerHTML = `<p class="muted">The duaas could not be loaded. Check the internet and open this page again.</p>`; return; }
+  const p = A.P[id]; if (!p || A.pid !== id || !box.isConnected) return;
+  if (A.duY?.id !== id) A.duY = { id, y: duYear(p) }; const y = A.duY.y, list = all.filter(t => t.year === y), c = duCount(p, list), lv = [...new Set(list.map(t => t.level))];
+  box.innerHTML = `<div class="row" style="gap:8px"><label class="f">Book<select id="duy">${[1, 2, 3, 4, 5, 6].map(n => { const k = duCount(p, all.filter(t => t.year === n)); return `<option value="${n}" ${n === y ? "selected" : ""}>Year ${n}${k.l.length ? ` (${k.l.length} of ${k.n})` : ""}</option>`; }).join("")}</select></label>
+    <div class="grow"><b>${c.l.length} of ${c.n} learnt</b>${c.g.length ? ` <span class="muted">· ${c.g.length} being learnt</span>` : ""}<div class="prog" style="margin-top:4px"><i style="width:${c.n ? c.l.length / c.n * 100 : 0}%"></i></div></div></div>
+    <p class="muted" style="margin:6px 0 0">Tap a duaa once for learning, again for learnt, and again to clear it.</p>${duKey}
+    ${lv.map(l => { const L = list.filter(t => t.level === l), full = L.every(t => duS(p, t.id) === 2); return `<div class="dulv"><div class="row"><b class="grow">Level ${l}</b><button class="btn sm" data-dl2="${l}">${full ? "Clear level" : "✓ Whole level learnt"}</button></div><div class="surahs duaas">${L.map(t => { const s = duS(p, t.id), o = (p.du || {})[t.id]; return `<button data-du="${esc(t.id)}" class="${["", "p", "k"][s]}" title="${DUN[s]}${o ? ` · ${fmtD(o.d)}${o.by ? " · " + esc(o.by) : ""}` : ""}" aria-label="${esc(t.title)}: ${DUN[s]}">${["", "📖 ", "✓ "][s]}${t.n}. ${esc(t.title)}</button>`; }).join("")}</div></div>`; }).join("")}`;
+  $("#duy").onchange = e => { A.duY = { id, y: +e.target.value }; drawDuaas(id); };
+  box.onclick = e => { const b = e.target.closest("[data-du]"), l = e.target.closest("[data-dl2]"); if (b) duSet([id], [b.dataset.du], (duS(A.P[id], b.dataset.du) + 1) % 3); else if (l) { const L = list.filter(t => t.level === +l.dataset.dl2); duSet([id], L.map(t => t.id), L.every(t => duS(A.P[id], t.id) === 2) ? 0 : 2); } else return; drawDuaas(id); };
+}
+async function renderDuaaOv() {   // one duaa for the whole class, and everybody's totals
+  const c = cls(); if (!c) return; const bar = `<div class="bar">${classSel()}<span class="grow"></span>${ovTabs()}</div>`;
+  let all; try { all = await duaas(); } catch (e) { $("#view").innerHTML = bar + `<div class="card ovcard"><h2 class="ovh">🤲 Duaas</h2><p class="muted">The duaas could not be loaded. Check the internet and try again.</p></div>`; wireOvTabs(); return; }
+  if (A.ovTab !== "du" || A.page !== "overview" || cls()?.id !== c.id) return;
+  const ps = pupils(); if (A.duC?.cid !== c.id) A.duC = { cid: c.id, y: Math.max(1, Math.min(6, yearOf(c.name) || 1)), t: "" };
+  const y = A.duC.y, list = all.filter(t => t.year === y); if (!list.some(t => t.id === A.duC.t)) A.duC.t = (list.find(t => ps.some(p => duS(p, t.id) !== 2)) || list[0]).id;   // the first one not everybody has learnt
+  const i = list.findIndex(t => t.id === A.duC.t), t = list[i], got = ps.filter(p => duS(p, t.id) === 2).length, cs = ps.map(p => duCount(p, list)), tot = sum(cs.map(x => x.l.length));
+  $("#view").innerHTML = bar + `<div class="card ovcard"><h2 class="ovh">🤲 Duaas</h2>
+    <div class="ovk"><div><b>${ps.length ? (tot / ps.length).toFixed(1) : 0} / ${list.length}</b><span>Year ${y} duaas learnt, on average</span><i class="ovbar"><i style="width:${ps.length ? tot / ps.length / list.length * 100 : 0}%"></i></i></div><div><b>${got} / ${ps.length}</b><span>pupils have learnt this duaa</span><i class="ovbar"><i style="width:${ps.length ? got / ps.length * 100 : 0}%"></i></i></div></div>
+    <div class="row" style="gap:8px;align-items:flex-end"><label class="f">Book<select id="duy">${[1, 2, 3, 4, 5, 6].map(n => `<option value="${n}" ${n === y ? "selected" : ""}>Year ${n}</option>`).join("")}</select></label>
+      <label class="f grow dutl">Duaa<select id="dut">${list.map(q => `<option value="${esc(q.id)}" ${q.id === t.id ? "selected" : ""}>${q.n}. ${esc(q.title)} (${ps.filter(p => duS(p, q.id) === 2).length} of ${ps.length})</option>`).join("")}</select></label>
+      <button class="btn sm" data-dn="-1" ${i ? "" : "disabled"}>◀ Back</button><button class="btn sm" data-dn="1" ${i < list.length - 1 ? "" : "disabled"}>Next ▶</button></div>
+    <div class="row" style="gap:6px;margin:10px 0"><span class="muted">Whole class:</span><button class="btn sm" data-all="1">📖 All learning</button><button class="btn sm" data-all="2">✓ All learnt</button><button class="btn sm" data-all="0">Clear all</button><span class="muted">Undo is at the top if you slip.</span></div>
+    <div class="ducl">${ps.map((p, k) => `<div class="durow"><button class="dunm" data-go="${esc(p.id)}" title="Open this pupil's page">${esc(nm(p))}<small>${cs[k].l.length} of ${list.length} learnt</small></button><div class="duseg" role="radiogroup" aria-label="${esc(nm(p))}">${[0, 1, 2].map(s => `<button role="radio" data-p="${esc(p.id)}" data-s="${s}" aria-checked="${duS(p, t.id) === s}" class="${duS(p, t.id) === s ? "on s" + s : ""}">${DUN[s]}</button>`).join("")}</div></div>`).join("") || `<p class="muted">No pupils here yet.</p>`}</div></div>`;
+  wireOvTabs(); $("#duy").onchange = e => { A.duC.y = +e.target.value; A.duC.t = ""; renderDuaaOv(); }; $("#dut").onchange = e => { A.duC.t = e.target.value; renderDuaaOv(); };
+  $("#view").querySelector(".ovcard").onclick = async e => { const b = e.target.closest("button"); if (!b) return; const D = b.dataset;
+    if (D.dn) A.duC.t = list[i + +D.dn].id; else if (D.go) { A.pid = D.go; return go("tracker"); } else if (D.p) duSet([D.p], [t.id], +D.s);
+    else if (D.all) { const s = +D.all, ch = ps.filter(p => duS(p, t.id) !== s), lose = ch.filter(p => duS(p, t.id) > s).length; if (lose && !await sure(`${lose} pupil${lose === 1 ? " is" : "s are"} further on with this duaa. Change ${lose === 1 ? "that pupil" : "them"} too?`, "Change everyone")) return; duSet(ch.map(p => p.id), [t.id], s); } else return;
+    renderDuaaOv(); };
+}
 const LEARN_URL = "../learn/";
 const LEARN_T = {};
 async function learnTopicList(subj) {
@@ -1388,6 +1431,7 @@ async function renderLearnOv(subj) {
     save(`${c.name} ${nameS} online.csv`, new Blob(["\ufeff" + lines.join("\n")], { type: "text/csv" })); };
 }
 function renderOverview() {
+  if (A.ovTab === "du") return renderDuaaOv();
   if ((A.ovTab || "class") !== "class") return renderLearnOv(A.ovTab);
   const all = pupils(), c = cls(); if (!c) return;
   const y = yearOf(c.name), mx = gmax(y), thisWk = wk(new Date());
@@ -1628,6 +1672,7 @@ const HELP = (() => {
       ["#tsave", "Save", "Saves the test result and gives the test points."],
       ["h3:Memorisation target", "Memorisation target", "How many lines a week (or day) the pupil should learn, their goal, and their revision plan PDF."],
       ["h3:Surahs already known", "Surahs already known", "Tick surahs the pupil knew before starting."],
+      ["#duBox", "Duaas", "Tap a duaa once for learning and again for learnt. Choose another year's book from the list."],
       ["h3:Teacher comments", "Comments", "Write notes about the pupil, and record what parents said."],
       ["h3:Compared with the class average", "Compared with the class", "A chart of this pupil's points against the class average."],
       ["h3:Points log", "Points log", "Every point given, by whom and when."]

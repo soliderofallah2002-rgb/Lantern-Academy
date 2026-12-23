@@ -134,7 +134,7 @@ window.PDF = (() => {
     out(doc, `Progress report ${c.name}.pdf`);
   }
   async function students(sel, all, info) {
-    const REL = (info && info.rel) || null;
+    const REL = (info && info.rel) || null; let DU = []; try { DU = await A.duaas(); } catch (e) { }
     const doc = ready(); if (!doc) return; const W = doc.internal.pageSize.getWidth(), H = doc.internal.pageSize.getHeight();
     const INK = [40, 24, 64], GREEN = [26, 162, 81], RED = [217, 48, 59], AMB = [224, 138, 0], BLUE = [63, 81, 181], LINE = [214, 204, 232];
     const dateLong = new Date().toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric" });
@@ -234,16 +234,25 @@ window.PDF = (() => {
         parts.push(`Arabic ${hm(T.ar)}`, `Islamic Studies ${hm(T.is)}`);
         y = sec(y, "Time in SchoolTilaawah"); doc.setFontSize(8.3); doc.setTextColor(...INK);
         doc.setFont("helvetica", "bold"); doc.text("Altogether", 12, y + 3); doc.setFont("helvetica", "normal"); doc.text(parts.join("  ·  "), 46, y + 3); y += 10; }
-      // ---- online Arabic and Islamic Studies: topics passed out of topics released
-      if ((p.slq || REL) && y < H - 40) { const S = p.slq || {}, PS = (p.slqt && p.slqt.ps) || null;
-        y = sec(y, "Online Arabic & Islamic Studies"); doc.setFontSize(8.3); doc.setTextColor(...INK);
+      // ---- online Arabic and Islamic Studies: topics passed out of topics released, and the duaas learnt in class
+      const online = !!(p.slq || REL); if ((online || DU.length) && y < H - 40) { const S = p.slq || {}, PS = (p.slqt && p.slqt.ps) || null;
+        y = sec(y, online ? "Arabic, Islamic Studies & Duaas" : "Duaas"); doc.setFontSize(8.3); doc.setTextColor(...INK);
         const row = (lab, k) => { const o = S[k] || {}, rel = REL && Array.isArray(REL[k]) ? REL[k] : null;
           const passed = rel && PS ? rel.filter(id => PS.includes(id)).length : (o.n || 0);
           const txt = rel ? `${passed} of ${rel.length} topic${rel.length === 1 ? "" : "s"} passed` : `${passed} topic${passed === 1 ? "" : "s"} passed`;
           const extra = o.t ? `  ·  average Topic Challenge score ${o.b || 0}%` : "";
           doc.setFont("helvetica", "bold"); doc.text(lab, 12, y + 3); doc.setFont("helvetica", "normal");
           doc.text(rel && !rel.length ? "No topics released yet" : (o.p || o.n || o.t || rel ? `${txt}  ·  ${o.p || 0} points${extra}` : "Not started yet"), 46, y + 3); y += 5; };
-        row("Arabic", "ar"); row("Islamic Studies", "is"); y += 5; }
+        if (online) { row("Arabic", "ar"); row("Islamic Studies", "is"); }
+        if (DU.length) { const yr = A.duYear(p), c = A.duCount(p, DU.filter(t => t.year === yr)), o = A.duCount(p, DU.filter(t => t.year !== yr)), when = t => String((p.du[t.id] || {}).d || "");
+          doc.setFont("helvetica", "bold"); doc.text("Duaas", 12, y + 3); doc.setFont("helvetica", "normal");
+          doc.text(`${c.l.length} of ${c.n} Year ${yr} duaas learnt${o.l.length ? `  ·  ${o.l.length} from other years` : ""}`, 46, y + 3); y += 5;
+          const names = (lab, L) => { if (!L.length) return; const most = L.slice().sort((a, b) => when(b).localeCompare(when(a)) || b.year - a.year || b.n - a.n); let n = most.length, ln;   // the newest first, two lines at most
+            do { ln = doc.splitTextToSize(`${lab}: ${most.slice(0, n).map(t => t.title.replace(/\s*ﷺ/g, "")).join(", ")}${n < most.length ? ` and ${most.length - n} more` : ""}`, W - 60); } while (ln.length > 2 && --n > 0);
+            if (y + ln.length * 3.6 > H - 41) return;   // always leave room for the teacher's comments
+            doc.setFontSize(7.8); doc.setTextColor(...GREY); doc.text(ln, 46, y + 3); y += ln.length * 3.6 + .8; doc.setFontSize(8.3); doc.setTextColor(...INK); };
+          names("Learnt", c.l.concat(o.l)); names("Learning now", c.g.concat(o.g)); }
+        y += 6.5; }
       // ---- comments
       if (y < H - 30) { y = sec(y, "Teacher comments"); doc.setFont("helvetica", "normal"); doc.setFontSize(8.5); doc.setTextColor(...INK);
         const cm = (p.cm || []).slice().reverse(); if (!cm.length) { doc.setTextColor(...GREY); doc.text("No comments yet.", 14, y); }
