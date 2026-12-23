@@ -1,0 +1,144 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="robots" content="noindex,nofollow"><title>Page not found</title>
+<style>
+@font-face{font-family:Baloo;font-weight:600;src:url(../fruitful-deeds/vendor/baloo-2-latin-600-normal.woff2)}@font-face{font-family:Baloo;font-weight:800;src:url(../fruitful-deeds/vendor/baloo-2-latin-800-normal.woff2)}@font-face{font-family:Duaa;src:url(../duaas/arabic.woff2)}@font-face{font-family:Amiri;src:url(../fonts/Amiri-Regular.ttf)}
+*{box-sizing:border-box}[hidden]{display:none!important}body{margin:0;background:#f6f0ff;color:#2a1840;font:600 16px/1.45 Baloo,system-ui,sans-serif}
+#nf{max-width:520px;margin:18vh auto;text-align:center;font:16px/1.5 system-ui,sans-serif;color:#555}
+header{position:sticky;top:0;z-index:5;display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:10px 14px;background:linear-gradient(100deg,#7b2fbe,#c9206e 60%,#f78c14);color:#fff}header h1{font-size:20px;font-weight:800;margin:0;flex:1 1 200px}
+button,select{font:inherit;border:0;border-radius:14px;padding:9px 15px;background:#efe6fb;color:#4a1580;cursor:pointer;min-height:42px}button:focus-visible,select:focus-visible{outline:3px solid #f2b632;outline-offset:2px}button.p{background:#7b2fbe;color:#fff}button.r{background:#d3264a;color:#fff}button.g{background:#1f8a4c;color:#fff}button:disabled{opacity:.45;cursor:default}
+main{display:grid;grid-template-columns:minmax(0,1fr) 380px;gap:16px;max-width:1240px;margin:0 auto;padding:14px}
+.tabs{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:10px;align-items:center}.tabs .on{background:#7b2fbe;color:#fff}
+#pg{position:relative;background:#fff;border-radius:10px;overflow:hidden;box-shadow:0 3px 14px #0002}#pg img{display:block;width:100%}
+.bx{position:absolute;padding:0;min-height:0;border-radius:5px;background:rgba(123,47,190,.07);border:2px solid transparent}.bx.d{background:rgba(31,138,76,.2);border-color:#1f8a4c}.bx.c{border-color:#f78c14;background:rgba(247,140,20,.18)}
+.gr{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:8px;direction:rtl}.it{background:#fff;color:#111;border:2px solid #e3d6f5;min-height:64px;display:flex;align-items:center;justify-content:center;padding:6px}.it img{max-width:100%;max-height:48px;object-fit:contain}.it.d{border-color:#1f8a4c;background:#e9f7ee}.it.c{border-color:#f78c14;background:#fff3e2}.it span{font:26px/1.7 Amiri,serif}.du .gr{grid-template-columns:1fr}.du .it span{font:600 26px/1.9 Duaa,serif;white-space:pre-line}.du #big span{font:600 28px/1.9 Duaa,serif}.du #big{max-height:46vh;overflow:auto;align-items:flex-start}
+#pan{position:sticky;top:76px;align-self:start;background:#fff;border-radius:18px;padding:16px;box-shadow:0 3px 14px #0002}#big{min-height:110px;display:flex;align-items:center;justify-content:center;background:#faf7ff;border-radius:12px;padding:8px}#big canvas,#big img{max-width:100%;max-height:150px;object-fit:contain}#big span{font:44px/1.8 Amiri,serif;direction:rtl;text-align:center}
+#pos{font-size:14px;color:#6b5a80;margin:0 0 6px}.row{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}.row>*{flex:1 1 auto}#lv{height:10px;border-radius:9px;background:#eee;overflow:hidden;margin-top:10px}#lv i{display:block;height:100%;width:0;background:#1f8a4c}
+#msg{min-height:24px;margin:10px 0 0}#msg.e{color:#b3123a}.tip{font-size:14px;color:#6b5a80;margin:8px 0 0}.cnt{margin-left:auto;font-size:14px;color:#6b5a80}
+@media(max-width:860px){main{grid-template-columns:1fr;padding-bottom:20px}#pan{position:sticky;top:auto;bottom:0;order:2;z-index:4;padding:12px;border-radius:18px 18px 0 0;margin:0 -14px}#big{min-height:64px}#big canvas,#big img{max-height:70px}#big span{font-size:30px}.tip{display:none}}
+</style></head><body>
+<div id="nf"><h2>Page not found</h2><p>There is nothing at this address.</p></div>
+<div id="app" hidden>
+<header><h1>🎙 Recordings</h1><button id="home">Back to Fruitful Deeds</button></header>
+<main><div><div class="tabs" id="tabs"><button data-b="qd">Qaaidah</button><button data-b="br">Bridge</button><button data-b="ar">Arabic</button><button data-b="du">Duaas</button><select id="sel" aria-label="Page or topic"></select><span class="cnt" id="cnt"></span></div><div id="pg"></div></div>
+<aside id="pan"><p id="pos"></p><div id="big"></div>
+<div class="row"><button id="bOld">▶ Original</button><button id="bNew">▶ Yours now</button></div>
+<div class="row"><button id="bRec" class="r">● Record</button><button id="bUp">Upload sound</button></div><div id="lv"><i></i></div>
+<div class="row" id="take" hidden><button id="bHear">▶ Listen</button><button id="bKeep" class="g">✓ Use this</button></div>
+<div class="row"><button id="bPrev">Back</button><button id="bNext">Next</button></div>
+<div class="row"><button id="bUndo">Put the original back</button></div>
+<p id="msg" role="status"></p><p class="tip">Recording stops by itself when you stop speaking. Choose several files at once to fill this box and the ones after it, in file-name order.</p>
+<input type="file" id="file" accept="audio/*,.mp3,.m4a,.wav,.ogg" multiple hidden></aside></main></div>
+<script src="../school-config.js"></script><script src="../fruitful-deeds/vendor/firebase-bundle.js"></script><script src="../lame.min.js"></script>
+<script>
+(function () {
+  'use strict';
+  const $ = (s) => document.querySelector(s), F = SCHOOL.firebase; if (!F.apiKey || !window.SchlFB) return;
+  const fb = SchlFB.start(F), db = fb.db; let open = false;
+  // only the owner sees anything here (the database refuses everyone else's changes as well)
+  fb.onUser(async (u) => { if (!u) { if (open) location.reload(); return; } if (open) return; let r = null; try { const d = await db.doc('roles/' + u.uid).get(); r = d.exists ? d.data() : null; } catch (e) {} if (!r || r.role !== 'owner') return; open = true; document.title = 'Recordings'; $('#nf').hidden = true; $('#app').hidden = false; start(); });
+  const esc = (t) => String(t == null ? '' : t).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
+  const IDX = { qd: {}, br: {}, ar: {}, du: {} }, DIR = { qd: '../qaaidah/audio/', br: '../bridge/audio/', ar: '../learn/audio/', du: '' }, NAME = { qd: 'Page', br: 'Section', ar: '' };
+  let SND = new Set(), B = 'qd', G = [], gi = 0, L = [], li = 0, IP = false, take = null, AU = null, busy = false, ST = null;
+  const msg = (t, e) => { $('#msg').textContent = t || ''; $('#msg').className = e ? 'e' : ''; };
+  const data = {};
+  async function start() {
+    msg('Loading…');
+    try {
+      const pub = await db.doc('appcfg/pub').get(); IP = !!(pub.exists && pub.data().font === 'indopak');
+      for (const b of ['qd', 'br', 'ar', 'du']) await freshIdx(b);
+      const q = await (await fetch('../qaaidah/index.html')).text(), arr = (s, k) => { const i = s.indexOf('const ' + k + '=') + k.length + 7; const e = s.indexOf(';\n', i) > 0 ? s.indexOf(';\n', i) : s.length; return JSON.parse(s.slice(i, e)); };
+      const D = arr(q, 'DATA'), T = arr(q, 'TITLES'), ov = await (await fetch('../qaaidah/img-ip/boxes.json')).json();
+      if (IP) for (const p in ov) D[p - 1] = D[p - 1].map((h, i) => ov[p][i] ? ov[p][i].concat(h[4]) : h);
+      data.qd = D.map((hs, i) => ({ t: `${i + 1}. ${T[i] || ''}`, n: i + 1, it: order(hs).map((h) => ({ k: h[4], h, silent: false })) }));
+      const bs = await (await fetch('../bridge/index.html')).text(), P = arr(bs, 'P'); data.br = P.map((p, i) => ({ t: `${i + 1}. ${p.words} words`, it: p.cells.map(([im, k]) => ({ k, im: '../bridge/' + (IP ? im.replace('cells/', 'cells-ip/') : im), silent: k[0] === 'x' })) }));
+      SND = new Set((await (await fetch('sounds.json')).json())); const A = await (await fetch('../learn/arabic.json')).json(); data.ar = A.map((t) => ({ t: `Year ${t.year} · ${t.n}. ${t.title}`, L: t }));
+      const U = await (await fetch('../duaas/duaas.json')).json(); data.du = U.filter((d) => d.b.some((x) => x[0] === 'a')).map((d) => ({ t: `Year ${d.year} · ${d.n}. ${d.title}`, it: d.b.map((x, i) => x[0] === 'a' && { k: x[2], tx: x[1], en: ((d.b.slice(i + 1).find((q) => q[0] === 'm' || q[0] === 'a') || []).slice(0, 2).join('|').replace(/^m\||^a\|.*/s, '')).slice(0, 160), silent: true }).filter(Boolean) }));
+      msg(''); tab('qd');
+    } catch (e) { msg('Could not load: ' + (e.message || e), 1); }
+  }
+  async function freshIdx(b) { const d = await db.doc('recidx/' + b).get(); try { IDX[b] = d.exists ? JSON.parse(d.data().j || '{}') : {}; } catch (e) { IDX[b] = {}; } }
+  function order(hs) { const o = hs.map((h) => ({ h, cy: h[1] + h[3] / 2, x: h[0] + h[2] / 2, ht: h[3] })).sort((a, b) => a.cy - b.cy), rows = []; for (const q of o) { const r = rows[rows.length - 1]; if (r && Math.abs(q.cy - r.cy) < Math.min(q.ht, r.ht) * .5) r.i.push(q); else rows.push({ cy: q.cy, ht: q.ht, i: [q] }); } return rows.flatMap((r) => r.i.sort((a, b) => b.x - a.x).map((q) => q.h)); }
+  // the words and sentences of an Arabic topic, named as the lessons name their sounds
+  const AR = /[\u0600-\u06FF]/, LAT = /[A-Za-z]/;
+  async function texts(T) {
+    const seen = new Set(), out = [];
+    const add = async (t, en) => { if (typeof t !== 'string' || !AR.test(t) || LAT.test(t)) return; const c = t.replace(/[….]+/g, ' ').trim(); if (!c) return; const k = [...new Uint8Array(await crypto.subtle.digest('SHA-1', new TextEncoder().encode(c)))].map((b) => b.toString(16).padStart(2, '0')).join('').slice(0, 12); if (seen.has(k)) return; seen.add(k); out.push({ k, tx: c, en: typeof en === 'string' ? en : '' }); };
+    for (const w of T.words || []) await add(w[0], w[1]); for (const s of T.sent || []) await add(s[0], s[1]); await add(T.ar, T.title);
+    const walk = async (x) => { if (typeof x === 'string') return add(x); if (Array.isArray(x)) { for (const i of x) await walk(i); } else if (x && typeof x === 'object') for (const v of Object.values(x)) await walk(v); };
+    for (const k of Object.keys(T)) if (!['id', 'year', 'n', 'unit', 'title', 'can', 'words', 'sent', 'ar'].includes(k)) await walk(T[k]);
+    for (const x of out) x.silent = !SND.has(x.k);   // lines the lessons have no recording for come last
+    return out.filter((x) => !x.silent).concat(out.filter((x) => x.silent));
+  }
+  function tab(b) { document.body.classList.toggle('du', b === 'du'); B = b; G = data[b]; document.querySelectorAll('#tabs [data-b]').forEach((x) => x.classList.toggle('on', x.dataset.b === b)); $('#sel').innerHTML = G.map((g, i) => `<option value="${i}">${esc(g.t)}</option>`).join(''); group(0); }
+  async function group(i, at) { gi = i; $('#sel').value = i; const g = G[i]; if (g.L && !g.it) g.it = await texts(g.L); L = g.it; draw(); pick(at === 'end' ? L.length - 1 : 0); }
+  const done = (x) => !!IDX[B][x.k];
+  function draw() {
+    const g = G[gi], P = $('#pg'); P.className = '';
+    if (B === 'qd') { const n = String(g.n).padStart(2, '0'); P.innerHTML = `<img alt="Page ${g.n}" src="../qaaidah/${IP ? `img-ip/p${n}.webp` : `img/p${n}.jpg`}">` + L.map((x, i) => `<button class="bx" data-i="${i}" aria-label="Box ${i + 1}" style="left:${x.h[0]}%;top:${x.h[1]}%;width:${x.h[2]}%;height:${x.h[3]}%"></button>`).join(''); }
+    else { P.style.background = 'none'; P.innerHTML = `<div class="gr">${L.map((x, i) => `<button class="it" data-i="${i}">${x.im ? `<img alt="Box ${i + 1}" src="${x.im}">` : `<span>${esc(x.tx)}</span>`}</button>`).join('')}</div>`; }
+    P.style.background = B === 'qd' ? '#fff' : 'none'; P.style.boxShadow = B === 'qd' ? '' : 'none'; marks();
+  }
+  function marks() { document.querySelectorAll('#pg [data-i]').forEach((b) => { const i = +b.dataset.i; b.classList.toggle('d', done(L[i])); b.classList.toggle('c', i === li); }); $('#cnt').textContent = `${L.filter(done).length} of ${L.length} replaced here · ${Object.keys(IDX[B]).length} in all`; }
+  function pick(i) {
+    if (!L.length) return; li = Math.max(0, Math.min(L.length - 1, i)); take = null; const x = L[li]; $('#take').hidden = true; msg('');
+    const same = B === 'qd' ? data.qd.filter((g) => g.n !== G[gi].n && g.it.some((q) => q.k === x.k)).map((g) => g.n) : [];
+    $('#pos').textContent = `Box ${li + 1} of ${L.length}${done(x) ? ' · replaced with yours' : x.silent ? ' · has no sound yet' : ''}${same.length ? ` · the same sound is on page ${same.join(', ')}` : ''}`;
+    const big = $('#big');
+    if (x.h) { big.innerHTML = '<canvas></canvas>'; const im = $('#pg img'), go = () => { const c = big.querySelector('canvas'); if (!c || L[li] !== x) return; const W = im.naturalWidth, H = im.naturalHeight, w = x.h[2] / 100 * W, h = x.h[3] / 100 * H; c.width = w * 2; c.height = h * 2; c.getContext('2d').drawImage(im, x.h[0] / 100 * W, x.h[1] / 100 * H, w, h, 0, 0, w * 2, h * 2); }; im.complete && im.naturalWidth ? go() : im.addEventListener('load', go, { once: true }); }
+    else big.innerHTML = x.im ? `<img alt="" src="${x.im}">` : `<div style="text-align:center"><span>${esc(x.tx)}</span><br><small>${esc(x.en)}</small></div>`;
+    $('#bOld').disabled = !!x.silent; $('#bNew').disabled = $('#bUndo').disabled = !done(x); $('#bRec').textContent = '● Record';
+    $('#bPrev').disabled = !li && !gi; $('#bNext').disabled = li === L.length - 1 && gi === G.length - 1; marks();
+    const el = $(`#pg [data-i="${li}"]`); if (el && innerWidth > 860) el.scrollIntoView({ block: 'nearest' });
+  }
+  const step = (d) => { if (busy) return; const n = li + d; if (n < 0) { if (gi) group(gi - 1, 'end'); } else if (n >= L.length) { if (gi < G.length - 1) group(gi + 1); } else pick(n); };
+  const play = (src) => { if (AU) AU.pause(); AU = new Audio(src); AU.play().catch(() => msg('That sound could not be played.', 1)); };
+  const url = (u8) => URL.createObjectURL(new Blob([u8], { type: 'audio/mpeg' })), un64 = (s) => Uint8Array.from(atob(s), (c) => c.charCodeAt(0)), b64 = (u) => { let s = ''; for (let i = 0; i < u.length; i += 0x8000) s += String.fromCharCode.apply(null, u.subarray(i, i + 0x8000)); return btoa(s); };
+
+  // ---- sound: record until quiet, clean and trim, MP3 ----
+  async function capture(stop) {
+    if (!ST || !ST.active) ST = await navigator.mediaDevices.getUserMedia({ audio: { channelCount: 1, echoCancellation: false, noiseSuppression: true, autoGainControl: false } });
+    const ac = new (window.AudioContext || window.webkitAudioContext)(); if (ac.state === 'suspended') await ac.resume().catch(() => {});
+    const an = ac.createAnalyser(); an.fftSize = 1024; ac.createMediaStreamSource(ST).connect(an); const buf = new Float32Array(1024), mr = new MediaRecorder(ST), parts = []; mr.ondataavailable = (e) => e.data.size && parts.push(e.data);
+    return new Promise((ok) => {
+      let fl = 0, n = 0, spoke = false, q = 0, t0 = Date.now(), end = false; const fin = () => { if (end) return; end = true; clearInterval(iv); mr.stop(); };
+      mr.onstop = () => { ac.close(); $('#lv i').style.width = 0; ok(new Blob(parts, { type: mr.mimeType || 'audio/webm' })); }; mr.start(100); stop(fin);
+      const iv = setInterval(() => { an.getFloatTimeDomainData(buf); let s = 0; for (const v of buf) s += v * v; const r = Math.sqrt(s / 1024); $('#lv i').style.width = Math.min(100, Math.sqrt(r) * 260) + '%'; const el = Date.now() - t0; if (el < 300) { fl += r; n++; return; }
+        const f = Math.max(.004, fl / (n || 1) * 2.5); if (r > f * 2.2) { spoke = true; q = 0; } else if (spoke) { q = q || Date.now(); if (Date.now() - q > (B === 'du' ? 2500 : 1200)) fin(); } if (el > (B === 'du' ? 150000 : 20000)) fin(); }, 50);
+    });
+  }
+  async function mp3(ab) {
+    const ac = new (window.AudioContext || window.webkitAudioContext)(); let raw; try { raw = await ac.decodeAudioData(ab); } catch (e) { throw new Error('That is not a sound file this browser can read.'); } finally { ac.close(); }
+    if (raw.duration > (B === 'du' ? 150 : 60)) throw new Error(B === 'du' ? 'That sound is longer than two and a half minutes.' : 'That sound is longer than a minute.');
+    const SR = 24000, off = new OfflineAudioContext(1, Math.ceil(raw.duration * SR), SR), s = off.createBufferSource(), hp = off.createBiquadFilter(); s.buffer = raw; hp.type = 'highpass'; hp.frequency.value = 75; s.connect(hp); hp.connect(off.destination); s.start();
+    const x = (await off.startRendering()).getChannelData(0), W = SR / 100, n = Math.floor(x.length / W), e = new Float32Array(n); let pk = 0;
+    for (let i = 0; i < n; i++) { let q = 0; for (let j = i * W; j < (i + 1) * W; j++) q += x[j] * x[j]; e[i] = Math.sqrt(q / W); pk = Math.max(pk, e[i]); }
+    const th = Math.min(pk * .2, Math.max(pk * .05, ([...e].sort((a, b) => a - b)[Math.floor(n * .1)] || 0) * 2)); let a = 0, b = n - 1; while (a < n && e[a] < th) a++; while (b > a && e[b] < th) b--; if (pk < .002 || b - a < 5) throw new Error('Nothing was heard. Try again a little louder.');
+    const y = x.slice(Math.max(0, (a - 8) * W), Math.min(x.length, (b + 20) * W)); let m = 0; for (const v of y) m = Math.max(m, Math.abs(v)); const g = .89 / m, f = SR * .012, p = new Int16Array(y.length);
+    for (let i = 0; i < y.length; i++) { let v = y[i] * g; if (i < f) v *= i / f; if (i > y.length - f) v *= (y.length - i) / f; p[i] = Math.max(-1, Math.min(1, v)) * 32767; }
+    const en = new lamejs.Mp3Encoder(1, SR, x.length > SR * 55 ? 32 : x.length > SR * 30 ? 48 : 80), out = []; for (let i = 0; i < p.length; i += 1152) { const c = en.encodeBuffer(p.subarray(i, i + 1152)); if (c.length) out.push(new Uint8Array(c)); } const z = en.flush(); if (z.length) out.push(new Uint8Array(z));
+    const u = new Uint8Array(out.reduce((q, c) => q + c.length, 0)); let o = 0; for (const c of out) { u.set(c, o); o += c.length; } if (u.length > 650000) throw new Error('That sound is too long to save.'); return u;
+  }
+  async function bump() { const d = await db.doc('appcfg/pub').get(); await db.doc('appcfg/pub').set({ ...(d.exists ? d.data() : {}), rv: Date.now() }); }
+  async function save(b, x, u8) { const t = Date.now(); await db.doc(`rec/${b}_${x.k}`).set({ a: b64(u8), t }); await freshIdx(b); IDX[b][x.k] = t; await db.doc('recidx/' + b).set({ j: JSON.stringify(IDX[b]) }); await bump(); }
+  const fail = (e) => msg(e && e.name === 'NotAllowedError' ? 'Allow the microphone for this page, then try again.' : /invalid_argument|permission/.test(e && (e.code || e.message)) ? 'The database refused this. Publish the newest database rules, then try again.' : (e && e.message) || 'Something went wrong.', 1);
+  const hold = (v) => { busy = v; ['#bUp', '#bKeep', '#bUndo', '#bPrev', '#bNext', '#sel'].forEach((s) => { $(s).disabled = v; }); };
+  let stopNow = null;
+  $('#bRec').onclick = async () => { if (stopNow) return stopNow(); if (busy) return; if (AU) AU.pause(); hold(true); $('#take').hidden = true; msg('Listening… read the box, then stop.');
+    try { const bl = await capture((f) => { stopNow = f; $('#bRec').textContent = '■ Stop'; }); stopNow = null; msg('Cleaning the sound…'); take = await mp3(await bl.arrayBuffer()); $('#take').hidden = false; msg('Listen, then press “Use this”, or record again.'); play(url(take)); } catch (e) { fail(e); }
+    stopNow = null; hold(false); const m = $('#msg').textContent, er = $('#msg').className; $('#bNew').disabled = $('#bUndo').disabled = !done(L[li]); $('#bRec').textContent = take ? '● Record again' : '● Record'; msg(m, er); };
+  $('#bHear').onclick = () => take && play(url(take));
+  $('#bKeep').onclick = async () => { if (!take || busy) return; hold(true); msg('Saving…'); try { await save(B, L[li], take); hold(false); const last = li === L.length - 1; if (!last) pick(li + 1); else pick(li); msg(last ? 'Saved. That was the last box here.' : 'Saved. Next box:'); } catch (e) { hold(false); fail(e); } };
+  $('#bUp').onclick = () => $('#file').click();
+  $('#file').onchange = async (e) => { const fs = [...e.target.files].sort((a, b) => a.name.localeCompare(b.name, undefined, { numeric: true })); e.target.value = ''; if (!fs.length || busy) return;
+    if (fs.length === 1) { hold(true); msg('Reading the file…'); try { take = await mp3(await fs[0].arrayBuffer()); $('#take').hidden = false; msg('Listen, then press “Use this”.'); play(url(take)); } catch (x) { fail(x); } hold(false); $('#bNew').disabled = $('#bUndo').disabled = !done(L[li]); return; }
+    const room = L.length - li; if (fs.length > room) return msg(`You chose ${fs.length} files, but there are only ${room} boxes from here to the end of this page.`, 1);
+    if (!confirm(`Put these ${fs.length} files in boxes ${li + 1} to ${li + fs.length}?\n\nBox ${li + 1}: ${fs[0].name}\nBox ${li + fs.length}: ${fs[fs.length - 1].name}`)) return;
+    hold(true); let n = 0; const bad = []; for (const f of fs) { msg(`Saving ${n + bad.length + 1} of ${fs.length}…`); try { await save(B, L[li + n + bad.length], await mp3(await f.arrayBuffer())); n++; } catch (x) { if (/invalid_argument|permission/.test(x.code || '')) { hold(false); return fail(x); } bad.push(f.name); } } hold(false); pick(li); msg(`${n} saved.${bad.length ? ' Not saved: ' + bad.join(', ') : ''}`, bad.length); };
+  $('#bOld').onclick = () => play(DIR[B] + L[li].k + '.mp3');
+  $('#bNew').onclick = async () => { try { const d = await db.doc(`rec/${B}_${L[li].k}`).get(); play(url(un64(d.data().a))); } catch (e) { fail(e); } };
+  $('#bUndo').onclick = async () => { const x = L[li]; if (busy || !confirm('Put the original sound back in this box? Your recording of it will be deleted.')) return; hold(true); try { await freshIdx(B); delete IDX[B][x.k]; await db.doc('recidx/' + B).set({ j: JSON.stringify(IDX[B]) }); await bump(); await db.doc(`rec/${B}_${x.k}`).delete(); hold(false); pick(li); msg('The original is back.'); } catch (e) { hold(false); fail(e); } };
+  $('#bPrev').onclick = () => step(-1); $('#bNext').onclick = () => step(1);
+  $('#sel').onchange = (e) => group(+e.target.value); $('#tabs').onclick = (e) => { const b = e.target.closest('[data-b]'); if (b && !busy) tab(b.dataset.b); };
+  $('#pg').onclick = (e) => { const b = e.target.closest('[data-i]'); if (b && !busy) pick(+b.dataset.i); };
+  $('#home').onclick = () => { location.href = '../fruitful-deeds/#admin'; };
+})();
+</script></body></html>

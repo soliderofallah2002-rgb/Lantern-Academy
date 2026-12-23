@@ -1,0 +1,86 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><title>Bridge to Quraan – SchoolTilaawah</title><meta name="theme-color" content="#1f4d3a"><link rel="manifest" href="../manifest.json">
+<style>
+:root{--bg:#faf8f3;--card:#fff;--ink:#111;--mut:#6b6b6b;--ac:#1f6f5c;--hi:#d9efe8;--bd:#d9d4c7;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#15181a;--card:#1e2326;--ink:#eee;--mut:#9aa;--ac:#5fc9ae;--hi:#23403a;--bd:#333b3f}}
+:root[data-theme=dark]{--bg:#15181a;--card:#1e2326;--ink:#eee;--mut:#9aa;--ac:#5fc9ae;--hi:#23403a;--bd:#333b3f}
+html{scroll-padding-top:calc(env(safe-area-inset-top,0px) + 56px)}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.4 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+header{text-align:center;padding:20px 12px 8px}h1{margin:0;font:700 1.6rem Georgia,serif}header p{margin:4px 0;color:var(--mut)}
+nav{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var(--bg);display:flex;gap:6px;overflow-x:auto;padding:8px 10px;border-bottom:1px solid var(--bd)}
+nav a,.btn{flex:none;padding:6px 12px;border:1px solid var(--bd);border-radius:99px;color:var(--ink);text-decoration:none;background:var(--card);font:inherit;font-size:.9rem;cursor:pointer}
+main{max-width:980px;margin:0 auto;padding:8px 12px 40px}
+section{margin:22px 0}.top{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:8px}
+h2{margin:0;font-size:1.1rem}.grid{display:grid;grid-template-columns:repeat(var(--c),1fr);gap:8px;direction:rtl}
+@media(max-width:560px){.grid{grid-template-columns:repeat(min(var(--c),2),1fr)}.w6 .grid,.w7 .grid{grid-template-columns:1fr}}
+.cell{display:flex;align-items:center;justify-content:center;min-height:68px;padding:6px;background:var(--card);border:1px solid var(--bd);border-radius:10px;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.cell img{max-width:100%;max-height:64px;object-fit:contain;filter:var(--f,none)}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--f:invert(1)}}:root[data-theme=dark]{--f:invert(1)}
+.cell.on{background:var(--hi);border-color:var(--ac);box-shadow:0 0 0 2px var(--ac)}
+.btn.pri{background:var(--ac);color:#fff;border-color:var(--ac)}.btn.done{background:var(--hi);border-color:var(--ac)}
+footer{text-align:center;color:var(--mut);font-size:.8rem;padding:0 12px 24px}
+
+#bar{position:sticky;top:env(safe-area-inset-top,0px);z-index:6;display:flex;align-items:center;gap:8px;padding:8px 10px;background:var(--bg);border-bottom:1px solid var(--bd)}
+#bar .sp{flex:1}
+#home{display:inline-flex;align-items:center;justify-content:center;width:38px;height:36px;border-radius:9px;border:1px solid var(--bd);background:var(--card);color:var(--ac)}#home svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linejoin:round}
+#bar button{font:inherit;padding:6px 12px;border-radius:99px;border:1px solid var(--bd);cursor:pointer}
+nav{top:calc(env(safe-area-inset-top,0px) + 53px)}
+html{scroll-padding-top:calc(env(safe-area-inset-top,0px) + 110px)}
+.cell.hs{position:relative}
+section.hasDiary{display:grid;grid-template-columns:minmax(0,1fr) 190px;gap:8px 14px;align-items:start}section.hasDiary>.top{grid-column:1/-1}section.hasDiary>.grid{grid-column:1}section.hasDiary>.dySide{grid-column:2;grid-row:2;position:sticky;top:110px}
+@media(max-width:700px){section.hasDiary{grid-template-columns:1fr}section.hasDiary>.dySide{grid-column:1;grid-row:2;position:static}section.hasDiary>.grid{grid-row:3}section.hasDiary>.dySide table{font-size:13px}}
+</style><script src="../fullscreen.js"></script>
+<script src="../wakelock.js"></script>
+<link rel="stylesheet" href="../celebrate.css">
+</head><body>
+<div id="bar"><a id="home" href="../index.html" aria-label="Back to the menu" title="Back to the menu"><svg viewBox="0 0 24 24"><path d="M3 11l9-7 9 7M5 10v10h5v-6h4v6h5V10"/></svg></a><span class="sp"></span><span id="rdMount"></span></div>
+<header><h1>Bridge to Quraan</h1><p>Lantern Academy · Fluency practice</p><p style="font-size:.9rem">Tap any box to hear it. Read each example in one breath without stopping.</p></header>
+<nav id="nav"></nav><main id="main"></main><footer>Audio cleaned of hiss · works offline once loaded</footer>
+<script src="../school-config.js"></script><script src="../school-live.js"></script>
+<script>
+Live.on(ch=>{if(ch)Live.reload();Live.ready("br")});Live.ready("br");
+const NAMES={two:"Two",three:"Three",four:"Four",five:"Five",six:"Six",seven:"Seven"};
+const P=[{"words":"two","page":1,"cols":4,"cells":[["cells/01-01.webp","fce8dde559"],["cells/01-02.webp","7938dc03c6"],["cells/01-03.webp","7d519d15e1"],["cells/01-04.webp","2dcb1d27c7"],["cells/01-05.webp","383933b9e0"],["cells/01-06.webp","301bd83976"],["cells/01-07.webp","3d33ed88c3"],["cells/01-08.webp","5457e55838"],["cells/01-09.webp","76f942a77d"],["cells/01-10.webp","483e226e05"],["cells/01-11.webp","e471b510e0"],["cells/01-12.webp","8569c03a5c"],["cells/01-13.webp","5e1ad60c29"],["cells/01-14.webp","a71be51545"],["cells/01-15.webp","9a89dede1c"],["cells/01-16.webp","059f790f28"],["cells/01-17.webp","7a5cfe526b"],["cells/01-18.webp","c155ec139f"],["cells/01-19.webp","ff98f45283"],["cells/01-20.webp","b9ca20f566"],["cells/01-21.webp","b79ccafce7"],["cells/01-22.webp","38f36f0c32"],["cells/01-23.webp","cf3b6a62a6"],["cells/01-24.webp","d151f0e663"],["cells/01-25.webp","515ff6cf76"],["cells/01-26.webp","e42b0e777e"],["cells/01-27.webp","4d41b009bd"],["cells/01-28.webp","f8198c3c7c"],["cells/01-29.webp","f62a817e7b"],["cells/01-30.webp","bd5d83c710"],["cells/01-31.webp","8b016c66fc"],["cells/01-32.webp","9fedba2f89"],["cells/01-33.webp","6caa997b44"],["cells/01-34.webp","8afac3b1c5"],["cells/01-35.webp","93753b05da"],["cells/01-36.webp","c9f99f1efe"],["cells/01-37.webp","6a5751b398"],["cells/01-38.webp","ab39713d36"],["cells/01-39.webp","5c93560791"],["cells/01-40.webp","62a7e88614"],["cells/01-41.webp","x0141"],["cells/01-42.webp","x0142"],["cells/01-43.webp","x0143"],["cells/01-44.webp","x0144"]]},{"words":"three","page":2,"cols":3,"cells":[["cells/02-01.webp","8226b82832"],["cells/02-02.webp","98fffd64a0"],["cells/02-03.webp","a4a701759d"],["cells/02-04.webp","d59bea9bc6"],["cells/02-05.webp","4c01bf9316"],["cells/02-06.webp","ffa16688da"],["cells/02-07.webp","a1ad787e40"],["cells/02-08.webp","9b61268225"],["cells/02-09.webp","07f0a4d711"],["cells/02-10.webp","05b3568bad"],["cells/02-11.webp","7d7e3f0d00"],["cells/02-12.webp","88ea4c972a"],["cells/02-13.webp","bf1801e39f"],["cells/02-14.webp","095081da8c"],["cells/02-15.webp","eae1084178"],["cells/02-16.webp","472ade243c"],["cells/02-17.webp","ac658881fb"],["cells/02-18.webp","801fd7a27a"],["cells/02-19.webp","c7d71333d7"],["cells/02-20.webp","ffdcde4e52"],["cells/02-21.webp","fbe7283d64"],["cells/02-22.webp","6b2942fa80"],["cells/02-23.webp","71129c4d0c"],["cells/02-24.webp","0af6036ba9"],["cells/02-25.webp","dc137e747c"],["cells/02-26.webp","85b8c1207e"],["cells/02-27.webp","e2cfaf7864"],["cells/02-28.webp","821c8ef8ec"],["cells/02-29.webp","286ec7cb80"],["cells/02-30.webp","aaf215a624"],["cells/02-31.webp","77bb27a59d"],["cells/02-32.webp","f2466f5fa6"],["cells/02-33.webp","e8d50bf4c6"]]},{"words":"three","page":3,"cols":3,"cells":[["cells/03-01.webp","083e73f9ce"],["cells/03-02.webp","76e11a5345"],["cells/03-03.webp","c2f1b947be"],["cells/03-04.webp","37ff1ebd6a"],["cells/03-05.webp","47613c86f3"],["cells/03-06.webp","4dc0aa49fb"],["cells/03-07.webp","103be2fee8"],["cells/03-08.webp","35ac9ed95c"],["cells/03-09.webp","2053889880"],["cells/03-10.webp","8cd7c869c9"],["cells/03-11.webp","5e1e584478"],["cells/03-12.webp","3422f80d7b"],["cells/03-13.webp","9e0f8732af"],["cells/03-14.webp","76b0d6104e"],["cells/03-15.webp","b0241824fb"],["cells/03-16.webp","22a0d11cea"],["cells/03-17.webp","c05006c8f8"],["cells/03-18.webp","6ce7fda9de"],["cells/03-19.webp","717e5d3f42"],["cells/03-20.webp","1c57f1f804"],["cells/03-21.webp","eaa563271a"],["cells/03-22.webp","428889487f"],["cells/03-23.webp","765f68315b"],["cells/03-24.webp","4d5352ca29"],["cells/03-25.webp","a49abc7fbe"],["cells/03-26.webp","4db16383c7"],["cells/03-27.webp","7acb315974"],["cells/03-28.webp","d9c4cdd422"],["cells/03-29.webp","d2edb659c1"],["cells/03-30.webp","3c0ea1d758"],["cells/03-31.webp","4ec2a46d7c"],["cells/03-32.webp","4cd66bb210"],["cells/03-33.webp","ef0d8023f5"]]},{"words":"four","page":4,"cols":2,"cells":[["cells/04-01.webp","17ce7de74e"],["cells/04-02.webp","f6473c5ec0"],["cells/04-03.webp","6a7bd6891b"],["cells/04-04.webp","b978393989"],["cells/04-05.webp","48299a80bf"],["cells/04-06.webp","8e72e19536"],["cells/04-07.webp","131420a0dd"],["cells/04-08.webp","5d4478d476"],["cells/04-09.webp","cc0c3608a4"],["cells/04-10.webp","5848b7816c"],["cells/04-11.webp","98a929ebd6"],["cells/04-12.webp","75c5bc1b60"],["cells/04-13.webp","f507f39ce6"],["cells/04-14.webp","1003553b4c"],["cells/04-15.webp","1eb9a72bdf"],["cells/04-16.webp","50fc2b7b3a"],["cells/04-17.webp","fff7b03c4b"],["cells/04-18.webp","b9cc579980"]]},{"words":"four","page":5,"cols":2,"cells":[["cells/05-01.webp","844a2d38c0"],["cells/05-02.webp","07a9a3e762"],["cells/05-03.webp","a2fc93aaee"],["cells/05-04.webp","51ddccc407"],["cells/05-05.webp","fb2c5b07db"],["cells/05-06.webp","51c6910b6d"],["cells/05-07.webp","e30d7f3414"],["cells/05-08.webp","3262e60ee5"],["cells/05-09.webp","90d5cdf3d4"],["cells/05-10.webp","050f78b9a4"],["cells/05-11.webp","854ee9c0f3"],["cells/05-12.webp","3ffc0ea390"],["cells/05-13.webp","7a3c72fdd4"],["cells/05-14.webp","7d72e12ef0"],["cells/05-15.webp","dc69395b32"],["cells/05-16.webp","5380c1c3ed"],["cells/05-17.webp","7bd4f4db85"],["cells/05-18.webp","7fbfd17990"],["cells/05-19.webp","bb17b3475b"],["cells/05-20.webp","0800a5fc92"]]},{"words":"five","page":6,"cols":2,"cells":[["cells/06-01.webp","adbbe2b9a1"],["cells/06-02.webp","37b9098014"],["cells/06-03.webp","1eb3773610"],["cells/06-04.webp","32bd98e22a"],["cells/06-05.webp","fa532cbb90"],["cells/06-06.webp","3994ef97af"],["cells/06-07.webp","90dd068705"],["cells/06-08.webp","848508c624"],["cells/06-09.webp","bd86ba852a"],["cells/06-10.webp","0cb35677af"],["cells/06-11.webp","9933b7d3e5"],["cells/06-12.webp","e492d22fb7"],["cells/06-13.webp","1df6b1426f"],["cells/06-14.webp","5c93d7cbb7"],["cells/06-15.webp","40a38cf724"],["cells/06-16.webp","2499e32b65"],["cells/06-17.webp","4af54411ca"],["cells/06-18.webp","aa9e652ff2"]]},{"words":"five","page":7,"cols":2,"cells":[["cells/07-01.webp","822063fb2d"],["cells/07-02.webp","50b6efe8c3"],["cells/07-03.webp","dcbbac0145"],["cells/07-04.webp","376d946ff3"],["cells/07-05.webp","1cb1d7dbf6"],["cells/07-06.webp","3c0e0eca1c"],["cells/07-07.webp","9689f807c2"],["cells/07-08.webp","de0f878f4c"],["cells/07-09.webp","ac69f5881c"],["cells/07-10.webp","c4d38c8870"],["cells/07-11.webp","82f2ee59bb"],["cells/07-12.webp","50cce62422"],["cells/07-13.webp","3edd2abd59"],["cells/07-14.webp","2fe7b2a080"],["cells/07-15.webp","be74622a01"],["cells/07-16.webp","52211ad46b"],["cells/07-17.webp","56cbabb6a5"],["cells/07-18.webp","9bd739b5dd"],["cells/07-19.webp","5f7dd8a72f"],["cells/07-20.webp","a393006e00"]]},{"words":"six","page":8,"cols":1,"cells":[["cells/08-01.webp","e6fa7424dd"],["cells/08-02.webp","7c9b73896b"],["cells/08-03.webp","35ad41c9c9"],["cells/08-04.webp","a135c66dd4"],["cells/08-05.webp","dae859dcc4"],["cells/08-06.webp","e00a599563"],["cells/08-07.webp","f6319ddfe0"],["cells/08-08.webp","589e4f8f10"],["cells/08-09.webp","44809fe1eb"]]},{"words":"six","page":9,"cols":1,"cells":[["cells/09-01.webp","08e335d750"],["cells/09-02.webp","adb2311266"],["cells/09-03.webp","4e1b5c4cdd"],["cells/09-04.webp","8db63c4a1c"],["cells/09-05.webp","3c93ea8514"],["cells/09-06.webp","e754f2f6d4"],["cells/09-07.webp","4faabce74c"],["cells/09-08.webp","e744a64162"],["cells/09-09.webp","f1678732d5"],["cells/09-10.webp","3b79534beb"]]},{"words":"seven","page":10,"cols":1,"cells":[["cells/10-01.webp","3548cb9173"],["cells/10-02.webp","41c160a9c5"],["cells/10-03.webp","394e5457ff"],["cells/10-04.webp","6db4f373ed"],["cells/10-05.webp","5a24e1e60d"],["cells/10-06.webp","2cffbe3a95"],["cells/10-07.webp","28ab3398ad"],["cells/10-08.webp","1faa3b18ec"],["cells/10-09.webp","dea77a6da8"]]}];
+const urls={};let cur=null,curEl=null,queue=null;
+const au=new Audio();
+function url(k){return Live.src("br",k,"audio/"+k+".mp3")}
+function stop(){au.pause();if(curEl)curEl.classList.remove("on");curEl=null;queue=null}
+function play(el,k){if(curEl===el&&!au.paused){stop();return}
+ if(k[0]==="x"&&!Live.at("br",k)){if(curEl)curEl.classList.remove("on");curEl=el;el.classList.add("on");setTimeout(()=>au.onended(),700);return}
+ if(curEl)curEl.classList.remove("on");curEl=el;el.classList.add("on");au.src=url(k);au.currentTime=0;au.play().catch(()=>{})}
+au.onended=()=>{if(queue&&queue.length){const n=queue.shift();n.scrollIntoView({block:"center",behavior:"smooth"});play(n,n.dataset.k)}else if(curEl){curEl.classList.remove("on");curEl=null}};
+function load(){try{return JSON.parse(localStorage.getItem("btq")||"{}")}catch(e){return{}}}
+function save(s){try{localStorage.setItem("btq",JSON.stringify(s))}catch(e){}}
+const st=load(),main=document.getElementById("main"),nav=document.getElementById("nav");
+const seen={};
+P.forEach(p=>{const first=!seen[p.words];seen[p.words]=1;
+ const s=document.createElement("section");s.className="w"+(["","two","three","four","five","six","seven"].indexOf(p.words));s.id="p"+p.page;
+ const t=document.createElement("div");t.className="top";t.innerHTML="<h2>Fluency in "+p.words+" words</h2>";
+ const bx=document.createElement("div");
+ const pa=document.createElement("button");pa.className="btn pri";pa.textContent="▶ Play all";
+ const ps=document.createElement("button");ps.className="btn";ps.textContent=st[p.page]?"✓ Passed":"Mark as passed";if(st[p.page])ps.classList.add("done");
+ ps.onclick=()=>{st[p.page]=!st[p.page];save(st);ps.textContent=st[p.page]?"✓ Passed":"Mark as passed";ps.classList.toggle("done",!!st[p.page])};
+ bx.append(pa," ",ps);t.append(bx);s.append(t);
+ const g=document.createElement("div");g.className="grid";g.style.setProperty("--c",p.cols);
+ p.cells.forEach(([im,k])=>{const c=document.createElement("div");c.className="cell hs";c.dataset.k=k;c.innerHTML='<img alt="" loading="lazy" decoding="async" src="'+(Live.ip?im.replace("cells/","cells-ip/"):im)+'">';c.onclick=()=>{queue=null;play(c,k)};g.append(c)});
+ pa.onclick=()=>{stop();const cs=[...g.children];queue=cs.slice(1);play(cs[0],cs[0].dataset.k)};
+ s.append(g);main.append(s);
+ if(first){const a=document.createElement("a");a.href="#p"+p.page;a.textContent=NAMES[p.words]+" words";nav.append(a)}});
+
+</script><script src="../reading.js"></script><script src="../passes.js"></script><script src="../diary.js"></script>
+<script>Diary.init({book:"br",side:true,pages:()=>[...document.querySelectorAll("main section[id]")].map(el=>({id:el.id,el}))});</script>
+<script>Passes.init({ty:"b",
+  items:()=>[...document.querySelectorAll('.cell')],
+  posOf:(t)=>{const n=parseInt(t.a[0])||0;const secs=[...document.querySelectorAll('section.w'+(n-1))];if(!secs.length)return -1;const last=secs[secs.length-1].querySelectorAll('.cell');return [...document.querySelectorAll('.cell')].indexOf(last[last.length-1])},
+  labelAt:(t)=>{const n=parseInt(t.a[0])||0,sec=document.querySelector('section.w'+(n-1));return sec&&sec.querySelector('.top h2')}});</script>
+<script>/* the teacher's stamp on every section passed */
+(function(){let ps=null;try{ps=JSON.parse(localStorage.getItem('la.passes'))}catch(e){}
+const T=(ps&&Array.isArray(ps.t)?ps.t:[]).filter(x=>x[0]==='b').map(x=>({d:x[1],by:x[2],n:parseInt(x[3])||0,c:x[4]||''}));if(!T.length)return;
+Passes.comments({units:()=>{const last={};for(const t of T)if(t.c&&(!last[t.n]||String(t.d)>=String(last[t.n].d)))last[t.n]=t;return Object.values(last).map(t=>{const el=document.querySelector('section.w'+(t.n-1)+' .top');return el?{el,c:t.c,d:t.d,by:t.by}:null}).filter(Boolean)}});
+const far=Math.max(...T.map(t=>t.n));
+Passes.stamps({units:()=>{const u=[];for(let n=1;n<=far;n++){const hit=T.filter(t=>t.n>=n).sort((a,b)=>String(a.d).localeCompare(String(b.d)))[0];document.querySelectorAll('section.w'+(n-1)).forEach(el=>u.push({el,d:hit&&hit.d}))}return u}});})();</script>
+<script>Reading.init({book:"br",name:"Bridge",mount:document.getElementById("rdMount"),refs:"vref.json",raw:"vraw.json",
+  seq:()=>[...document.querySelectorAll('.cell')],
+  startAt:()=>{const cs=[...document.querySelectorAll('.cell')];return cs.find(c=>{const r=c.getBoundingClientRect();return r.top>110&&r.bottom<innerHeight})||cs[0]}});document.getElementById("rdMount").replaceWith(...document.getElementById("rdMount").childNodes);</script>
+<script src="../celebrate.js"></script>
+<script src="../daygoal.js"></script>
+</body></html>

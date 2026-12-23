@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>SchoolTilaawah · Duaas</title><link rel="icon" href="../img/icon-192.png"><link rel="manifest" href="../manifest.json"><meta name="theme-color" content="#5b2a9d">
+<style>
+@font-face{font-family:Duaa;src:url(arabic.woff2);font-weight:600;font-display:block}
+@font-face{font-family:Baloo;font-weight:600;src:url(../fruitful-deeds/vendor/baloo-2-latin-600-normal.woff2)}@font-face{font-family:Baloo;font-weight:800;src:url(../fruitful-deeds/vendor/baloo-2-latin-800-normal.woff2)}
+:root{--ink:#251a3d;--mut:#655a7c;--pu:#5b2a9d;--gold:#f2b632;--bg:#f4effc}
+*{box-sizing:border-box}[hidden]{display:none!important}body{margin:0;min-height:100vh;background:var(--bg);color:var(--ink);font:600 17px/1.5 Baloo,Duaa,system-ui,sans-serif;-webkit-tap-highlight-color:transparent}
+header{position:sticky;top:0;z-index:5;display:flex;align-items:center;gap:12px;padding:max(10px,env(safe-area-inset-top)) 14px 10px;background:var(--pu);color:#fff}
+header h1{flex:1;min-width:0;margin:0;font-size:21px;font-weight:800;line-height:1.15}header h1 small{display:block;font-size:14px;font-weight:600;opacity:.9}
+button{font:inherit;color:inherit;cursor:pointer;border:0}button:focus-visible{outline:4px solid var(--gold);outline-offset:2px}
+.hb{flex:none;min-width:44px;height:44px;border-radius:13px;background:#ffffff26;color:#fff;font-size:22px;line-height:1}
+main{max-width:860px;margin:0 auto;padding:16px 14px 60px}
+.years{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));gap:14px}
+.yr{display:flex;align-items:center;gap:14px;text-align:left;padding:16px;border-radius:20px;color:#fff;background:var(--c);min-height:104px;box-shadow:0 5px 0 var(--d)}.yr:active{transform:translateY(4px);box-shadow:0 1px 0 var(--d)}
+.yr b{flex:none;display:grid;place-items:center;width:66px;height:66px;border-radius:50%;background:#ffffffe8;color:var(--d);font-size:36px;font-weight:800;line-height:1}.yr span{font-size:22px;font-weight:800;line-height:1.2}.yr small{display:block;font-size:15px;font-weight:600}.yr.none{background:#ded6ea;color:#54486b;box-shadow:0 5px 0 #c6bbd6}.yr.none b{color:#7c6f94}
+h2{margin:22px 0 8px;font-size:17px;font-weight:800;color:var(--pu)}h2:first-child{margin-top:4px}
+.ls{display:flex;gap:14px;align-items:center;width:100%;text-align:left;background:#fff;border-radius:16px;padding:12px 14px;margin:8px 0;min-height:62px}.ls:active{background:#efe6fb}.ls i{flex:none;display:grid;place-items:center;width:40px;height:40px;border-radius:12px;background:var(--c);color:#fff;font-style:normal;font-weight:800}.ls span{flex:1;font-size:18px;line-height:1.3}.ls u{text-decoration:none;font-size:20px}
+.card{background:#fff;border-radius:22px;padding:20px 18px}
+.card h2{margin:0 0 6px;font-size:23px;line-height:1.25;color:var(--ink);text-align:center;text-wrap:balance}
+.a{margin:14px 0 6px;padding:10px 14px 14px;border-radius:16px;background:#faf6ff;text-align:center}
+.a p{margin:0;font:600 34px/1.95 Duaa,serif;direction:rtl;white-space:pre-line;color:#160d2b}
+.a small{font:600 15px/1 Baloo,sans-serif;white-space:nowrap;color:var(--mut)}
+.pl{margin-top:6px;min-height:44px;padding:8px 20px;border-radius:99px;background:var(--pu);color:#fff;font-weight:800}.pl.on{background:#1f8a4c}
+.i,.m{margin:10px auto;max-width:62ch;white-space:pre-line}.i{color:var(--mut)}.m{font-size:18px}.m::before{content:"Meaning";display:block;font-size:14px;font-weight:800;color:var(--pu)}.r{margin:8px auto 0;max-width:62ch;font-size:14px;color:var(--mut)}
+.nav{display:flex;gap:10px;margin-top:16px}.nav button{flex:1;min-height:50px;border-radius:14px;background:#e6daf8;color:#3c1574;font-weight:800}.nav button:disabled{opacity:.4;cursor:default}
+.msg{background:#fff;border-radius:18px;padding:22px;text-align:center;font-size:18px}.msg p{margin:0 0 6px}.msg small{color:var(--mut);font-size:15px}
+@media(max-width:480px){.a p{font-size:30px}.a{margin-inline:-8px}.years{gap:12px}}
+</style><script src="../fullscreen.js"></script><script src="../wakelock.js"></script></head><body>
+<header><button class="hb" id="back" aria-label="Back">‹</button><h1 id="ttl">Duaas</h1></header><main id="main"></main>
+<script src="../school-config.js"></script><script src="../school-live.js"></script>
+<script>
+/* The school's duaa books, Years 1 to 6. A pupil sees the duaas the teacher has released to the class in Fruitful Deeds (la.rel.du); teachers and Ex-Students see all of them. */
+(function () {
+  const $ = (s) => document.querySelector(s), J = (k, d) => { try { const v = JSON.parse(localStorage.getItem(k)); return v == null ? d : v; } catch (e) { return d; } };
+  const esc = (t) => String(t).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
+  const opt = J('la.opt', {}), cls = J('la.cls', {}), fb = J('la.fbS', {}), TEACHER = opt.role === 'teacher' || !!(fb && fb.tch);
+  const ALL = TEACHER || /ex[\s-]*students?/i.test(cls.cname || cls.className || '') || !window.SCHOOL.tracker, IN = TEACHER || !!cls.cid || !window.SCHOOL.tracker;
+  const C = [, ['#d9480f', '#9c3207'], ['#b7791f', '#7d5010'], ['#2b8a3e', '#1c5e29'], ['#0b7285', '#074e5c'], ['#3b5bdb', '#263d99'], ['#a61e4d', '#731233']];
+  let D = [], AU = null;
+  const rel = () => new Set((J('la.rel', {}) || {}).du || []), open = (y) => { const R = rel(); return D.filter((d) => d.year === y && (ALL || R.has(d.id))); };
+  const stop = () => { if (AU) { AU.pause(); AU = null; } document.querySelectorAll('.pl.on').forEach((b) => { b.classList.remove('on'); b.textContent = '▶ Listen'; }); };
+  const col = (y) => `--c:${C[y][0]};--d:${C[y][1]}`, head = (t, s) => { $('#ttl').innerHTML = esc(t) + (s ? `<small>${esc(s)}</small>` : ''); };
+  function years() {
+    head('Duaas', 'Choose a year');
+    if (!IN) { $('#main').innerHTML = '<div class="msg"><p>Join your class first to see your duaas.</p><small>Go back to the menu, open The Quran, then Settings, and type the class code from your teacher.</small></div>'; return; }
+    $('#main').innerHTML = `<div class="years">${[1, 2, 3, 4, 5, 6].map((y) => { const n = open(y).length; return `<button class="yr${n ? '' : ' none'}" style="${col(y)}" data-y="${y}"><b>${y}</b><span>Year ${y}<small>${n ? `${n} duaa${n === 1 ? '' : 's'}` : 'None released yet'}</small></span></button>`; }).join('')}</div>`;
+  }
+  function list(y) {
+    head(`Year ${y}`, 'Duaas'); const L = open(y); let lv = 0;
+    $('#main').innerHTML = L.length ? L.map((d) => (d.level !== lv ? `<h2>Level ${lv = d.level}</h2>` : '') + `<button class="ls" style="${col(y)}" data-d="${d.id}"><i>${d.n}</i><span>${esc(d.title)}</span>${d.b.some((x) => x[0] === 'a' && Live.at('du', x[2])) ? '<u aria-label="has sound">🔊</u>' : ''}</button>`).join('')
+      : `<div class="msg"><p>No Year ${y} duaas have been released to your class yet.</p><small>Your teacher opens them when you are ready to learn them.</small></div>`;
+  }
+  function duaa(d) {
+    head(d.title, `Year ${d.year} · Level ${d.level}`); const L = open(d.year), i = L.findIndex((x) => x.id === d.id);
+    $('#main').innerHTML = `<article class="card"><h2>${esc(d.title)}</h2>${d.b.map(([t, x, k]) => t === 'a' ? `<div class="a"><p lang="ar">${esc(x).replace(/\(([a-z ]+)\)/, '<small dir="ltr">($1)</small>')}</p>${Live.at('du', k) ? `<button class="pl" data-k="${k}">▶ Listen</button>` : ''}</div>` : `<div class="${t}">${esc(x)}</div>`).join('')}</article>
+      <div class="nav"><button ${i > 0 ? `data-d="${L[i - 1].id}"` : 'disabled'}>‹ Previous</button><button ${i < L.length - 1 ? `data-d="${L[i + 1].id}"` : 'disabled'}>Next ›</button></div>`;
+  }
+  function route() {
+    stop(); const h = location.hash.slice(1), d = D.find((x) => x.id === h);
+    if (d && open(d.year).includes(d)) duaa(d); else if (/^y[1-6]$/.test(h) && IN) list(+h[1]); else years();
+    scrollTo(0, 0);
+  }
+  addEventListener('hashchange', route); addEventListener('storage', (e) => { if (e.key === 'la.rel') route(); });
+  $('#back').onclick = () => { const h = location.hash.slice(1), d = D.find((x) => x.id === h); if (d) location.hash = 'y' + d.year; else if (h) location.hash = ''; else location.href = '../index.html'; };
+  $('#main').onclick = (e) => { const b = e.target.closest('button'); if (!b) return; if (b.dataset.y) location.hash = 'y' + b.dataset.y; else if (b.dataset.d) location.hash = b.dataset.d;
+    else if (b.dataset.k) { const on = b.classList.contains('on'); stop(); if (on) return; const a = AU = new Audio(Live.src('du', b.dataset.k, 'none.mp3')); b.classList.add('on'); b.textContent = '■ Stop'; a.onended = stop; a.onerror = () => { if (AU !== a) return; stop(); b.textContent = 'Connect to the internet to hear this'; }; a.play().catch(() => {}); } };
+  Live.on(() => { Live.ready('du'); if (D.length) route(); }); Live.ready('du');
+  fetch('duaas.json', { cache: 'no-cache' }).then((r) => r.json()).then((j) => { D = j; route(); }).catch(() => { $('#main').innerHTML = '<div class="msg"><p>Could not load the duaas. Check the internet and try again.</p></div>'; });
+})();
+</script></body></html>
