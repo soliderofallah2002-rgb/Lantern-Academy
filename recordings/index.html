@@ -13,19 +13,29 @@ main{display:grid;grid-template-columns:minmax(0,1fr) 380px;gap:16px;max-width:1
 #pan{position:sticky;top:76px;align-self:start;background:#fff;border-radius:18px;padding:16px;box-shadow:0 3px 14px #0002}#big{min-height:110px;display:flex;align-items:center;justify-content:center;background:#faf7ff;border-radius:12px;padding:8px}#big canvas,#big img{max-width:100%;max-height:150px;object-fit:contain}#big span{font:44px/1.8 Amiri,serif;direction:rtl;text-align:center}
 #pos{font-size:14px;color:#6b5a80;margin:0 0 6px}.row{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}.row>*{flex:1 1 auto}#lv{height:10px;border-radius:9px;background:#eee;overflow:hidden;margin-top:10px}#lv i{display:block;height:100%;width:0;background:#1f8a4c}
 #msg{min-height:24px;margin:10px 0 0}#msg.e{color:#b3123a}.tip{font-size:14px;color:#6b5a80;margin:8px 0 0}.cnt{margin-left:auto;font-size:14px;color:#6b5a80}
-@media(max-width:860px){main{grid-template-columns:1fr;padding-bottom:20px}#pan{position:sticky;top:auto;bottom:0;order:2;z-index:4;padding:12px;border-radius:18px 18px 0 0;margin:0 -14px}#big{min-height:64px}#big canvas,#big img{max-height:70px}#big span{font-size:30px}.tip{display:none}}
+#prog{max-width:1240px;margin:14px auto 0;padding:0 14px}#prog .in{background:#fff;border-radius:18px;padding:14px 16px;box-shadow:0 3px 14px #0002}#prog h2{margin:0;font-size:18px;font-weight:800}
+.ph{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;margin-bottom:10px}.ph span{flex:1 1 200px;font-size:14px;color:#6b5a80}
+#tabs{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin:0}#tabs button{text-align:left;background:#faf7ff;border:2px solid #e3d6f5;padding:9px 13px;color:#2a1840}#tabs button.on{background:#f1e6ff;border-color:#7b2fbe;color:#2a1840}#tabs b{display:flex;justify-content:space-between;font-weight:800}#tabs small,#les small{display:block;font-size:13px;color:#6b5a80}
+.mt{display:block;height:9px;border-radius:9px;background:#e6dcf3;overflow:hidden;margin:6px 0 4px}.mt i{display:block;height:100%;background:#1f8a4c;border-radius:9px}
+#lesD{margin-top:12px}#lesD summary{cursor:pointer;color:#5b1f99;padding:4px 0}#les{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:8px;max-height:300px;overflow:auto;padding:4px 2px}#les button{text-align:left;font-size:14px;line-height:1.25;padding:8px 11px;border-radius:12px;background:#faf7ff;color:#2a1840;border:2px solid #e3d6f5}#les button.on{border-color:#7b2fbe}#les button.ok{background:#e9f7ee;border-color:#1f8a4c}#les .mt{height:6px;margin:5px 0 3px}
+#wv{display:block;width:100%;height:86px;background:#faf7ff;border-radius:12px;margin-top:10px;touch-action:none;cursor:ew-resize}#cl{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-top:8px;font-size:14px}#cl button{padding:5px 12px;min-height:38px;font-size:14px}#cl button.on{background:#7b2fbe;color:#fff}
+#same{margin-top:10px;background:#fff8e6;border:2px solid #f2d48a;border-radius:12px;padding:9px 11px;font-size:14px}#same .ls{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px;max-height:170px;overflow:auto}#same label{display:flex;align-items:center;gap:6px;background:#fff;border-radius:10px;padding:4px 9px;cursor:pointer;min-height:40px}#same input{width:18px;height:18px;accent-color:#7b2fbe}#same canvas,#same img{height:30px;width:auto;max-width:90px;object-fit:contain}
+.top{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:10px}.top select{flex:1 1 220px;min-width:0}
+@media(max-width:860px){#les{max-height:200px}#wv{height:64px}#pan{max-height:64vh;overflow:auto}#same .ls{flex-wrap:nowrap;overflow-x:auto}#same label{flex:none}main{grid-template-columns:minmax(0,1fr);padding-bottom:20px}#pan{position:sticky;top:auto;bottom:0;order:2;z-index:4;padding:12px;border-radius:18px 18px 0 0;margin:0 -14px}#big{min-height:64px}#big canvas,#big img{max-height:70px}#big span{font-size:30px}.tip{display:none}}
 </style></head><body>
 <div id="nf"><h2>Page not found</h2><p>There is nothing at this address.</p></div>
 <div id="app" hidden>
 <header><h1>🎙 Recordings</h1><button id="home">Back to Fruitful Deeds</button></header>
-<main><div><div class="tabs" id="tabs"><button data-b="qd">Qaaidah</button><button data-b="br">Bridge</button><button data-b="ar">Arabic</button><button data-b="du">Duaas</button><select id="sel" aria-label="Page or topic"></select><span class="cnt" id="cnt"></span></div><div id="pg"></div></div>
+<section id="prog"><div class="in"><div class="ph"><h2>Your progress</h2><span id="tot" role="status"></span><button id="bTodo" class="p">Go to the next one to record</button></div><div id="tabs"></div><details id="lesD"><summary>Progress for each lesson</summary><div id="les"></div></details></div></section>
+<main><div><div class="top"><select id="sel" aria-label="Page or topic"></select><span class="cnt" id="cnt"></span></div><div id="pg"></div></div>
 <aside id="pan"><p id="pos"></p><div id="big"></div>
 <div class="row"><button id="bOld">▶ Original</button><button id="bNew">▶ Yours now</button></div>
 <div class="row"><button id="bRec" class="r">● Record</button><button id="bUp">Upload sound</button></div><div id="lv"><i></i></div>
-<div class="row" id="take" hidden><button id="bHear">▶ Listen</button><button id="bKeep" class="g">✓ Use this</button></div>
+<div id="tk" hidden><canvas id="wv" aria-label="Your recording. Drag the orange ends to trim it."></canvas><div id="cl" role="group" aria-label="How much to clean the sound"><span>Clean:</span><button data-c="0">Off</button><button data-c="1">Gentle</button><button data-c="2">Normal</button><button data-c="3">Strong</button></div></div>
+<div class="row" id="take" hidden><button id="bHear">▶ Listen</button><button id="bKeep" class="g">✓ Use this</button></div><div id="same" hidden></div>
 <div class="row"><button id="bPrev">Back</button><button id="bNext">Next</button></div>
 <div class="row"><button id="bUndo">Put the original back</button></div>
-<p id="msg" role="status"></p><p class="tip">Recording stops by itself when you stop speaking. Choose several files at once to fill this box and the ones after it, in file-name order.</p>
+<p id="msg" role="status"></p><p class="tip">Recording stops by itself when you stop speaking. Silence is cut and background noise is cleaned for you; drag the orange ends if a sound is cut too short or too long. Choose several files at once to fill this box and the ones after it, in file-name order.</p>
 <input type="file" id="file" accept="audio/*,.mp3,.m4a,.wav,.ogg" multiple hidden></aside></main></div>
 <script src="../school-config.js"></script><script src="../fruitful-deeds/vendor/firebase-bundle.js"></script><script src="../lame.min.js"></script>
 <script>
@@ -37,7 +47,8 @@ main{display:grid;grid-template-columns:minmax(0,1fr) 380px;gap:16px;max-width:1
   fb.onUser(async (u) => { if (!u) { if (open) location.reload(); return; } if (open) return; let r = null; try { const d = await db.doc('roles/' + u.uid).get(); r = d.exists ? d.data() : null; } catch (e) {} if (!r || r.role !== 'owner') return; open = true; document.title = 'Recordings'; $('#nf').hidden = true; $('#app').hidden = false; start(); });
   const esc = (t) => String(t == null ? '' : t).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
   const IDX = { qd: {}, br: {}, ar: {}, du: {} }, DIR = { qd: '../qaaidah/audio/', br: '../bridge/audio/', ar: '../learn/audio/', du: '' }, NAME = { qd: 'Page', br: 'Section', ar: '' };
-  let SND = new Set(), B = 'qd', G = [], gi = 0, L = [], li = 0, IP = false, take = null, AU = null, busy = false, ST = null;
+  let SND = new Set(), B = 'qd', G = [], gi = 0, L = [], li = 0, IP = false, take = null, AU = null, busy = false, ST = null, CL = +(localStorage.getItem('rec.clean') || 2);
+  const BK = { qd: 'Qaaidah', br: 'Bridge', ar: 'Arabic', du: 'Duaas' }, SAME = {}, LOC = {};   // SAME: the other boxes with exactly the same word · LOC: where each box is
   const msg = (t, e) => { $('#msg').textContent = t || ''; $('#msg').className = e ? 'e' : ''; };
   const data = {};
   async function start() {
@@ -52,7 +63,10 @@ main{display:grid;grid-template-columns:minmax(0,1fr) 380px;gap:16px;max-width:1
       const bs = await (await fetch('../bridge/index.html')).text(), P = arr(bs, 'P'); data.br = P.map((p, i) => ({ t: `${i + 1}. ${p.words} words`, it: p.cells.map(([im, k]) => ({ k, im: '../bridge/' + (IP ? im.replace('cells/', 'cells-ip/') : im), silent: k[0] === 'x' })) }));
       SND = new Set((await (await fetch('sounds.json')).json())); const A = await (await fetch('../learn/arabic.json')).json(); data.ar = A.map((t) => ({ t: `Year ${t.year} · ${t.n}. ${t.title}`, L: t }));
       const U = await (await fetch('../duaas/duaas.json')).json(); data.du = U.filter((d) => d.b.some((x) => x[0] === 'a')).map((d) => ({ t: `Year ${d.year} · ${d.n}. ${d.title}`, it: d.b.map((x, i) => x[0] === 'a' && { k: x[2], tx: x[1], en: ((d.b.slice(i + 1).find((q) => q[0] === 'm' || q[0] === 'a') || []).slice(0, 2).join('|').replace(/^m\||^a\|.*/s, '')).slice(0, 160), silent: true }).filter(Boolean) }));
-      msg(''); tab('qd');
+      for (const g of data.ar) g.it = await texts(g.L);
+      for (const g of await (await fetch('same.json')).json()) for (const id of g) SAME[id] = g.filter((x) => x !== id);
+      for (const b in data) data[b].forEach((g, i) => g.it.forEach((x) => { const id = b + '_' + x.k; (LOC[id] ||= []).push({ b, i, x }); }));
+      msg(''); tab(BK[location.hash.slice(1)] ? location.hash.slice(1) : 'qd');
     } catch (e) { msg('Could not load: ' + (e.message || e), 1); }
   }
   async function freshIdx(b) { const d = await db.doc('recidx/' + b).get(); try { IDX[b] = d.exists ? JSON.parse(d.data().j || '{}') : {}; } catch (e) { IDX[b] = {}; } }
@@ -68,8 +82,24 @@ main{display:grid;grid-template-columns:minmax(0,1fr) 380px;gap:16px;max-width:1
     for (const x of out) x.silent = !SND.has(x.k);   // lines the lessons have no recording for come last
     return out.filter((x) => !x.silent).concat(out.filter((x) => x.silent));
   }
-  function tab(b) { document.body.classList.toggle('du', b === 'du'); B = b; G = data[b]; document.querySelectorAll('#tabs [data-b]').forEach((x) => x.classList.toggle('on', x.dataset.b === b)); $('#sel').innerHTML = G.map((g, i) => `<option value="${i}">${esc(g.t)}</option>`).join(''); group(0); }
-  async function group(i, at) { gi = i; $('#sel').value = i; const g = G[i]; if (g.L && !g.it) g.it = await texts(g.L); L = g.it; draw(); pick(at === 'end' ? L.length - 1 : 0); }
+  // ---- progress: every different sound counts once; lines the lessons have no sound for are extras and are not counted (Duaas have none yet, so all count) ----
+  const need = (b, x) => b === 'du' || !x.silent, midnight = () => new Date().setHours(0, 0, 0, 0);
+  const count = (b, its) => { const s = new Set(its.filter((x) => need(b, x)).map((x) => x.k)); let d = 0; for (const k of s) if (IDX[b][k]) d++; return [d, s.size]; };
+  const pct = (d, n) => n ? (d === n ? 100 : Math.min(99, Math.floor(d / n * 100))) : 0, bar = (d, n) => `<span class="mt"><i style="width:${n ? d / n * 100 : 0}%"></i></span>`;
+  function progress() {
+    const T = {}; let D = 0, N = 0, today = 0; for (const b in BK) { T[b] = count(b, data[b].flatMap((g) => g.it)); if (b !== 'du') { D += T[b][0]; N += T[b][1]; } for (const k in IDX[b]) if (IDX[b][k] >= midnight()) today++; }
+    $('#tot').textContent = `${D.toLocaleString()} of ${N.toLocaleString()} Qaaidah, Bridge and Arabic sounds are yours · ${(N - D).toLocaleString()} to go · ${today} done today`;
+    $('#tabs').innerHTML = Object.keys(BK).map((b) => `<button data-b="${b}" class="${b === B ? 'on' : ''}" aria-pressed="${b === B}"><b><span>${BK[b]}</span><span>${pct(...T[b])}%</span></b>${bar(...T[b])}<small>${T[b][0]} of ${T[b][1]} · ${T[b][1] - T[b][0]} to go</small></button>`).join('');
+    const y = $('#les').scrollTop; $('#les').innerHTML = G.map((g, i) => { const [d, n] = count(B, g.it); return `<button data-g="${i}" class="${i === gi ? 'on' : ''}${n && d === n ? ' ok' : ''}">${n && d === n ? '✓ ' : ''}${esc(g.t)}${bar(d, n)}<small>${d} of ${n}</small></button>`; }).join(''); $('#les').scrollTop = y;
+    $('#bTodo').disabled = busy || T[B][0] === T[B][1];
+  }
+  const todo = (x) => need(B, x) && !IDX[B][x.k];
+  async function next() {   // the next box without a recording, from here on, then round to the start
+    for (let n = 0; n <= G.length; n++) { const i = (gi + n) % G.length, from = n ? 0 : li + 1, j = G[i].it.findIndex((x, q) => q >= from && (n < G.length || q <= li) && todo(x)); if (j >= 0) { if (i !== gi) await group(i); pick(j); return true; } }
+    return false;
+  }
+  function tab(b) { document.body.classList.toggle('du', b === 'du'); B = b; G = data[b]; gi = li = 0; $('#sel').innerHTML = G.map((g, i) => `<option value="${i}">${esc(g.t)}</option>`).join(''); group(0); }
+  async function group(i, at) { gi = i; $('#sel').value = i; const g = G[i]; L = g.it; li = 0; draw(); pick(at === 'end' ? L.length - 1 : 0); progress(); }
   const done = (x) => !!IDX[B][x.k];
   function draw() {
     const g = G[gi], P = $('#pg'); P.className = '';
@@ -77,11 +107,10 @@ main{display:grid;grid-template-columns:minmax(0,1fr) 380px;gap:16px;max-width:1
     else { P.style.background = 'none'; P.innerHTML = `<div class="gr">${L.map((x, i) => `<button class="it" data-i="${i}">${x.im ? `<img alt="Box ${i + 1}" src="${x.im}">` : `<span>${esc(x.tx)}</span>`}</button>`).join('')}</div>`; }
     P.style.background = B === 'qd' ? '#fff' : 'none'; P.style.boxShadow = B === 'qd' ? '' : 'none'; marks();
   }
-  function marks() { document.querySelectorAll('#pg [data-i]').forEach((b) => { const i = +b.dataset.i; b.classList.toggle('d', done(L[i])); b.classList.toggle('c', i === li); }); $('#cnt').textContent = `${L.filter(done).length} of ${L.length} replaced here · ${Object.keys(IDX[B]).length} in all`; }
+  function marks() { document.querySelectorAll('#pg [data-i]').forEach((b) => { const i = +b.dataset.i; b.classList.toggle('d', done(L[i])); b.classList.toggle('c', i === li); }); $('#cnt').textContent = `${L.filter(done).length} of ${L.length} recorded here`; }
   function pick(i) {
-    if (!L.length) return; li = Math.max(0, Math.min(L.length - 1, i)); take = null; const x = L[li]; $('#take').hidden = true; msg('');
-    const same = B === 'qd' ? data.qd.filter((g) => g.n !== G[gi].n && g.it.some((q) => q.k === x.k)).map((g) => g.n) : [];
-    $('#pos').textContent = `Box ${li + 1} of ${L.length}${done(x) ? ' · replaced with yours' : x.silent ? ' · has no sound yet' : ''}${same.length ? ` · the same sound is on page ${same.join(', ')}` : ''}`;
+    if (!L.length) return; li = Math.max(0, Math.min(L.length - 1, i)); take = null; const x = L[li]; $('#take').hidden = $('#tk').hidden = true; msg(''); same();
+    $('#pos').textContent = `Box ${li + 1} of ${L.length}${done(x) ? ' · replaced with yours' : x.silent ? ' · has no sound yet' : ''}`;
     const big = $('#big');
     if (x.h) { big.innerHTML = '<canvas></canvas>'; const im = $('#pg img'), go = () => { const c = big.querySelector('canvas'); if (!c || L[li] !== x) return; const W = im.naturalWidth, H = im.naturalHeight, w = x.h[2] / 100 * W, h = x.h[3] / 100 * H; c.width = w * 2; c.height = h * 2; c.getContext('2d').drawImage(im, x.h[0] / 100 * W, x.h[1] / 100 * H, w, h, 0, 0, w * 2, h * 2); }; im.complete && im.naturalWidth ? go() : im.addEventListener('load', go, { once: true }); }
     else big.innerHTML = x.im ? `<img alt="" src="${x.im}">` : `<div style="text-align:center"><span>${esc(x.tx)}</span><br><small>${esc(x.en)}</small></div>`;
@@ -89,13 +118,23 @@ main{display:grid;grid-template-columns:minmax(0,1fr) 380px;gap:16px;max-width:1
     $('#bPrev').disabled = !li && !gi; $('#bNext').disabled = li === L.length - 1 && gi === G.length - 1; marks();
     const el = $(`#pg [data-i="${li}"]`); if (el && innerWidth > 860) el.scrollIntoView({ block: 'nearest' });
   }
+  // ---- the same word in other boxes: one recording fills them all ----
+  const placeOf = (id) => LOC[id].map((l) => l.b === 'qd' ? `page ${l.i + 1}` : `${BK[l.b]} ${l.b === 'br' ? 'section' : 'topic'} ${l.i + 1}`).filter((t, i, a) => a.indexOf(t) === i);
+  function crop(l, el) { const im = new Image(), h = l.x.h; im.onload = () => { const W = im.naturalWidth, H = im.naturalHeight, w = h[2] / 100 * W, t = h[3] / 100 * H; el.width = w; el.height = t; el.getContext('2d').drawImage(im, h[0] / 100 * W, h[1] / 100 * H, w, t, 0, 0, w, t); }; const n = String(l.i + 1).padStart(2, '0'); im.src = `../qaaidah/${IP ? `img-ip/p${n}.webp` : `img/p${n}.jpg`}`; }
+  function same() {
+    const x = L[li], id = B + '_' + x.k, S = (SAME[id] || []).filter((q) => LOC[q]), here = LOC[id].length - 1, box = $('#same'); box.hidden = !S.length && !here; if (box.hidden) { box.innerHTML = ''; return; }
+    box.innerHTML = (here ? `<div>This sound is shared with ${here} other place${here > 1 ? 's' : ''} (${esc(placeOf(id).filter((t) => t !== placeOf(id)[LOC[id].findIndex((l) => l.i === gi)]).slice(0, 8).join(', ') || 'on this page')}), which change${here > 1 ? '' : 's'} with it.</div>` : '')
+      + (S.length ? `<div><b>The same word is in ${S.length} more box${S.length > 1 ? 'es' : ''}.</b> Your recording goes in each one that is ticked.</div><div class="ls">${S.map((q) => `<label><input type="checkbox" data-s="${q}" checked>${LOC[q][0].x.h ? '<canvas></canvas>' : `<img alt="" src="${LOC[q][0].x.im}">`}<span>${esc(placeOf(q).join(', '))}</span></label>`).join('')}</div>` : '');
+    box.querySelectorAll('label').forEach((e) => { const c = e.querySelector('canvas'); if (c) crop(LOC[e.querySelector('input').dataset.s][0], c); });
+  }
+  const ticked = () => [B + '_' + L[li].k, ...[...document.querySelectorAll('#same [data-s]:checked')].map((e) => e.dataset.s)];
   const step = (d) => { if (busy) return; const n = li + d; if (n < 0) { if (gi) group(gi - 1, 'end'); } else if (n >= L.length) { if (gi < G.length - 1) group(gi + 1); } else pick(n); };
   const play = (src) => { if (AU) AU.pause(); AU = new Audio(src); AU.play().catch(() => msg('That sound could not be played.', 1)); };
   const url = (u8) => URL.createObjectURL(new Blob([u8], { type: 'audio/mpeg' })), un64 = (s) => Uint8Array.from(atob(s), (c) => c.charCodeAt(0)), b64 = (u) => { let s = ''; for (let i = 0; i < u.length; i += 0x8000) s += String.fromCharCode.apply(null, u.subarray(i, i + 0x8000)); return btoa(s); };
 
   // ---- sound: record until quiet, clean and trim, MP3 ----
   async function capture(stop) {
-    if (!ST || !ST.active) ST = await navigator.mediaDevices.getUserMedia({ audio: { channelCount: 1, echoCancellation: false, noiseSuppression: true, autoGainControl: false } });
+    if (!ST || !ST.active) ST = await navigator.mediaDevices.getUserMedia({ audio: { channelCount: 1, echoCancellation: false, noiseSuppression: false, autoGainControl: false } });
     const ac = new (window.AudioContext || window.webkitAudioContext)(); if (ac.state === 'suspended') await ac.resume().catch(() => {});
     const an = ac.createAnalyser(); an.fftSize = 1024; ac.createMediaStreamSource(ST).connect(an); const buf = new Float32Array(1024), mr = new MediaRecorder(ST), parts = []; mr.ondataavailable = (e) => e.data.size && parts.push(e.data);
     return new Promise((ok) => {
@@ -105,39 +144,89 @@ main{display:grid;grid-template-columns:minmax(0,1fr) 380px;gap:16px;max-width:1
         const f = Math.max(.004, fl / (n || 1) * 2.5); if (r > f * 2.2) { spoke = true; q = 0; } else if (spoke) { q = q || Date.now(); if (Date.now() - q > (B === 'du' ? 2500 : 1200)) fin(); } if (el > (B === 'du' ? 150000 : 20000)) fin(); }, 50);
     });
   }
-  async function mp3(ab) {
+  const SR = 24000;
+  function fft(re, im, inv) {   // in place, a power of two long
+    const n = re.length; for (let i = 1, j = 0; i < n; i++) { let b = n >> 1; for (; j & b; b >>= 1) j ^= b; j ^= b; if (i < j) { let t = re[i]; re[i] = re[j]; re[j] = t; t = im[i]; im[i] = im[j]; im[j] = t; } }
+    for (let l = 2; l <= n; l <<= 1) { const h = l >> 1, a = (inv ? 2 : -2) * Math.PI / l, wr = Math.cos(a), wi = Math.sin(a); for (let i = 0; i < n; i += l) { let r = 1, m = 0; for (let k = 0; k < h; k++) { const p = i + k, q = p + h, x = re[q] * r - im[q] * m, y = re[q] * m + im[q] * r; re[q] = re[p] - x; im[q] = im[p] - y; re[p] += x; im[p] += y; const t = r * wr - m * wi; m = r * wi + m * wr; r = t; } } }
+    if (inv) for (let i = 0; i < n; i++) { re[i] /= n; im[i] /= n; }
+  }
+  // takes the steady background (fan, hiss, hum) away: it is measured in the quiet moments, then turned down wherever the voice is not louder than it
+  function denoise(x, lv) {
+    if (!lv) return x; const N = 1024, H = 256, over = [0, 1.3, 2, 3][lv], floor = [1, .3, .12, .05][lv], F = Math.ceil((x.length + N) / H), w = new Float32Array(N), en = [], at = (f) => f * H - N + H;
+    for (let i = 0; i < N; i++) w[i] = Math.sin(Math.PI * (i + .5) / N);
+    for (let f = 0; f < F; f++) { const o = at(f); if (o < 0 || o + N > x.length) continue; let s = 0; for (let i = 0; i < N; i++) s += x[o + i] * x[o + i]; en.push([Math.sqrt(s / N), f]); }
+    if (en.length < 12) return x; en.sort((a, b) => a[0] - b[0]); const pk = en[en.length - 1][0], qt = en.filter((e) => e[0] > 1e-6).slice(0, Math.min(200, Math.max(6, en.length * .12 | 0))); const hi = qt.length ? qt[qt.length - 1][0] : 1; if (!qt.length || hi > pk * .4 || (hi > pk * .12 && hi > qt[0][0] * 1.6)) return x;   // no quiet moment to measure: leave it alone
+    const re = new Float64Array(N), im = new Float64Array(N), K = N / 2 + 1, no = new Float64Array(K), load = (o) => { for (let i = 0; i < N; i++) { re[i] = (x[o + i] || 0) * w[i]; im[i] = 0; } fft(re, im); };
+    for (const [, f] of qt) { load(at(f)); for (let k = 0; k < K; k++) no[k] += Math.hypot(re[k], im[k]) / qt.length; }
+    const y = new Float32Array(x.length), g = new Float64Array(K), pv = new Float64Array(K).fill(floor);
+    for (let f = 0; f < F; f++) { const o = at(f); load(o); for (let k = 0; k < K; k++) g[k] = Math.max(floor, 1 - over * no[k] / (Math.hypot(re[k], im[k]) + 1e-12));
+      for (let k = 0; k < K; k++) { const s = Math.max((g[Math.max(0, k - 1)] + g[k] * 2 + g[Math.min(K - 1, k + 1)]) / 4, pv[k] * .75, floor); pv[k] = s; re[k] *= s; im[k] *= s; if (k && k < N / 2) { re[N - k] *= s; im[N - k] *= s; } }
+      fft(re, im, 1); for (let i = 0; i < N; i++) { const q = o + i; if (q >= 0 && q < y.length) y[q] += re[i] * w[i] / 2; } }
+    return y;
+  }
+  async function decode(ab) {   // → { x: the sound as it was heard, note: advice }
     const ac = new (window.AudioContext || window.webkitAudioContext)(); let raw; try { raw = await ac.decodeAudioData(ab); } catch (e) { throw new Error('That is not a sound file this browser can read.'); } finally { ac.close(); }
     if (raw.duration > (B === 'du' ? 150 : 60)) throw new Error(B === 'du' ? 'That sound is longer than two and a half minutes.' : 'That sound is longer than a minute.');
-    const SR = 24000, off = new OfflineAudioContext(1, Math.ceil(raw.duration * SR), SR), s = off.createBufferSource(), hp = off.createBiquadFilter(); s.buffer = raw; hp.type = 'highpass'; hp.frequency.value = 75; s.connect(hp); hp.connect(off.destination); s.start();
-    const x = (await off.startRendering()).getChannelData(0), W = SR / 100, n = Math.floor(x.length / W), e = new Float32Array(n); let pk = 0;
-    for (let i = 0; i < n; i++) { let q = 0; for (let j = i * W; j < (i + 1) * W; j++) q += x[j] * x[j]; e[i] = Math.sqrt(q / W); pk = Math.max(pk, e[i]); }
-    const th = Math.min(pk * .2, Math.max(pk * .05, ([...e].sort((a, b) => a - b)[Math.floor(n * .1)] || 0) * 2)); let a = 0, b = n - 1; while (a < n && e[a] < th) a++; while (b > a && e[b] < th) b--; if (pk < .002 || b - a < 5) throw new Error('Nothing was heard. Try again a little louder.');
-    const y = x.slice(Math.max(0, (a - 8) * W), Math.min(x.length, (b + 20) * W)); let m = 0; for (const v of y) m = Math.max(m, Math.abs(v)); const g = .89 / m, f = SR * .012, p = new Int16Array(y.length);
-    for (let i = 0; i < y.length; i++) { let v = y[i] * g; if (i < f) v *= i / f; if (i > y.length - f) v *= (y.length - i) / f; p[i] = Math.max(-1, Math.min(1, v)) * 32767; }
-    const en = new lamejs.Mp3Encoder(1, SR, x.length > SR * 55 ? 32 : x.length > SR * 30 ? 48 : 80), out = []; for (let i = 0; i < p.length; i += 1152) { const c = en.encodeBuffer(p.subarray(i, i + 1152)); if (c.length) out.push(new Uint8Array(c)); } const z = en.flush(); if (z.length) out.push(new Uint8Array(z));
-    const u = new Uint8Array(out.reduce((q, c) => q + c.length, 0)); let o = 0; for (const c of out) { u.set(c, o); o += c.length; } if (u.length > 650000) throw new Error('That sound is too long to save.'); return u;
+    let top = 0; { const c = raw.getChannelData(0); for (let i = 0; i < c.length; i++) { const v = Math.abs(c[i]); if (v > top) top = v; } }
+    const off = new OfflineAudioContext(1, Math.ceil(raw.duration * SR), SR), s = off.createBufferSource(), hp = off.createBiquadFilter(); s.buffer = raw; hp.type = 'highpass'; hp.frequency.value = 75; s.connect(hp); hp.connect(off.destination); s.start();
+    return { x: (await off.startRendering()).getChannelData(0), note: top > .985 ? 'It was very loud and may crackle: sit a little further back.' : top < .06 ? 'It was very quiet: sit a little closer.' : '' };
   }
+  const levels = (y) => { const W = SR / 100, n = Math.floor(y.length / W), e = new Float32Array(n); for (let i = 0; i < n; i++) { let q = 0; for (let j = i * W; j < (i + 1) * W; j++) q += y[j] * y[j]; e[i] = Math.sqrt(q / W); } return e; };
+  function shape(t) {   // clean, then find where the voice starts and stops
+    t.y = denoise(t.x, CL); const e = t.e = levels(t.y), n = e.length; let pk = 0; for (const v of e) pk = Math.max(pk, v);
+    t.th = Math.min(pk * .2, Math.max(pk * .04, ([...e].sort((a, b) => a - b)[Math.floor(n * .1)] || 0) * 2)); let a = 0, b = n - 1; while (a < n && e[a] < t.th) a++; while (b > a && e[b] < t.th) b--; if (pk < .002 || b - a < 5) throw new Error('Nothing was heard. Try again a little louder.');
+    const W = SR / 100; if (!t.own) { t.a = Math.max(0, (a - 8) * W); t.b = Math.min(t.y.length, (b + 20) * W); } return t;
+  }
+  function pack(t) {   // the part between the two ends, long silences inside it shortened, even loudness, MP3
+    const W = SR / 100, long = B === 'du' ? 100 : 45, keep = B === 'du' ? 60 : 30, cut = [], i0 = Math.ceil(t.a / W), i1 = Math.floor(t.b / W); let q = -1;
+    for (let i = i0; i <= i1; i++) { if (i < i1 && t.e[i] < t.th) { if (q < 0) q = i; } else { if (q > i0 && i < i1 && i - q > long) cut.push([(q + keep / 2) * W, (i - keep / 2) * W]); q = -1; } }
+    const J = SR * .008 | 0, ps = []; let o = t.a; for (const [c, d] of [...cut, [t.b, 0]]) { ps.push(t.y.slice(o, c)); o = d; } let len = ps.reduce((s, p) => s + p.length, 0) - J * (ps.length - 1); const y = new Float32Array(len); let w = 0;
+    ps.forEach((p, i) => { for (let j = 0; j < p.length; j++) { let g = 1; if (i && j < J) g = j / J; if (i < ps.length - 1 && j >= p.length - J) g = Math.min(g, (p.length - j) / J); y[w + j] += p[j] * g; } w += p.length - J; });
+    let m = 0; for (const v of y) m = Math.max(m, Math.abs(v)); const g = .89 / (m || 1), f = SR * .012, p = new Int16Array(y.length);
+    for (let i = 0; i < y.length; i++) { let v = y[i] * g; if (i < f) v *= i / f; if (i > y.length - f) v *= (y.length - i) / f; p[i] = Math.max(-1, Math.min(1, v)) * 32767; }
+    const en = new lamejs.Mp3Encoder(1, SR, y.length > SR * 55 ? 32 : y.length > SR * 30 ? 48 : 80), out = []; for (let i = 0; i < p.length; i += 1152) { const c = en.encodeBuffer(p.subarray(i, i + 1152)); if (c.length) out.push(new Uint8Array(c)); } const z = en.flush(); if (z.length) out.push(new Uint8Array(z));
+    const u = new Uint8Array(out.reduce((s, c) => s + c.length, 0)); let k = 0; for (const c of out) { u.set(c, k); k += c.length; } if (u.length > 650000) throw new Error('That sound is too long to save.'); t.cut = cut; t.len = y.length / SR; return (t.u = u);
+  }
+  const mp3 = async (ab) => pack(shape(await decode(ab)));
+  // ---- the picture of the recording, with an orange end on each side to drag ----
+  function wave() {
+    const c = $('#wv'), t = take; if (!t) return; const d = devicePixelRatio || 1, W = c.width = c.clientWidth * d, H = c.height = c.clientHeight * d, g = c.getContext('2d'), n = t.y.length; let m = 0; for (const v of t.y) m = Math.max(m, Math.abs(v));
+    for (let x = 0; x < W; x += 2 * d) { const a = x / W * n | 0, b = Math.min(n, (x + 2 * d) / W * n | 0); let p = 0; for (let i = a; i < b; i++) p = Math.max(p, Math.abs(t.y[i])); const on = a >= t.a && a <= t.b && !t.cut.some((q) => a > q[0] && a < q[1]), h = Math.max(d, p / (m || 1) * H * .9); g.fillStyle = on ? '#7b2fbe' : '#d5c8e6'; g.fillRect(x, (H - h) / 2, 1.4 * d, h); }
+    g.fillStyle = '#f78c14'; for (const e of [t.a, t.b]) { const x = Math.min(W - 4 * d, Math.max(0, e / n * W - 2 * d)); g.fillRect(x, 0, 4 * d, H); g.beginPath(); g.arc(x + 2 * d, H / 2, 8 * d, 0, 7); g.fill(); }
+  }
+  function show(hear) { $('#take').hidden = $('#tk').hidden = false; document.querySelectorAll('#cl button').forEach((b) => { b.classList.toggle('on', +b.dataset.c === CL); b.setAttribute('aria-pressed', +b.dataset.c === CL); }); wave(); if (hear) play(url(take.u)); }
+  { const c = $('#wv'); let h = ''; const at = (e) => { const r = c.getBoundingClientRect(); return Math.max(0, Math.min(1, (e.clientX - r.left) / r.width)) * take.y.length; };
+    c.onpointerdown = (e) => { if (!take || busy) return; const p = at(e); h = Math.abs(p - take.a) < Math.abs(p - take.b) ? 'a' : 'b'; c.setPointerCapture(e.pointerId); c.onpointermove(e); };
+    c.onpointermove = (e) => { if (!h) return; const p = Math.round(at(e)), G = SR / 10; take[h] = h === 'a' ? Math.min(p, take.b - G) : Math.max(p, take.a + G); take[h] = Math.max(0, take[h]); take.own = true; wave(); };
+    c.onpointerup = c.onpointercancel = () => { if (!h) return; h = ''; try { pack(take); show(true); } catch (e) { fail(e); } };
+    addEventListener('resize', () => take && wave()); }
+  $('#cl').onclick = (e) => { const b = e.target.closest('[data-c]'); if (!b || !take || busy) return; CL = +b.dataset.c; try { localStorage.setItem('rec.clean', CL); } catch (x) {} try { pack(shape(take)); show(true); } catch (x) { fail(x); } };
   async function bump() { const d = await db.doc('appcfg/pub').get(); await db.doc('appcfg/pub').set({ ...(d.exists ? d.data() : {}), rv: Date.now() }); }
-  async function save(b, x, u8) { const t = Date.now(); await db.doc(`rec/${b}_${x.k}`).set({ a: b64(u8), t }); await freshIdx(b); IDX[b][x.k] = t; await db.doc('recidx/' + b).set({ j: JSON.stringify(IDX[b]) }); await bump(); }
+  async function save(ids, u8) {   // one recording, in every box of the list
+    const t = Date.now(), a = b64(u8); for (let i = 0; i < ids.length; i += 6) await Promise.all(ids.slice(i, i + 6).map((id) => db.doc('rec/' + id).set({ a, t })));
+    for (const b of new Set(ids.map((id) => id.slice(0, 2)))) { await freshIdx(b); for (const id of ids) if (id.slice(0, 2) === b) IDX[b][id.slice(3)] = t; await db.doc('recidx/' + b).set({ j: JSON.stringify(IDX[b]) }); } await bump();
+  }
   const fail = (e) => msg(e && e.name === 'NotAllowedError' ? 'Allow the microphone for this page, then try again.' : /invalid_argument|permission/.test(e && (e.code || e.message)) ? 'The database refused this. Publish the newest database rules, then try again.' : (e && e.message) || 'Something went wrong.', 1);
-  const hold = (v) => { busy = v; ['#bUp', '#bKeep', '#bUndo', '#bPrev', '#bNext', '#sel'].forEach((s) => { $(s).disabled = v; }); };
+  const hold = (v) => { busy = v; ['#bUp', '#bKeep', '#bUndo', '#bPrev', '#bNext', '#sel', '#bTodo'].forEach((s) => { $(s).disabled = v; }); };
   let stopNow = null;
-  $('#bRec').onclick = async () => { if (stopNow) return stopNow(); if (busy) return; if (AU) AU.pause(); hold(true); $('#take').hidden = true; msg('Listening… read the box, then stop.');
-    try { const bl = await capture((f) => { stopNow = f; $('#bRec').textContent = '■ Stop'; }); stopNow = null; msg('Cleaning the sound…'); take = await mp3(await bl.arrayBuffer()); $('#take').hidden = false; msg('Listen, then press “Use this”, or record again.'); play(url(take)); } catch (e) { fail(e); }
+  $('#bRec').onclick = async () => { if (stopNow) return stopNow(); if (busy) return; if (AU) AU.pause(); hold(true); $('#take').hidden = $('#tk').hidden = true; msg('Listening… read the box, then stop.');
+    try { const bl = await capture((f) => { stopNow = f; $('#bRec').textContent = '■ Stop'; }); stopNow = null; msg('Cleaning the sound…'); const t = await decode(await bl.arrayBuffer()); pack(shape(t)); take = t; msg(`${t.note ? t.note + ' ' : ''}Listen, then press “Use this”, or record it again.`); show(true); } catch (e) { fail(e); }
     stopNow = null; hold(false); const m = $('#msg').textContent, er = $('#msg').className; $('#bNew').disabled = $('#bUndo').disabled = !done(L[li]); $('#bRec').textContent = take ? '● Record again' : '● Record'; msg(m, er); };
-  $('#bHear').onclick = () => take && play(url(take));
-  $('#bKeep').onclick = async () => { if (!take || busy) return; hold(true); msg('Saving…'); try { await save(B, L[li], take); hold(false); const last = li === L.length - 1; if (!last) pick(li + 1); else pick(li); msg(last ? 'Saved. That was the last box here.' : 'Saved. Next box:'); } catch (e) { hold(false); fail(e); } };
+  $('#bHear').onclick = () => take && play(url(take.u));
+  $('#bKeep').onclick = async () => { if (!take || busy) return; const ids = ticked(); hold(true); msg('Saving…');
+    try { await save(ids, take.u); hold(false); const m = ids.length > 1 ? `Saved in ${ids.length} boxes.` : 'Saved.', more = await next(); if (!more) pick(li); progress(); msg(more ? m + ' Next one:' : `${m} Every ${BK[B]} sound is now recorded. Well done!`); } catch (e) { hold(false); progress(); fail(e); } };
   $('#bUp').onclick = () => $('#file').click();
   $('#file').onchange = async (e) => { const fs = [...e.target.files].sort((a, b) => a.name.localeCompare(b.name, undefined, { numeric: true })); e.target.value = ''; if (!fs.length || busy) return;
-    if (fs.length === 1) { hold(true); msg('Reading the file…'); try { take = await mp3(await fs[0].arrayBuffer()); $('#take').hidden = false; msg('Listen, then press “Use this”.'); play(url(take)); } catch (x) { fail(x); } hold(false); $('#bNew').disabled = $('#bUndo').disabled = !done(L[li]); return; }
+    if (fs.length === 1) { hold(true); msg('Reading the file…'); try { const t = await decode(await fs[0].arrayBuffer()); pack(shape(t)); take = t; msg('Listen, then press “Use this”.'); show(true); } catch (x) { fail(x); } hold(false); $('#bNew').disabled = $('#bUndo').disabled = !done(L[li]); return; }
     const room = L.length - li; if (fs.length > room) return msg(`You chose ${fs.length} files, but there are only ${room} boxes from here to the end of this page.`, 1);
     if (!confirm(`Put these ${fs.length} files in boxes ${li + 1} to ${li + fs.length}?\n\nBox ${li + 1}: ${fs[0].name}\nBox ${li + fs.length}: ${fs[fs.length - 1].name}`)) return;
-    hold(true); let n = 0; const bad = []; for (const f of fs) { msg(`Saving ${n + bad.length + 1} of ${fs.length}…`); try { await save(B, L[li + n + bad.length], await mp3(await f.arrayBuffer())); n++; } catch (x) { if (/invalid_argument|permission/.test(x.code || '')) { hold(false); return fail(x); } bad.push(f.name); } } hold(false); pick(li); msg(`${n} saved.${bad.length ? ' Not saved: ' + bad.join(', ') : ''}`, bad.length); };
+    hold(true); let n = 0; const bad = []; for (const f of fs) { msg(`Saving ${n + bad.length + 1} of ${fs.length}…`); try { await save([B + '_' + L[li + n + bad.length].k], await mp3(await f.arrayBuffer())); n++; } catch (x) { if (/invalid_argument|permission/.test(x.code || '')) { hold(false); return fail(x); } bad.push(f.name); } } hold(false); pick(li); progress(); msg(`${n} saved.${bad.length ? ' Not saved: ' + bad.join(', ') : ''}`, bad.length); };
   $('#bOld').onclick = () => play(DIR[B] + L[li].k + '.mp3');
   $('#bNew').onclick = async () => { try { const d = await db.doc(`rec/${B}_${L[li].k}`).get(); play(url(un64(d.data().a))); } catch (e) { fail(e); } };
-  $('#bUndo').onclick = async () => { const x = L[li]; if (busy || !confirm('Put the original sound back in this box? Your recording of it will be deleted.')) return; hold(true); try { await freshIdx(B); delete IDX[B][x.k]; await db.doc('recidx/' + B).set({ j: JSON.stringify(IDX[B]) }); await bump(); await db.doc(`rec/${B}_${x.k}`).delete(); hold(false); pick(li); msg('The original is back.'); } catch (e) { hold(false); fail(e); } };
+  $('#bUndo').onclick = async () => { const ids = ticked().filter((id) => IDX[id.slice(0, 2)][id.slice(3)]), n = ids.length; if (busy || !n || !confirm(n > 1 ? `Put the original sound back in this box and the ${n - 1} ticked below it? Your recordings of them will be deleted.` : 'Put the original sound back in this box? Your recording of it will be deleted.')) return; hold(true);
+    try { for (const b of new Set(ids.map((id) => id.slice(0, 2)))) { await freshIdx(b); for (const id of ids) if (id.slice(0, 2) === b) delete IDX[b][id.slice(3)]; await db.doc('recidx/' + b).set({ j: JSON.stringify(IDX[b]) }); } await bump(); for (const id of ids) await db.doc('rec/' + id).delete(); hold(false); pick(li); progress(); msg('The original is back.'); } catch (e) { hold(false); fail(e); } };
   $('#bPrev').onclick = () => step(-1); $('#bNext').onclick = () => step(1);
-  $('#sel').onchange = (e) => group(+e.target.value); $('#tabs').onclick = (e) => { const b = e.target.closest('[data-b]'); if (b && !busy) tab(b.dataset.b); };
+  $('#sel').onchange = (e) => group(+e.target.value); $('#les').onclick = (e) => { const b = e.target.closest('[data-g]'); if (b && !busy) group(+b.dataset.g); }; $('#bTodo').onclick = async () => { if (busy) return; if (todo(L[li])) { const f = $('#pan'); f.scrollIntoView({ block: 'nearest' }); return msg('This box is not recorded yet. Press Record.'); } if (!await next()) msg('Everything here is recorded.'); }; $('#tabs').onclick = (e) => { const b = e.target.closest('[data-b]'); if (b && !busy) tab(b.dataset.b); };
   $('#pg').onclick = (e) => { const b = e.target.closest('[data-i]'); if (b && !busy) pick(+b.dataset.i); };
   $('#home').onclick = () => { location.href = '../fruitful-deeds/#admin'; };
 })();
