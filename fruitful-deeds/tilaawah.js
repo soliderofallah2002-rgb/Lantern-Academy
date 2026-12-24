@@ -85,8 +85,9 @@
         if (k.teacher) continue;
         // how much of each week was the Audio Qaaidah (wqd) or the Bridge to Quraan (wbr): it is already inside the week's total
         const wq = {}, wb = {}; if (k.w) { wq[k.w] = k.wqd || 0; wb[k.w] = k.wbr || 0; } if (k.pw && !(k.pw in wq)) { wq[k.pw] = k.pwqd || 0; wb[k.pw] = k.pwbr || 0; }
+        let gm = null; try { gm = k.gm ? JSON.parse(k.gm) : null; } catch (e) { }
         let lq = null, tm = null; try { lq = k.lq ? JSON.parse(k.lq) : null; } catch (e) { } try { tm = k.tm ? JSON.parse(k.tm) : null; } catch (e) { }
-        out.push({ lq, tm, src: c.id + '/' + k.id, name: k.name || '', cls: c.name || '', wk, wq, wb, up: k.up || 0, fd: k.fd || (String(k.id).startsWith('F') ? String(k.id).slice(1) : '') });
+        out.push({ lq, tm, gm, src: c.id + '/' + k.id, name: k.name || '', cls: c.name || '', wk, wq, wb, up: k.up || 0, fd: k.fd || (String(k.id).startsWith('F') ? String(k.id).slice(1) : '') });
       }
     }));
     return out.sort((a, b) => a.cls.localeCompare(b.cls) || a.name.localeCompare(b.name));
@@ -170,6 +171,16 @@
       if (give && a > 0) { d.log = d.log || []; const s2 = (st.lq && st.lq.s) || {}; d.log.push({ i: nid(), t: Date.now(), v: a, r: `Arabic & Islamic Studies in SchoolTilaawah (${a} right answer${a === 1 ? '' : 's'})`, e: '📚', k: 'ind', by: app.me?.name || 'Teacher' }); } });
     tp.lqA = { ...(tp.lqA || {}), [st.src]: now }; return give ? a : 0;
   }
+  // Qur'an games: 1 point for every 5 right answers since the last approval (what is left over, under 5, waits for next time)
+  const PER_GAME_PT = 5;
+  const gamesNew = (st, tp) => tp ? Math.max(0, ((st.gm && st.gm.r) || 0) - ((tp.gmA || {})[st.src] || 0)) : 0;
+  const gamesPts = (st, tp) => Math.floor(gamesNew(st, tp) / PER_GAME_PT);
+  async function approveGames(st, give) {
+    const app = A(), tp = st.tp; if (!tp) return 0; const now = (st.gm && st.gm.r) || 0; let pts = 0, mark = 0;
+    await app.mutate(tp.id, (d) => { d.gmA = d.gmA || {}; const was = d.gmA[st.src] || 0; pts = Math.floor(Math.max(0, now - was) / PER_GAME_PT); mark = d.gmA[st.src] = give ? was + pts * PER_GAME_PT : Math.max(was, now);
+      if (give && pts > 0) { d.log = d.log || []; d.log.push({ i: nid(), t: Date.now(), v: pts, r: `Qur'an games in SchoolTilaawah (${pts * PER_GAME_PT} right answers)`, e: '🎮', k: 'ind', by: app.me?.name || 'Teacher' }); } });
+    tp.gmA = { ...(tp.gmA || {}), [st.src]: mark }; return give ? pts : 0;
+  }
   async function open() {
     const app = A(); if (!app?.db) return;
     if (!S?.rt && !await signInBox()) return;
@@ -183,20 +194,21 @@
     const opts = (st) => `<option value="">Not linked</option>` + tps.map((p) => `<option value="${esc(p.id)}"${st.tp?.id === p.id ? ' selected' : ''}>${esc(`${p.first} ${p.last}`.trim())}${clsName(p) ? ' · ' + esc(clsName(p)) : ''}</option>`).join('');
     let showAll = false;
     const rows = () => {
-      const vis = sts.filter((st) => showAll || pendingOf(st, st.tp) > 0 || quizOf(st, st.tp) > 0);
+      const vis = sts.filter((st) => showAll || pendingOf(st, st.tp) > 0 || quizOf(st, st.tp) > 0 || gamesPts(st, st.tp) > 0);
       return vis.map((st) => {
-        const i = sts.indexOf(st), m = pendingOf(st, st.tp), pts = Math.floor(m / MIN_PER_PT), sp = m ? splitOf(st, st.tp) : {}, q = quizOf(st, st.tp);
+        const i = sts.indexOf(st), m = pendingOf(st, st.tp), pts = Math.floor(m / MIN_PER_PT), sp = m ? splitOf(st, st.tp) : {}, q = quizOf(st, st.tp), gp = gamesPts(st, st.tp);
         return `<tr data-i="${i}"><td><b>${esc(st.name)}</b><br><span class="muted">${esc(st.cls)}</span></td>
-          <td>${m ? `<b>${hm(m)}</b>${splitTxt(sp)}` : '<span class="muted">nothing new</span>'}</td><td><b style="color:#1faa59">${pts ? '+' + pts : ''}</b></td><td>${q ? `<b style="color:#7b2fbe">+${q}</b><br><span class="muted">${(() => { const S2 = (st.lq && st.lq.s) || {}; return `🔤 ${(S2.ar || {}).p || 0} · 🕌 ${(S2.is || {}).p || 0} in all`; })()}</span>` : ''}</td>
+          <td>${m ? `<b>${hm(m)}</b>${splitTxt(sp)}` : '<span class="muted">nothing new</span>'}</td><td><b style="color:#1faa59">${pts ? '+' + pts : ''}</b></td><td>${q ? `<b style="color:#7b2fbe">+${q}</b><br><span class="muted">${(() => { const S2 = (st.lq && st.lq.s) || {}; return `🔤 ${(S2.ar || {}).p || 0} · 🕌 ${(S2.is || {}).p || 0} in all`; })()}</span>` : ''}</td><td>${gp ? `<b style="color:#c2410c">+${gp}</b><br><span class="muted">🎮 ${gamesNew(st, st.tp)} right</span>` : ''}</td>
           <td><select data-l="${i}" style="max-width:190px">${opts(st)}</select>${st.tp && !st.linked ? '<br><span class="muted">matched by name</span>' : ''}</td>
-          <td style="white-space:nowrap">${st.tp && (m || q) ? `<button class="btn sm p" data-ok="${i}"${pts || q ? '' : ' disabled title="Under 3 minutes: it waits for more reading"'}>Approve</button> <button class="btn sm r" data-no="${i}">Don't approve</button>` : ''}</td></tr>`;
-      }).join('') || `<tr><td colspan="6" class="muted">No reading or quiz points waiting for approval.</td></tr>`;
+          <td style="white-space:nowrap">${st.tp && (m || q || gp) ? `<button class="btn sm p" data-ok="${i}"${pts || q || gp ? '' : ' disabled title="Under 3 minutes: it waits for more reading"'}>Approve</button> <button class="btn sm r" data-no="${i}">Don't approve</button>` : ''}</td></tr>`;
+      }).join('') || `<tr><td colspan="7" class="muted">No reading, quiz or games points waiting for approval.</td></tr>`;
     };
     await app.dialog(`<h2>📖 Reading in SchoolTilaawah</h2>
-      <p class="muted">Time read in the SchoolTilaawah app since it was last approved: the Qur'an, the Audio Qaaidah and the Bridge to Quraan together, with the Qaaidah and Bridge shown underneath. One approval covers all of a pupil's reading. Every hour is worth ${PTS_HR} points (1 point for every 3 minutes). Arabic and Islamic Studies points (one for each right answer) also wait here for your approval. Approve, or don't approve, each pupil's time. SchoolTilaawah keeps the last two weeks, so approve at least once a fortnight.</p>
+      <p class="muted">Time read in the SchoolTilaawah app since it was last approved: the Qur'an, the Audio Qaaidah and the Bridge to Quraan together, with the Qaaidah and Bridge shown underneath. One approval covers all of a pupil's reading. Every hour is worth ${PTS_HR} points (1 point for every 3 minutes). Arabic and Islamic Studies points (one for each right answer) and Qur'an games points (one for every ${PER_GAME_PT} right answers) also wait here for your approval. Approve, or don't approve, each pupil's time. SchoolTilaawah keeps the last two weeks, so approve at least once a fortnight.</p>
       <div class="row" style="gap:8px;margin-bottom:8px"><button class="btn sm p" id="tlAll">Approve everyone shown</button><button class="btn sm" id="tlTp" title="Release Arabic and Islamic Studies topics and duaas to a class">📚 Topics and duaas</button><button class="btn sm" id="tlPs" title="Send every pupil's passes, comments and stamps to SchoolTilaawah now">📤 Send stamps & passes</button><label class="sw"><input type="checkbox" id="tlShow"> Show pupils with nothing new</label><span class="grow"></span><span class="muted">${esc(S?.email || '')}</span></div>
-      <div style="max-height:60vh;overflow:auto"><table class="stack"><thead><tr><th>SchoolTilaawah pupil</th><th>Time read</th><th>Points</th><th title="Arabic and Islamic Studies points (one for each right answer) since the last approval">Arabic & IS</th><th>Fruitful Deeds pupil</th><th></th></tr></thead><tbody id="tlRows">${rows()}</tbody></table></div>
+      <div style="max-height:60vh;overflow:auto"><table class="stack"><thead><tr><th>SchoolTilaawah pupil</th><th>Time read</th><th>Points</th><th title="Arabic and Islamic Studies points (one for each right answer) since the last approval">Arabic & IS</th><th title="One point for every 5 right answers in the Qur'an Games since the last approval">Qur'an games</th><th>Fruitful Deeds pupil</th><th></th></tr></thead><tbody id="tlRows">${rows()}</tbody></table></div>
       <div class="row" style="margin-top:12px"><button class="btn" data-v="x">Close</button></div>`, (d, close) => {
+      { const bx = d.querySelector('#tlRows').closest('dialog, .dlg, .modal') || d; bx.style.width = 'min(94vw, 960px)'; bx.style.maxWidth = 'none'; }   // room for every column
       const redraw = () => { d.querySelector('#tlRows').innerHTML = rows(); };
       d.addEventListener('change', async (e) => {
         if (e.target.id === 'tlShow') { showAll = e.target.checked; return redraw(); }
@@ -207,15 +219,15 @@
         const ok = e.target.closest('[data-ok]'), no = e.target.closest('[data-no]');
         if (ok || no) { e.stopPropagation(); const st = sts[+(ok || no).dataset[ok ? 'ok' : 'no']]; (ok || no).disabled = true;
           if (!st.linked) await link(st, tps, st.tp.id);
-          const p = pendingOf(st, st.tp) ? await approve(st, !!ok) || 0 : 0, qq = quizOf(st, st.tp) ? await approveQuiz(st, !!ok) : 0;
-          app.toast(ok ? `+${p + qq} points for ${st.tp.first}${qq ? ` (${qq} for Arabic & Islamic Studies)` : ''}` : `${st.tp.first}'s points were not approved`); redraw(); return; }
+          const p = pendingOf(st, st.tp) ? await approve(st, !!ok) || 0 : 0, qq = quizOf(st, st.tp) ? await approveQuiz(st, !!ok) : 0, gg = gamesPts(st, st.tp) ? await approveGames(st, !!ok) : 0;
+          app.toast(ok ? `+${p + qq + gg} points for ${st.tp.first}${qq || gg ? ` (${[qq ? `${qq} for Arabic & Islamic Studies` : '', gg ? `${gg} for Qur'an games` : ''].filter(Boolean).join(', ')})` : ''}` : `${st.tp.first}'s points were not approved`); redraw(); return; }
         if (e.target.id === 'tlTp') { e.stopPropagation(); topicsBox(); return; }
         if (e.target.id === 'tlPs') { e.stopPropagation(); e.target.disabled = true; e.target.textContent = 'Sending…';
           psMap(true).then(() => psPush(null, true)).then((n) => { e.target.disabled = false; e.target.textContent = '📤 Send stamps & passes'; app.toast(psErr ? `Sent for ${n} pupils — some failed: ${psErr}` : `Stamps and passes sent for ${n} pupils.`, 6000); })
             .catch((er) => { e.target.disabled = false; e.target.textContent = '📤 Send stamps & passes'; app.toast('Could not send: ' + er.message, 6000); }); return; }
-        if (e.target.id === 'tlAll') { e.stopPropagation(); const todo = sts.filter((st) => st.tp && (Math.floor(pendingOf(st, st.tp) / MIN_PER_PT) > 0 || quizOf(st, st.tp) > 0));
+        if (e.target.id === 'tlAll') { e.stopPropagation(); const todo = sts.filter((st) => st.tp && (Math.floor(pendingOf(st, st.tp) / MIN_PER_PT) > 0 || quizOf(st, st.tp) > 0 || gamesPts(st, st.tp) > 0));
           if (!todo.length) return app.toast('Nothing to approve.');
-          let n = 0; for (const st of todo) { if (!st.linked) await link(st, tps, st.tp.id); if (Math.floor(pendingOf(st, st.tp) / MIN_PER_PT) > 0) n += (await approve(st, true)) || 0; if (quizOf(st, st.tp) > 0) n += await approveQuiz(st, true); }
+          let n = 0; for (const st of todo) { if (!st.linked) await link(st, tps, st.tp.id); if (Math.floor(pendingOf(st, st.tp) / MIN_PER_PT) > 0) n += (await approve(st, true)) || 0; if (quizOf(st, st.tp) > 0) n += await approveQuiz(st, true); if (gamesPts(st, st.tp) > 0) n += await approveGames(st, true); }
           app.toast(`Approved: ${n} points for ${todo.length} pupil${todo.length > 1 ? 's' : ''}`); redraw(); return; }
         if (e.target.id === 'tlOut') { e.stopPropagation(); S = null; saveS(); close({ v: null }); app.toast('Signed out of SchoolTilaawah on this device.'); }
       });
@@ -302,10 +314,11 @@
     return true;
   }
   // league values: reading time, āyāt memorised, or Arabic / Islamic Studies points (all time) from SchoolTilaawah
-  const LQT = () => LG.tab === 'a' || LG.tab === 'i';
-  const lqPts = (k) => { let l = k.lq; try { if (typeof l === 'string') l = JSON.parse(l); } catch (e) { l = null; } const a = l && l.s ? l.s[LG.tab === 'a' ? 'ar' : 'is'] : null; return a ? a.p || 0 : 0; };
+  const LQT = () => LG.tab === 'a' || LG.tab === 'i' || LG.tab === 'g';
+  const gmPts = (k) => { let g = k.gm; try { if (typeof g === 'string') g = JSON.parse(g); } catch (e) { g = null; } const b = g && g.m === monKey() && !k.teacher ? g.b || {} : {}; return (b.n || 0) + (b.w || 0) + (b.g || 0); };   // Qur'an Games: the month's best score in each game, added together
+  const lqPts = (k) => { if (LG.tab === 'g') return gmPts(k); let l = k.lq; try { if (typeof l === 'string') l = JSON.parse(l); } catch (e) { l = null; } const a = l && l.s ? l.s[LG.tab === 'a' ? 'ar' : 'is'] : null; return a ? a.p || 0 : 0; };
   const fmtV = (v) => LG.tab === 't' ? fmtRd(v) : `${v} <small>${LQT() ? 'pts' : 'āyāt'}</small>`;
-  const LTABS = (cls) => `<div class="lgTabs${cls || ''}"><button data-lt="t" class="${LG.tab === 't' ? 'on' : ''}">Reading time</button><button data-lt="m" class="${LG.tab === 'm' ? 'on' : ''}">Memorised</button><button data-lt="a" class="${LG.tab === 'a' ? 'on' : ''}">🔤 Arabic</button><button data-lt="i" class="${LG.tab === 'i' ? 'on' : ''}">🕌 Islamic Studies</button></div>${LQT() ? `<p class="note">${LG.tab === 'a' ? 'Arabic' : 'Islamic Studies'} points in SchoolTilaawah: one for each right answer, since they started.</p>` : ''}`;
+  const LTABS = (cls) => `<div class="lgTabs${cls || ''}"><button data-lt="t" class="${LG.tab === 't' ? 'on' : ''}">Reading time</button><button data-lt="m" class="${LG.tab === 'm' ? 'on' : ''}">Memorised</button><button data-lt="a" class="${LG.tab === 'a' ? 'on' : ''}">🔤 Arabic</button><button data-lt="i" class="${LG.tab === 'i' ? 'on' : ''}">🕌 Islamic Studies</button><button data-lt="g" class="${LG.tab === 'g' ? 'on' : ''}">🎮 Games</button></div>${LG.tab === 'g' ? "<p class=\"note\">Qur'an Games in SchoolTilaawah: each pupil's best scores this month in the three games, added together.</p>" : LQT() ? `<p class="note">${LG.tab === 'a' ? 'Arabic' : 'Islamic Studies'} points in SchoolTilaawah: one for each right answer, since they started.</p>` : ''}`;
   function classTable(c, kids, at) {
     const m = monKey(), key = LG.tab === 't' ? 'rd' : 'mem', joined = kids.filter((k) => !k.teacher);
     const rows = kids.map((k) => ({ n: k.name || '', v: LQT() ? lqPts(k) : k.m === m ? (k[key] || 0) : 0, on: !!k.dev, t: !!k.teacher, f: k.fruit, del: !k.fdOnly && !k.teacher && c.id && !String(c.id).startsWith('fd:') ? `${c.id}|${k.id}|${k.name || ''}` : '' })).sort((a, b) => b.v - a.v || a.n.localeCompare(b.n));

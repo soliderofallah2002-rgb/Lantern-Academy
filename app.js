@@ -4220,6 +4220,15 @@ function learnOwn() {   // this device's Arabic / Islamic Studies points and its
     return { p: (L.sp || {})[k] || 0, n: Object.keys(L.pass || {}).filter((id) => re.test(id)).length, t: b.length, b: b.length ? Math.round(b.reduce((x, y) => x + y, 0) / b.length) : 0 }; };
   return { lq: { p: L.p || 0, ps: Object.keys(L.pass || {}), bs: L.best || {}, s: { ar: sub('ar'), is: sub('is') } }, tm: { m: monKey(), mo: timeSplit(monKey()), all: timeSplit('') } };
 }
+// Qur'an Games (qurangames.js): best score this month in each game and right answers ever, for the class league and the teacher's points
+let QGM = null;
+async function gamesSync(force) {
+  if (!QGM || !CLS.cid || opt.role === 'teacher' || !navigator.onLine || (CLS.multi && !MERGED)) return;
+  const g = CLS.multi ? MERGED.gm : QGM.own(); if (!g || (!g.r && !CLS.gmSig)) return;
+  const j = JSON.stringify(g), sig = CLS.sid + j; if (!force && CLS.gmSig === sig) return;
+  try { await fsPatch('kid', `/tclasses/${CLS.cid}/students/${CLS.sid}`, { gm: j }, 1); CLS.gmSig = sig; store.set('cls', CLS); } catch (e) {}   // sent on its own: if refused, the rest still counts
+}
+function gmVal(k) { let g = k.gm; try { if (typeof g === 'string') g = JSON.parse(g); } catch (e) { g = null; } const b = g && g.m === monKey() ? g.b || {} : {}; return (b.n || 0) + (b.w || 0) + (b.g || 0); }   // the three best scores of the month added together
 // ---- one pupil on more than one device (phone, tablet, a computer at school): each device keeps its own totals in 'dv'
 // and every device sends the sum of them all, so nothing is counted twice and nothing is lost
 let MERGED = null;
@@ -4227,7 +4236,7 @@ function dvSum(dv) {
   const m = monKey(), w = wkKey(), pw = wkKey(1), E = Object.values(dv);
   const S = { m, mem: 0, rd: 0, w, wrd: 0, wmem: 0, pw, pwrd: 0, pwmem: 0, up: Date.now() }, F = { fm: m, f30: 0, f60: 0, f120: 0 }, Q = { wqd: 0, wbr: 0, pwqd: 0, pwbr: 0 };
   const wk = (e, X, f, pf) => e.w === X ? (e[f] || 0) : e.pw === X ? (e[pf] || 0) : 0;
-  const lq = { p: 0, ps: new Set(), bs: {}, s: { ar: { p: 0, n: 0, t: 0, b: 0 }, is: { p: 0, n: 0, t: 0, b: 0 } } }, tm = { m, mo: { q: 0, qd: 0, br: 0, ar: 0, is: 0 }, all: { q: 0, qd: 0, br: 0, ar: 0, is: 0 } }, bw = { ar: 0, is: 0 };
+  const lq = { p: 0, ps: new Set(), bs: {}, s: { ar: { p: 0, n: 0, t: 0, b: 0 }, is: { p: 0, n: 0, t: 0, b: 0 } } }, tm = { m, mo: { q: 0, qd: 0, br: 0, ar: 0, is: 0 }, all: { q: 0, qd: 0, br: 0, ar: 0, is: 0 } }, bw = { ar: 0, is: 0 }, gm = { m, b: { n: 0, w: 0, g: 0 }, r: 0 };
   for (const e of E) {
     if (e.m === m) { S.mem += e.mem || 0; S.rd += e.rd || 0; }
     S.wrd += wk(e, w, 'wrd', 'pwrd'); S.wmem += wk(e, w, 'wmem', 'pwmem'); S.pwrd += wk(e, pw, 'wrd', 'pwrd'); S.pwmem += wk(e, pw, 'wmem', 'pwmem');
@@ -4235,11 +4244,12 @@ function dvSum(dv) {
     if (e.fm === m) { F.f30 += e.f30 || 0; F.f60 += e.f60 || 0; F.f120 += e.f120 || 0; }
     const l = e.lq || {}; lq.p += l.p || 0; (l.ps || []).forEach((x) => lq.ps.add(x)); for (const [id, v] of Object.entries(l.bs || {})) lq.bs[id] = Math.max(lq.bs[id] || 0, v || 0);
     for (const k of ['ar', 'is']) { const a = (l.s || {})[k] || {}; lq.s[k].p += a.p || 0; lq.s[k].t += a.t || 0; bw[k] += (a.b || 0) * (a.t || 0); }
+    { const g = e.gm || {}; gm.r += g.r || 0; if (g.m === m) for (const k in gm.b) gm.b[k] = Math.max(gm.b[k], (g.b || {})[k] || 0); }   // Qur'an Games: right answers added up, best score of each game kept
     const t = e.tm || {}; for (const k in tm.all) { tm.all[k] += (t.all || {})[k] || 0; if (t.m === m) tm.mo[k] += (t.mo || {})[k] || 0; }
   }
   S.mem = Math.min(6236, S.mem); for (const k of ['f30', 'f60', 'f120']) F[k] = Math.min(31, F[k]);
   for (const k of ['ar', 'is']) { lq.s[k].n = [...lq.ps].filter((id) => k === 'is' ? /^is/.test(id) : !/^is/.test(id)).length; lq.s[k].b = lq.s[k].t ? Math.round(bw[k] / lq.s[k].t) : 0; }
-  return { o: S, F, Q, lq: { ...lq, ps: [...lq.ps] }, tm };
+  return { o: S, F, Q, lq: { ...lq, ps: [...lq.ps] }, tm, gm };
 }
 async function clsMerge() {   // reads the pupil's record; if other devices share it, adds this device's totals and works out the sum
   const path = `/tclasses/${CLS.cid}/students/${CLS.sid}`, d = fsO(await fsReq('kid', 'GET', path)), uid = FBS.kid && FBS.kid.uid;
@@ -4248,7 +4258,7 @@ async function clsMerge() {   // reads the pupil's record; if other devices shar
   let dv = {}; try { dv = JSON.parse(d.dv || '{}'); } catch (e) {}
   const o = myStats(), F = fwStats(), own = learnOwn();
   dv[uid] = { m: o.m, mem: o.mem, rd: o.rd, w: o.w, wrd: o.wrd, wmem: o.wmem, pw: o.pw, pwrd: o.pwrd, pwmem: o.pwmem, fm: F.fm, f30: F.f30, f60: F.f60, f120: F.f120,
-    wqd: rdWeekOf(o.w, 'qd'), wbr: rdWeekOf(o.w, 'br'), pwqd: rdWeekOf(o.pw, 'qd'), pwbr: rdWeekOf(o.pw, 'br'), lq: own.lq, tm: own.tm, up: Date.now() };
+    wqd: rdWeekOf(o.w, 'qd'), wbr: rdWeekOf(o.w, 'br'), pwqd: rdWeekOf(o.pw, 'qd'), pwbr: rdWeekOf(o.pw, 'br'), lq: own.lq, tm: own.tm, ...(QGM ? { gm: QGM.own() } : dv[uid] && dv[uid].gm ? { gm: dv[uid].gm } : {}), up: Date.now() };
   const keep = new Set([d.dev, ...others].filter(Boolean)); for (const k in dv) if (!keep.has(k)) delete dv[k];   // devices that have left
   await fsPatch('kid', path, { dv: JSON.stringify(dv) }, 1);
   MERGED = dvSum(dv); return MERGED;
@@ -4276,10 +4286,10 @@ async function clsPush(force) {
   tchPush(force);
   if (!fbOn() || !CLS.cid || !navigator.onLine || opt.role === 'teacher') return;
   let o = myStats(); const sig = `${CLS.cid}|${o.m}|${o.mem}|${o.rd}|${o.w}|${o.wrd}|${o.wmem}`;
-  if (!force && CLS.sig === sig && !CLS.multi) { learnSync(force); return; }
+  if (!force && CLS.sig === sig && !CLS.multi) { learnSync(force); gamesSync(force); return; }
   // shared with another device? (checked now and then, and at every send once it is)
   let M = null; if (CLS.multi || force || Date.now() - (CLS.mdAt || 0) > 30 * 60000) { try { M = await clsMerge(); CLS.mdAt = Date.now(); store.set('cls', CLS); } catch (e) { if (e.code === 404 || e.code === 403) { M = null; } } }
-  learnSync(force || !!M);
+  learnSync(force || !!M); gamesSync(force);
   if (M) o = M.o;
   try { await fsPatch('kid', `/tclasses/${CLS.cid}/students/${CLS.sid}`, o, 1); CLS.sig = sig; store.set('cls', CLS); store.set('clsAt', Date.now());
     { const F = M ? M.F : fwStats(); if (F.f30 || F.f60 || F.f120 || CLS.fwSent) fsPatch('kid', `/tclasses/${CLS.cid}/students/${CLS.sid}`, F, 1).then(() => { if (!CLS.fwSent) { CLS.fwSent = 1; store.set('cls', CLS); } }).catch(() => {}); }   // fireworks shows, for the league (sent on its own: if refused, the rest still counts)
@@ -4438,18 +4448,18 @@ const lgMeEx = () => !lgTch() && !!CLS.cid && lgEx({ name: CLS.cname });   // an
 function lgTop(rows, n = 10) { if (lgTch() || rows.length <= n) return rows; const top = rows.slice(0, n), mi = rows.findIndex((r) => r.me); if (mi >= n) top.push({ ...rows[mi], gap: 1, pos: mi + 1 }); return top; }
 function lgView(c, kids, me, at) {
   const m = monKey(), key = LG.tab === 'm' ? 'mem' : 'rd', joined = kids.filter((k) => k.dev);
-  const ed = LG.ed && c.id && LG.ed.own.has(c.id), LQ = LG.tab === 'a' || LG.tab === 'i';
+  const ed = LG.ed && c.id && LG.ed.own.has(c.id), GM = LG.tab === 'g', LQ = LG.tab === 'a' || LG.tab === 'i' || GM;
   const lqV = (k) => { let l = k.lq; try { if (typeof l === 'string') l = JSON.parse(l); } catch (e) { l = null; } const a = l && l.s ? l.s[LG.tab === 'a' ? 'ar' : 'is'] : null; return a ? a.p || 0 : 0; };
   const fw = (k) => k.fm === m ? [k.f30 || 0, k.f60 || 0, k.f120 || 0] : [0, 0, 0];
-  const rows = kids.map((k) => ({ fw: fw(k), n: k.name, v: LQ ? lqV(k) : k.m === m ? (k[key] || 0) : 0, me: k.id === me, on: !!k.dev || !!ed, t: !!k.teacher, f: k.fruit, kid: k.id })).filter((r) => r.on || r.v).sort((a, b) => b.v - a.v || a.n.localeCompare(b.n));
+  const rows = kids.map((k) => ({ fw: fw(k), n: k.name, v: GM ? gmVal(k) : LQ ? lqV(k) : k.m === m ? (k[key] || 0) : 0, me: k.id === me, on: !!k.dev || !!ed, t: !!k.teacher, f: k.fruit, kid: k.id })).filter((r) => (r.on || r.v) && !(GM && r.t)).sort((a, b) => b.v - a.v || a.n.localeCompare(b.n));
   const ini = (n) => n.split(/\s+/).map((w) => w[0] || '').join('').slice(0, 2).toUpperCase(), col = (n) => AVC[[...n].reduce((h, ch) => (h * 31 + ch.charCodeAt(0)) >>> 0, 7) % AVC.length];
   const when = new Date(at || Date.now()).toLocaleString(undefined, { weekday: 'long', month: 'long', day: '2-digit', hour: 'numeric', minute: '2-digit' });
   return `${c.msg ? `<div class="lgMsg"><p>${clsEsc(c.msg).replace(/\n/g, '<br>')}</p>${c.teacher ? `<p class="by">${clsEsc(c.teacher)}</p>` : ''}<p class="dt">${new Date(c.msgT || Date.now()).toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: 'numeric' })}</p></div><hr class="lgHr">` : ''}
     <div class="lgTitle"><h2>${(schLook() || {}).logo ? `<img class="lgLogo" src="${clsEsc(schLook().logo)}" alt="">` : ''}${clsEsc(c.name)}</h2><span class="cnt"><svg viewBox="0 0 24 24"><circle cx="12" cy="6" r="3"/><circle cx="5" cy="18" r="3"/><circle cx="19" cy="18" r="3"/><path d="M12 9v4M12 13l-6 4M12 13l6 4" stroke="currentColor" stroke-width="2" fill="none"/></svg>${joined.length}</span></div>
     <p class="lgUpd"><b>Last updated:</b> ${clsEsc(when)} <span>(local time)</span> · ${monName(m)}, starts again on ${nextMon(m)}</p>
     <div class="lgTot"><span>Class total this month</span><b>${fmtRd(kids.reduce((a, k) => a + (k.m === m ? k.rd || 0 : 0), 0))}</b><b>${kids.reduce((a, k) => a + (k.m === m ? k.mem || 0 : 0), 0)} <small>āyāt memorised</small></b></div>
-    <div class="lgTabs"><button data-lt="t" class="${LG.tab === 't' ? 'on' : ''}">Reading time</button><button data-lt="m" class="${LG.tab === 'm' ? 'on' : ''}">Memorised</button><button data-lt="a" class="${LG.tab === 'a' ? 'on' : ''}">🔤 Arabic</button><button data-lt="i" class="${LG.tab === 'i' ? 'on' : ''}">🕌 Islamic Studies</button><button data-lt="p" class="${LG.tab === 'p' ? 'on' : ''}">🌱 Progress</button></div>
-    ${LQ ? `<p class="note">${LG.tab === 'a' ? 'Arabic' : 'Islamic Studies'} points: one for each right answer in the topics, since they started.</p>` : ''}
+    <div class="lgTabs"><button data-lt="t" class="${LG.tab === 't' ? 'on' : ''}">Reading time</button><button data-lt="m" class="${LG.tab === 'm' ? 'on' : ''}">Memorised</button><button data-lt="a" class="${LG.tab === 'a' ? 'on' : ''}">🔤 Arabic</button><button data-lt="i" class="${LG.tab === 'i' ? 'on' : ''}">🕌 Islamic Studies</button><button data-lt="g" class="${LG.tab === 'g' ? 'on' : ''}">🎮 Games</button><button data-lt="p" class="${LG.tab === 'p' ? 'on' : ''}">🌱 Progress</button></div>
+    ${GM ? "<p class=\"note\">Qur'an Games: each pupil's best scores this month in Next Āyah Race, Which Surah? and Missing Word, added together.</p>" : LQ ? `<p class="note">${LG.tab === 'a' ? 'Arabic' : 'Islamic Studies'} points: one for each right answer in the topics, since they started.</p>` : ''}
     ${window.dayGoalToday && window.dayGoalToday() ? `<button class="btn fwAgain" data-fwre="1">🎆 Watch today's fireworks again <small>(${clsEsc(window.dayGoalToday())} of reading)</small></button>` : ''}
     ${LG.tab === 'p' ? lgProgress(kids, me, ed, ini, col) : `<table class="lgT fwT"><colgroup><col class="cP"><col><col class="cF"><col class="cF"><col class="cF"><col class="cV"></colgroup><thead><tr><th>Pos</th><th>Name</th><th class="fwH" title="Fireworks for 30 minutes of reading in a day, this month"><i>🎆</i>30m</th><th class="fwH" title="Fireworks for 1 hour of reading in a day, this month"><i>🎆</i>1h</th><th class="fwH" title="Fireworks for 2 hours of reading in a day, this month"><i>🦸</i>2h</th><th>${LG.tab === 't' ? 'Time' : LQ ? 'Points' : 'Āyāt'}</th></tr></thead><tbody>
     ${(() => {   // teachers in the league sit at the top with their time, as an example; 1st, 2nd and 3rd always go to pupils
@@ -4562,7 +4572,7 @@ function schView(S, myCid, mySid) {
     if (c) return `<div class="lgTabs"><button data-clx="1">← ${clsEsc(S.sch.name || 'All classes')}</button></div>` + lgView({ ...c, msg: c.id === myCid ? (store.get('lgCache', {}).c || {}).msg : '' }, c.kids, c.id === myCid ? mySid : '', S.at);
     LG.cl = '';
   }
-  if (LG.tab === 'a' || LG.tab === 'i') LG.tab = 't';
+  if (LG.tab === 'a' || LG.tab === 'i' || LG.tab === 'g') LG.tab = 't';
   const m = monKey(), key = LG.tab === 'm' ? 'mem' : 'rd', val = (k) => (k.m === m ? (k[key] || 0) : 0), byC = LG.sv === 'c';
   S = { ...S, cls: S.cls.filter((c) => (!c.hid || lgTch() || c.id === myCid) && (lgSaf(c) ? c.id === myCid : !lgMeSaf())) };   // classes a teacher has hidden; Safar Academy (seen only by its own members, who see only it)
   const rows = byC
@@ -6515,6 +6525,12 @@ function onOpt(k) {
     } catch (e) {}
   }
   await loadData();
+  if (EDITION === 'school') import('./qurangames.js').then((m) => {   // Qur'an Games, opened from the menu
+    QGM = m.setup({ W, VC, NAMES, AR, store, today, month: monKey, firstK, surahOf: sOfG, pageFont, cls: () => CLS, teacher: () => opt.role === 'teacher' || (!!FBS.tch && !CLS.cid), merged: () => (CLS.multi && MERGED ? MERGED.gm : null),
+      known: () => { const K = hzKnown(), o = []; for (let g = 0; g < 6236; g++) if (K[g] || MEM.has(g)) o.push(g); return o; },   // marked as known in the hifdh plan, or recited from memory
+      read: () => { const d = (store.get('log', {}) || {})[today()] || {}, e = log[today()] || {}; return Math.max((d.t || 0) - (d.qg || 0), (e.t || 0) - (e.qg || 0)); },
+      changed: () => clsSoon(), stop: () => { try { if (listening) stopListening(); tjStopAny(); } catch (e) {} } });
+    if (window.hubRefill) window.hubRefill(); }).catch(() => {});
   if (EDITION === 'school') setTimeout(() => clsSoon(), 3000);   // (web) Qaaidah and Bridge reading is sent from the opening menu too, so teachers can approve its points
   if (window.hubFirst && EDITION === 'school' && !opt.role) roleAsk();   // (web) first time: who is using the app, then the opening menu
   if (window.hubWait) await window.hubWait;   // (web) the opening menu: wait until the Qur'an is chosen
