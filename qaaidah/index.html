@@ -98,7 +98,7 @@ document.getElementById('zi').onclick=()=>setZ(zoom+.15);
 document.getElementById('zo').onclick=()=>setZ(zoom-.15);
 document.getElementById('stop').onclick=stopAll;
 document.addEventListener('keydown',e=>{if(e.key==='Escape')stopAll()});
-</script><script src="../reading.js"></script><script src="qgames.js"></script><script src="../passes.js"></script><script src="../diary.js"></script>
+</script><script src="../reading.js"></script><script src="qgames.js"></script><script src="../passes.js"></script><script src="../diary.js"></script><script src="../rec-mic.js" data-book="qd"></script>
 <script>fetch("diary.json").then(r=>r.json()).then(spots=>Diary.init({book:"qd",spots,pages:()=>[...document.querySelectorAll(".page")].map(el=>({id:el.id,el}))})).catch(()=>{});</script>
 <script>Passes.init({ty:"q",absLabel:true,
   items:()=>[...document.querySelectorAll('.page')].flatMap(sec=>[...sec.querySelectorAll('.hs')]),

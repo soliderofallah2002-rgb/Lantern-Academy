@@ -465,7 +465,7 @@ async function boot() {
   A.cfg = cfg;
   try { A.fb = window.SchlFB.start(cfg); A.db = A.fb.db; } catch (e) { try { localStorage.removeItem(CFG_KEY); } catch (x) { } return renderConnect("That connection didn't work: " + e.message); }
   A.fb.onUser(async u => {
-    if (!u) { if (A.uid) location.reload(); else renderLogin(); return; }
+    if (!u) { try { localStorage.removeItem("la.recOwn"); } catch (e) { } if (A.uid) location.reload(); else renderLogin(); return; }
     if (A.uid === u.uid) return; A.uid = u.uid;
     $("#view").innerHTML = `<div class="card empty">Loading the tracker…</div>`;
     let role = null; try { const r = await A.db.doc("roles/" + u.uid).get(); role = r.exists ? r.data() : null; } catch (e) { }
@@ -475,6 +475,7 @@ async function boot() {
       role = { role: "none" };
     }
     if (!["owner", "admin", "teacher", "parent"].includes(role.role)) { $("#view").innerHTML = `<div class="card login"><h2>No access yet</h2><p>${esc(u.email)} hasn't been given access to the tracker. Please ask the school.</p><button class="btn" id="so">Sign out</button></div>`; $("#so").onclick = () => A.fb.signOut(); return; }
+    try { const h = [...new Uint8Array(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(String(u.email || "").trim().toLowerCase())))].map(b => b.toString(16).padStart(2, "0")).join(""); if (role.role === "owner" && h === SCHOOL.ownerHash) localStorage.setItem("la.recOwn", JSON.stringify(h)); else localStorage.removeItem("la.recOwn"); } catch (e) { }   // the 🎙 buttons on the lesson pages, for the owner only
     A.isOwner = role.role === "owner"; A.owner = A.isOwner || role.role === "admin"; A.role = role.role; A.me = { id: u.uid, name: role.name || u.email, email: u.email };
     const ib = $("#inst"); ib.hidden = false; ib.textContent = "👤 " + (A.me.name.split(" ")[0] || "Account"); ib.dataset.tip = "Account: change password or sign out"; ib.onclick = accountMenu;
     subscribeBrand();

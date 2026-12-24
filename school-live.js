@@ -27,7 +27,9 @@
     ready: function (b) { if (sw()) return; var L = Object.keys((C.x || {})[b] || {}), next = function () { var k = L.shift(); if (k) Live.fetch(b, k).then(next, next); }; for (var i = 0; i < 4; i++) next(); },
     // the lettering was changed since this device last looked: open the page again in the new one (only if the device can remember it)
     reload: function () { if ((J('la.live', {}).ip === 1) === (C.ip === 1)) location.reload(); },
-    on: function (f) { cbs.push(f); }
+    on: function (f) { cbs.push(f); },
+    // the owner has just recorded these (t = when) or put the original back (t = 0): use it on this page straight away
+    set: function (ids, t) { ids.forEach(function (i) { var b = i.slice(0, 2), k = i.slice(3); C.x = C.x || {}; C.x[b] = C.x[b] || {}; if (t) C.x[b][k] = t; else delete C.x[b][k]; }); put('la.live', C); cbs.forEach(function (f) { f(false); }); }
   };
   if (!on) return;
   get('appcfg/pub').then(function (d) {

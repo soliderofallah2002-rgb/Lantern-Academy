@@ -53,7 +53,7 @@ h2{margin:22px 0 8px;font-size:17px;font-weight:800;color:var(--pu)}h2:first-chi
   }
   function duaa(d) {
     head(d.title, `Year ${d.year} · Level ${d.level}`); const L = open(d.year), i = L.findIndex((x) => x.id === d.id);
-    $('#main').innerHTML = `<article class="card"><h2>${esc(d.title)}</h2>${d.b.map(([t, x, k]) => t === 'a' ? `<div class="a"><p lang="ar">${esc(x).replace(/\(([a-z ]+)\)/, '<small dir="ltr">($1)</small>')}</p>${Live.at('du', k) ? `<button class="pl" data-k="${k}">▶ Listen</button>` : ''}</div>` : `<div class="${t}">${esc(x)}</div>`).join('')}</article>
+    $('#main').innerHTML = `<article class="card"><h2>${esc(d.title)}</h2>${d.b.map(([t, x, k]) => t === 'a' ? `<div class="a" data-r="${k}"><p lang="ar">${esc(x).replace(/\(([a-z ]+)\)/, '<small dir="ltr">($1)</small>')}</p>${Live.at('du', k) ? `<button class="pl" data-k="${k}">▶ Listen</button>` : ''}</div>` : `<div class="${t}">${esc(x)}</div>`).join('')}</article>
       <div class="nav"><button ${i > 0 ? `data-d="${L[i - 1].id}"` : 'disabled'}>‹ Previous</button><button ${i < L.length - 1 ? `data-d="${L[i + 1].id}"` : 'disabled'}>Next ›</button></div>`;
   }
   function route() {
@@ -68,4 +68,4 @@ h2{margin:22px 0 8px;font-size:17px;font-weight:800;color:var(--pu)}h2:first-chi
   Live.on(() => { Live.ready('du'); if (D.length) route(); }); Live.ready('du');
   fetch('duaas.json', { cache: 'no-cache' }).then((r) => r.json()).then((j) => { D = j; route(); }).catch(() => { $('#main').innerHTML = '<div class="msg"><p>Could not load the duaas. Check the internet and try again.</p></div>'; });
 })();
-</script></body></html>
+</script><script src="../rec-mic.js" data-book="du"></script></body></html>

@@ -66,7 +66,7 @@ P.forEach(p=>{const first=!seen[p.words];seen[p.words]=1;
  s.append(g);main.append(s);
  if(first){const a=document.createElement("a");a.href="#p"+p.page;a.textContent=NAMES[p.words]+" words";nav.append(a)}});
 
-</script><script src="../reading.js"></script><script src="../passes.js"></script><script src="../diary.js"></script>
+</script><script src="../reading.js"></script><script src="../passes.js"></script><script src="../diary.js"></script><script src="../rec-mic.js" data-book="br"></script>
 <script>Diary.init({book:"br",side:true,pages:()=>[...document.querySelectorAll("main section[id]")].map(el=>({id:el.id,el}))});</script>
 <script>Passes.init({ty:"b",
   items:()=>[...document.querySelectorAll('.cell')],
