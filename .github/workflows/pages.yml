@@ -19,6 +19,15 @@ jobs:
       - uses: actions/checkout@v4
         with:
           ref: main
+      - name: List the nasheeds for Fruity Flight
+        run: |
+          python3 - <<'PY'
+          import json, os
+          d = "flight/nasheeds"
+          f = sorted((x for x in os.listdir(d) if x.lower().endswith(".mp3")), key=str.lower)
+          json.dump([{"f": x, "t": x[:-4].replace("_", " ").strip()} for x in f], open(d + "/list.json", "w", encoding="utf8"), ensure_ascii=False)
+          print(len(f), "nasheeds")
+          PY
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:

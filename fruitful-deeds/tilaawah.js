@@ -314,18 +314,18 @@
     return true;
   }
   // league values: reading time, āyāt memorised, or Arabic / Islamic Studies points (all time) from SchoolTilaawah
-  const LQT = () => LG.tab === 'a' || LG.tab === 'i' || LG.tab === 'g';
+  const LQT = () => LG.tab === 'a' || LG.tab === 'i' || LG.tab === 'g' || LG.tab === 'f';
   const gmPts = (k) => { let g = k.gm; try { if (typeof g === 'string') g = JSON.parse(g); } catch (e) { g = null; } const b = g && g.m === monKey() && !k.teacher ? g.b || {} : {}; return (b.n || 0) + (b.w || 0) + (b.g || 0); };   // Qur'an Games: the month's best score in each game, added together
-  const lqPts = (k) => { if (LG.tab === 'g') return gmPts(k); let l = k.lq; try { if (typeof l === 'string') l = JSON.parse(l); } catch (e) { l = null; } const a = l && l.s ? l.s[LG.tab === 'a' ? 'ar' : 'is'] : null; return a ? a.p || 0 : 0; };
-  const fmtV = (v) => LG.tab === 't' ? fmtRd(v) : `${v} <small>${LQT() ? 'pts' : 'āyāt'}</small>`;
-  const LTABS = (cls) => `<div class="lgTabs${cls || ''}"><button data-lt="t" class="${LG.tab === 't' ? 'on' : ''}">Reading time</button><button data-lt="m" class="${LG.tab === 'm' ? 'on' : ''}">Memorised</button><button data-lt="a" class="${LG.tab === 'a' ? 'on' : ''}">🔤 Arabic</button><button data-lt="i" class="${LG.tab === 'i' ? 'on' : ''}">🕌 Islamic Studies</button><button data-lt="g" class="${LG.tab === 'g' ? 'on' : ''}">🎮 Games</button></div>${LG.tab === 'g' ? "<p class=\"note\">Qur'an Games in SchoolTilaawah: each pupil's best scores this month in the three games, added together.</p>" : LQT() ? `<p class="note">${LG.tab === 'a' ? 'Arabic' : 'Islamic Studies'} points in SchoolTilaawah: one for each right answer, since they started.</p>` : ''}`;
+  const lqPts = (k) => { if (LG.tab === 'f') return k.teacher ? 0 : +k.fly || 0; if (LG.tab === 'g') return gmPts(k); let l = k.lq; try { if (typeof l === 'string') l = JSON.parse(l); } catch (e) { l = null; } const a = l && l.s ? l.s[LG.tab === 'a' ? 'ar' : 'is'] : null; return a ? a.p || 0 : 0; };
+  const fmtV = (v) => LG.tab === 't' ? fmtRd(v) : `${v} <small>${LG.tab === 'f' ? '★' : LQT() ? 'pts' : 'āyāt'}</small>`;
+  const LTABS = (cls) => `<div class="lgTabs${cls || ''}"><button data-lt="t" class="${LG.tab === 't' ? 'on' : ''}">Reading time</button><button data-lt="m" class="${LG.tab === 'm' ? 'on' : ''}">Memorised</button><button data-lt="a" class="${LG.tab === 'a' ? 'on' : ''}">🔤 Arabic</button><button data-lt="i" class="${LG.tab === 'i' ? 'on' : ''}">🕌 Islamic Studies</button><button data-lt="g" class="${LG.tab === 'g' ? 'on' : ''}">🎮 Games</button><button data-lt="f" class="${LG.tab === 'f' ? 'on' : ''}">🍓 Fruity Flight</button></div>${LG.tab === 'f' ? "<p class=\"note\">Fruity Flight in SchoolTilaawah: each pupil's best score ever (stars in one flight). It never starts again.</p>" : LG.tab === 'g' ? "<p class=\"note\">Qur'an Games in SchoolTilaawah: each pupil's best scores this month in the three games, added together.</p>" : LQT() ? `<p class="note">${LG.tab === 'a' ? 'Arabic' : 'Islamic Studies'} points in SchoolTilaawah: one for each right answer, since they started.</p>` : ''}`;
   function classTable(c, kids, at) {
     const m = monKey(), key = LG.tab === 't' ? 'rd' : 'mem', joined = kids.filter((k) => !k.teacher);
     const rows = kids.map((k) => ({ n: k.name || '', v: LQT() ? lqPts(k) : k.m === m ? (k[key] || 0) : 0, on: !!k.dev, t: !!k.teacher, f: k.fruit, del: !k.fdOnly && !k.teacher && c.id && !String(c.id).startsWith('fd:') ? `${c.id}|${k.id}|${k.name || ''}` : '' })).sort((a, b) => b.v - a.v || a.n.localeCompare(b.n));
     const logo = document.getElementById('logoimg')?.src || '';
     return `${c.msg ? `<div class="lgMsg"><p>${esc(c.msg).replace(/\n/g, '<br>')}</p>${c.teacher ? `<p class="lgBy">${esc(c.teacher)}</p>` : ''}<p class="dt">${new Date(c.msgT || Date.now()).toLocaleDateString('en-GB', { month: 'short', day: 'numeric', year: 'numeric' })}</p></div><hr class="lgHr">` : ''}
       <div class="lgTitle"><h2>${logo ? `<img class="lgLogo" src="${esc(logo)}" alt="">` : ''}${esc(c.name || 'Class')}</h2>${CNT(joined.length)}</div>
-      <p class="lgUpd"><b>Last updated:</b> ${esc(when(at))} <span>(local time)</span> · ${monName(m)}, starts again on ${nextMon(m)}</p>
+      <p class="lgUpd"><b>Last updated:</b> ${esc(when(at))} <span>(local time)</span>${LG.tab === 'f' ? ' · best scores ever' : ` · ${monName(m)}, starts again on ${nextMon(m)}`}</p>
       <div class="lgTot"><span>Class total this month</span><b>${fmtRd(kids.reduce((a, k) => a + (k.m === m ? k.rd || 0 : 0), 0))}</b><b>${kids.reduce((a, k) => a + (k.m === m ? k.mem || 0 : 0), 0)} <small>āyāt memorised</small></b></div>
       ${LTABS()}
       <table class="lgT"><thead><tr><th>Pos</th><th>Name</th><th>${LG.tab === 't' ? 'Time' : LQT() ? 'Points' : 'Āyāt'}</th></tr></thead><tbody>
@@ -341,7 +341,7 @@
     rows.sort((a, b) => b.v - a.v || a.n.localeCompare(b.n));
     const pupils = S.classes.reduce((a, c) => a + (all[c.id] || []).filter((k) => !k.teacher).length, 0), logo = S.logo || document.getElementById('logoimg')?.src || '';
     return `<div class="lgTitle"><h2>${logo ? `<img class="lgLogo" src="${esc(logo)}" alt="">` : ''}${esc(S.name || 'Whole school')}</h2>${CNT(pupils)}</div>
-      <p class="lgUpd"><b>Last updated:</b> ${esc(when(at))} <span>(local time)</span> · ${S.classes.length} classes · ${monName(m)}, starts again on ${nextMon(m)}</p>
+      <p class="lgUpd"><b>Last updated:</b> ${esc(when(at))} <span>(local time)</span> · ${S.classes.length} classes${LG.tab === 'f' ? ' · best scores ever' : ` · ${monName(m)}, starts again on ${nextMon(m)}`}</p>
       ${S.id ? `<p class="lgUpd"><b>Madrasah code:</b> <span class="lgCode">${esc(String(S.id).replace(/(.{4})(?=.)/g, '$1-'))}</span> <span>(teachers type this in SchoolTilaawah if the app can't find the madrasah)</span></p>` : ''}
       <div class="lgTabs"><button data-sv="c" class="${byC ? 'on' : ''}">Classes</button><button data-sv="p" class="${byC ? '' : 'on'}">Pupils</button></div>
       ${LTABS(' sm')}
