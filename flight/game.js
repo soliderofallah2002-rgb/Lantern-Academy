@@ -183,7 +183,7 @@ function frame(now) {
 function bars() {
   const g = G; $('#hStar b').textContent = g.score; const p = g.en / g.max * 100, b = $('#hEn i'); b.style.width = p + '%'; b.className = p < 30 ? 'low' : p < 60 ? 'mid' : ''; $('#hEn span').textContent = Math.ceil(g.en);
   $('#hPow').innerHTML = Object.keys(g.pow).map((k) => `<span style="--c:${POWERS[k].c};--p:${clamp(g.pow[k] / POWERS[k].t[ME.pw[k] - 1] * 100, 0, 100)}%"><b>${k === 'double' ? '×2' : POWERS[k].i}</b>${Math.ceil(g.pow[k])}</span>`).join('');
-  $('#hClk').hidden = FREE; if (!FREE) { const l = left(); $('#hClk').textContent = '⏱️ ' + mmss(l); $('#hClk').classList.toggle('low', l < 60); } $('#bBomb').style.setProperty('--p', (1 - g.reload / 1.5) * 100 + '%'); $('#bBomb').classList.toggle('busy', g.reload > 0);
+  $('#hClk').hidden = FREE; if (!FREE) { const l = left(); $('#hClk').textContent = '⏱ ' + mmss(l); $('#hClk').classList.toggle('low', l < 60); } $('#bBomb').style.setProperty('--p', (1 - g.reload / 1.5) * 100 + '%'); $('#bBomb').classList.toggle('busy', g.reload > 0);
 }
 let sayT = 0; function arrive(p) { const e = $('#place'); e.textContent = p.n; e.classList.add('on'); clearTimeout(sayT); sayT = setTimeout(() => e.classList.remove('on'), 3200); S.play('place'); }
 function panel(id) { document.querySelectorAll('.panel').forEach((x) => { x.hidden = x.id !== id; }); document.body.dataset.s = id || 'fly'; const f = id && $('#' + id); if (f) f.scrollTop = 0; }
@@ -217,7 +217,10 @@ let from = 'menu'; function sounds() {
 }
 function now(t) { $('#xNow').textContent = t ? '🎧 Now playing: ' + t : ''; $('#pNow').textContent = $('#xNow').textContent; $('#mNow').textContent = $('#xNow').textContent; } S.onNow(now);
 $('#xFx').onchange = (e) => { SET.fx = e.target.checked; save(); S.apply(); S.play('star'); }; $('#xVol').oninput = (e) => { SET.vol = e.target.value / 100; save(); S.apply(); };
-$('#xSong').onchange = (e) => { const v = e.target.value; if (v.startsWith('one:')) { SET.mode = 'one'; SET.song = v.slice(4); } else SET.mode = v; save(); S.apply(); };
+$('#xSong').onchange = (e) => { const v = e.target.value; if (v.startsWith('one:')) { SET.mode = 'one'; SET.song = v.slice(4); } else SET.mode = v; save(); S.apply(); ear(); };
+// nasheeds on or off during a flight
+const ear = () => { const b = $('#bEar'), on = SET.mode !== 'off'; b.textContent = on ? '🎧' : '🔇'; b.setAttribute('aria-label', on ? 'Turn the nasheeds off' : 'Turn the nasheeds on'); }; ear();
+$('#bEar').addEventListener('click', () => { if (SET.mode === 'off') SET.mode = SET.was || 'all'; else { SET.was = SET.mode; SET.mode = 'off'; } save(); S.start(); S.apply(); ear(); });
 const leave = () => { bank(state === 'menu' ? null : G); save(); location.href = '../index.html'; };
 document.addEventListener('click', (e) => {
   const b = e.target.closest('button'); if (!b || b.disabled) return; S.start(); if (b.dataset.buy) return buy(b.dataset.buy); const a = b.dataset.a; if (!a) return; if (a !== 'fly') S.play('tap');

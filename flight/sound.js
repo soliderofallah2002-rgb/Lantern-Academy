@@ -1,4 +1,5 @@
-/* Fruity Flight: sounds. Wind, chimes and bumps are made in code. The background nasheeds are the MP3s in nasheeds/ (vocals only). */
+/* The reward games (Fruity Slice, Fruity Flight, Fruity Dash): sounds. Wind, chimes and bumps are made in code. The background nasheeds are the MP3s in nasheeds/ (vocals only). */
+const BASE = new URL('nasheeds/', import.meta.url).href;   // one set of nasheeds for all the games
 export function sound(set) {   // set: { fx, mode: 'all' | 'one' | 'off', song, vol }, saved by the game
   let ctx = null, fx, bed, wind, windG, dip, gain, el, live = false, list = [], order = [], now = -1, flying = 0, noise, onNow = () => {};
   function start() {   // only after a tap: browsers don't allow sound before one
@@ -14,9 +15,9 @@ export function sound(set) {   // set: { fx, mode: 'all' | 'one' | 'off', song, 
   function sleep() { live = false; if (el) el.pause(); if (ctx) ctx.suspend(); }
   function wake() { live = true; if (!ctx) return; const go = () => { if (live) music(); }; const p = ctx.resume(); p && p.then ? p.then(go, () => {}) : go(); }
   document.addEventListener('visibilitychange', () => (document.hidden ? sleep() : wake())); addEventListener('pagehide', sleep); addEventListener('freeze', sleep); addEventListener('pageshow', () => { if (!document.hidden) wake(); });
-  const songs = fetch('nasheeds/list.json', { cache: 'no-cache' }).then((r) => (r.ok ? r.json() : [])).catch(() => []).then((l) => { list = (Array.isArray(l) ? l : []).filter((x) => x && x.f); if (ctx && live) music(); return list; });
+  const songs = fetch(BASE + 'list.json', { cache: 'no-cache' }).then((r) => (r.ok ? r.json() : [])).catch(() => []).then((l) => { list = (Array.isArray(l) ? l : []).filter((x) => x && x.f); if (ctx && live) music(); return list; });
   function shuffle() { order = list.map((_, i) => i); for (let i = order.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [order[i], order[j]] = [order[j], order[i]]; } if (order.length > 1 && order[0] === now) order.push(order.shift()); }
-  function play(i) { now = i; el.loop = set.mode === 'one'; el.src = 'nasheeds/' + encodeURIComponent(list[i].f); const p = el.play(); if (p) p.then(() => { bad = 0; }, () => {}); onNow(title()); }
+  function play(i) { now = i; el.loop = set.mode === 'one'; el.src = BASE + encodeURIComponent(list[i].f); const p = el.play(); if (p) p.then(() => { bad = 0; }, () => {}); onNow(title()); }
   function next() { if (set.mode === 'off' || !list.length) return; if (set.mode === 'one') return play(now); if (!order.length) shuffle(); play(order.shift()); }
   function music() {
     if (!ctx || !el) return; if (set.mode === 'off' || !list.length) { el.pause(); now = -1; onNow(''); return; }
@@ -35,6 +36,8 @@ export function sound(set) {   // set: { fx, mode: 'all' | 'one' | 'off', song, 
     drop() { tone(520, 0, .18, .14, 'sine', 1040); tone(780, .09, .25, .1, 'sine', 1300); }, power() { [523, 659, 784, 1047].forEach((f, i) => tone(f, i * .07, .35, .1, 'triangle')); }, end() { tone(700, 0, .25, .06, 'triangle', 420); },
     bump() { tone(170, 0, .28, .5, 'sine', 55); hiss(0, .16, .35, 900, 180); }, zap() { for (let i = 0; i < 5; i++) hiss(i * .035, .04, .3, 3500, 1800, 3, 'bandpass'); }, warn() { tone(880, 0, .1, .09, 'square'); }, whoosh() { hiss(0, .7, .35, 500, 2600, 1.2, 'bandpass'); },
     throw() { tone(620, 0, .22, .1, 'sine', 240); }, boom() { tone(120, 0, .5, .6, 'sine', 34); hiss(0, .55, .6, 1800, 90); }, smash() { hiss(0, .2, .35, 2400, 300); tone(220, 0, .15, .25, 'triangle', 80); }, place() { [659, 988, 1319].forEach((f, i) => tone(f, i * .12, .9, .06)); },
+    swish() { hiss(0, .16, .16, 1400, 4200, 1.4, 'bandpass'); }, squish() { hiss(0, .13, .4, 2600, 500, 1.2); tone(300, 0, .12, .16, 'sine', 130); }, combo() { [659, 880, 1109, 1319].forEach((f, i) => tone(f, i * .055, .32, .1, 'triangle')); }, toss() { tone(260, 0, .2, .05, 'sine', 430); }, miss() { tone(330, 0, .3, .12, 'triangle', 190); }, ice() { [1568, 2093, 2637].forEach((f, i) => tone(f, i * .06, .7, .06)); }, fire() { hiss(0, .5, .3, 500, 2600); [392, 523, 659].forEach((f, i) => tone(f, i * .06, .3, .08, 'triangle')); },
+    jump() { tone(330, 0, .2, .12, 'sine', 700); }, slide() { hiss(0, .32, .2, 1700, 500, 1, 'bandpass'); }, lane() { hiss(0, .1, .08, 900, 1900, 1.2, 'bandpass'); }, step() { tone(150, 0, .05, .05, 'sine', 90); }, tick() { tone(1047, 0, .08, .08, 'triangle'); },
     out() { [440, 370, 294, 220].forEach((f, i) => tone(f, i * .16, .4, .12, 'triangle')); }, win() { [784, 988, 1175, 1568].forEach((f, i) => tone(f, i * .11, .7, .12)); tone(2093, .5, 1, .05); }, tap() { tone(660, 0, .09, .07, 'triangle'); }, buy() { tone(988, 0, .15, .1); tone(1319, .08, .4, .1); }
   };
   return {

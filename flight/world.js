@@ -85,7 +85,8 @@ export function ground(c, V, A, B, k) {
 
 // ---------- the hero ----------
 const IMG = {};
-export const loadFruit = (k) => new Promise((ok) => { k = FRUITS[k] ? k : 'strawberry'; if (IMG[k] && IMG[k].complete) return ok(k); const i = new Image(); i.onload = i.onerror = () => ok(k); i.src = `fruit/${k}.webp`; IMG[k] = i; });
+export const loadFruit = (k) => new Promise((ok) => { k = FRUITS[k] ? k : 'strawberry'; if (IMG[k] && IMG[k].complete) return ok(k); const i = new Image(); i.onload = i.onerror = () => ok(k); i.src = new URL(`fruit/${k}.webp`, import.meta.url).href; IMG[k] = i; });
+export const fruitPic = (k) => (IMG[k] && IMG[k].complete && IMG[k].naturalWidth ? IMG[k] : null);
 export function hero(c, k, x, y, r, o) {   // o: T time, sp how fast 0–1, tilt, hurt, spin, up
   const F = FRUITS[k] || FRUITS.strawberry, T = o.T, col = F[1], dk = F[3], lt = F[2], sp = o.sp || 0; c.save(); c.translate(x, y); c.rotate((o.tilt || 0) + (o.spin || 0)); c.scale(r, r); c.lineCap = c.lineJoin = 'round';
   // the cape, in the fruit's own colour
