@@ -36,7 +36,7 @@ button{cursor:pointer}
 <style>
 .banner{position:sticky;top:0;z-index:50;display:flex;align-items:center;gap:12px;padding:6px max(1.2vw,10px);min-height:64px;background:linear-gradient(100deg,#7b2fbe 0%,#c13dbd 45%,#ef5a8f 72%,#f7941d 100%);color:#fff;box-shadow:0 3px 14px rgba(90,20,120,.25)}
 .brand{flex:none;display:flex;flex-direction:column;align-items:center;line-height:1}
-.blogo{height:92px;width:auto;display:block;filter:drop-shadow(0 1px 2px rgba(0,0,0,.2))}
+.blogo{height:38px;width:auto;display:block;filter:drop-shadow(0 1px 2px rgba(0,0,0,.2))}
 .bname{font-family:"Amiri",Georgia,serif;font-style:italic;font-size:12px;margin-top:1px;white-space:nowrap}
 .ttl{flex:none}
 .ttl h1{margin:0;font-size:clamp(16px,1.5vw,22px);font-weight:800;white-space:nowrap;text-shadow:0 1px 3px rgba(0,0,0,.2)}
@@ -363,13 +363,13 @@ body{overscroll-behavior-y:contain;padding-left:env(safe-area-inset-left);paddin
 /* Tablet (Tab S7: 800x1280 portrait, 1280x800 landscape) */
 @media (min-width:700px) and (max-width:1100px){
   .tiles{--tw:150px}
-  .blogo{height:84px}
+  .blogo{height:30px}
 }
 @media (min-width:1101px) and (max-width:1300px) and (pointer:coarse){ .tiles{--tw:170px} }
 /* Phone (S25: about 360-412 wide) */
 @media (max-width:699px){
   .banner{gap:8px;min-height:52px;padding-left:max(8px,env(safe-area-inset-left));padding-right:max(8px,env(safe-area-inset-right))}
-  .blogo{height:58px}.bname{display:none}
+  .blogo{height:18px}.bname{display:none}
   .ttl h1{font-size:13px;line-height:1.15}
   .tools button,.nav button{width:40px;height:40px}
   .tools select{max-width:150px;min-height:40px}
@@ -409,7 +409,7 @@ body{overscroll-behavior-y:contain;padding-left:env(safe-area-inset-left);paddin
   .tools{order:5;width:100%;overflow-x:auto;padding-bottom:2px}
 }
 @media (max-width:520px){ .ttl{display:none} }
-@media (max-width:400px){ .nav button,.tools button{width:38px;height:38px}.nav button svg,.tools button svg{width:23px;height:23px}.blogo{height:50px} }
+@media (max-width:400px){ .nav button,.tools button{width:38px;height:38px}.nav button svg,.tools button svg{width:23px;height:23px}.blogo{height:16px} }
 /* ===== whole-school celebrations ===== */
 .celeb{grid-column:1/-1;background:linear-gradient(120deg,#fff7e0,#ffe9f3 55%,#efe4ff)}
 .celrow{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:12px;margin-top:6px}
@@ -420,7 +420,7 @@ body{overscroll-behavior-y:contain;padding-left:env(safe-area-inset-left);paddin
 #hall canvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
 #hall .hfw{z-index:5}
 .hhead{position:relative;z-index:2;display:flex;align-items:center;gap:2vw;padding:1.4vh 2.5vw;background:linear-gradient(100deg,rgba(123,47,190,.85),rgba(239,90,143,.8) 65%,rgba(247,148,29,.85));box-shadow:0 6px 30px rgba(0,0,0,.35)}
-.hlogo{height:clamp(44px,8vh,96px)}
+.hlogo{height:clamp(26px,5vh,60px)}
 .htitle{flex:1;text-align:center}
 .hbas img{height:clamp(22px,4.4vh,52px)}
 .htitle h1{margin:0;font-size:clamp(28px,6vh,72px);line-height:1;font-weight:800;letter-spacing:.5px;text-shadow:0 4px 0 rgba(0,0,0,.18),0 0 30px rgba(255,230,140,.6)}
@@ -699,7 +699,7 @@ body.fs #nhelp{display:none}
 #tlLgOv .lgTitle h2{margin:6px 0;font-size:clamp(22px,5.5vw,30px);font-weight:600;color:#111}
 #tlLgOv .lgTitle .cnt{display:flex;align-items:center;gap:6px;font-size:22px}
 #tlLgOv .lgTitle .cnt svg{width:26px;height:26px;fill:currentColor}
-#tlLgOv .lgLogo{height:1.3em;width:auto;vertical-align:-0.25em;margin-inline-end:10px}
+#tlLgOv .lgLogo{height:.95em;width:auto;vertical-align:-0.12em;margin-inline-end:10px}
 #tlLgOv .lgUpd{margin:2px 0 12px;font-size:14px}#tlLgOv .lgUpd span{opacity:.55}
 #tlLgOv .lgTot{display:flex;flex-wrap:wrap;align-items:baseline;gap:6px 18px;padding:10px 14px;margin:0 0 12px;background:#eef6f0;border:1px solid #cfe5d6;border-radius:12px;color:#13402a}
 #tlLgOv .lgTot span{flex-basis:100%;font-size:13px;opacity:.75}#tlLgOv .lgTot b{font-size:22px}#tlLgOv .lgTot small{font-size:12px;opacity:.7}

@@ -3,6 +3,9 @@
 window.SCHOOL = {
   name: 'Assuffa Institute',
   formerNames: ['Lantern Academy'],             // the school's record in the database may still have this name: keep it here so its classes are found
+  logo: 'img/school-logo.png',                  // the school's logo (dark letters, for light backgrounds)
+  logoLight: 'img/school-logo-white.png',       // the same with white letters, for dark backgrounds
+  logoSince: 1798215999000,                     // a logo saved in the database before this moment is the old one: not used. One uploaded later is.
   headName: '',                                 // name on certificates until the owner types it in Fruitful Deeds
   ownerName: 'The owner',                       // shown on the Super admin page
   ownerHash: '424e441a6928218045ebb59c3e9ae6eeb68576b6bffd585615dea55b0a2d2867',   // SHA-256 of the owner's email (so the address itself is not published)

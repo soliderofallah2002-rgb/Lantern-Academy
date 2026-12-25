@@ -1095,7 +1095,7 @@ async function drawCert(c, art) {
   x.textAlign = "center"; x.textBaseline = "alphabetic";
   // basmalah and logo
   if (art.bas) { const h = 86, w = h * art.bas.width / art.bas.height; x.drawImage(tinted(art.bas, P, w, h), W / 2 - w / 2, 120); }
-  if (art.logo) { const h = 250, w = h * art.logo.width / art.logo.height; x.drawImage(art.logo, W / 2 - w / 2, 222, w, h); }
+  if (art.logo) { const w = Math.min(720, 250 * art.logo.width / art.logo.height), h = w * art.logo.height / art.logo.width; x.drawImage(art.logo, W / 2 - w / 2, 347 - h / 2, w, h); }
   // title
   x.font = '800 150px "Baloo 2", sans-serif'; g = x.createLinearGradient(0, 520, 0, 640); g.addColorStop(0, "#7b2fbe"); g.addColorStop(1, "#4a1580");
   x.fillStyle = g; x.shadowColor = "rgba(90,30,140,.25)"; x.shadowBlur = 12; x.shadowOffsetY = 6; x.fillText(c.title || "Certificate of Achievement", W / 2, 625); x.shadowColor = "transparent";

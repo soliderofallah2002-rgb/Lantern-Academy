@@ -16,7 +16,7 @@ window.PDF = (() => {
   function header(doc, title, sub) {
     const w = doc.internal.pageSize.getWidth();
     for (let i = 0; i < 40; i++) { const t = i / 39, c = t < .5 ? PUR.map((v, k) => v + (PINK[k] - v) * t * 2) : PINK.map((v, k) => v + (ORG[k] - v) * (t - .5) * 2); doc.setFillColor(...c); doc.rect(w * i / 40, 0, w / 40 + .3, 24, "F"); }
-    const lg = A.defLogoW || A.brand?.logoW; let tx = 10; if (lg) { try { const ip = doc.getImageProperties(lg), w = 20 * ip.width / ip.height; doc.addImage(lg, "PNG", 6, 2, w, 20, "logoW"); tx = 6 + w + 5; } catch (e) { } }
+    const lg = A.defLogoW || A.brand?.logoW; let tx = 10; if (lg) { try { const ip = doc.getImageProperties(lg), w = Math.min(42, 20 * ip.width / ip.height), h = w * ip.height / ip.width; doc.addImage(lg, "PNG", 6, 12 - h / 2, w, h, "logoW"); tx = 6 + w + 5; } catch (e) { } }
     doc.setTextColor(255, 255, 255); doc.setFont("helvetica", "bold"); doc.setFontSize(15); doc.text("Assuffa Institute Quraan and behaviour tracker", tx, 10);
     doc.setFontSize(11); doc.setFont("helvetica", "normal"); doc.text(title + (sub ? "  ·  " + sub : ""), tx, 17);
     doc.setTextColor(40, 24, 64); return 32;
@@ -149,7 +149,7 @@ window.PDF = (() => {
       // ---- header band: purple with logo and title, pink→orange with the name
       const split = W * .6; doc.setFillColor(...PUR); doc.rect(0, 0, split, 34, "F");
       for (let i = 0; i < 30; i++) { const t = i / 29, c = PINK.map((v, j) => v + (ORG[j] - v) * t); doc.setFillColor(...c); doc.rect(split + (W - split) * i / 30, 0, (W - split) / 30 + .3, 34, "F"); }
-      const lg = A.defLogoW || A.brand?.logoW; let tx = 12; if (lg) { try { const ip = doc.getImageProperties(lg), lw = 26 * ip.width / ip.height; doc.addImage(lg, "PNG", 8, 4, lw, 26, "logoW"); tx = 8 + lw + 6; } catch (e) { } }
+      const lg = A.defLogoW || A.brand?.logoW; let tx = 12; if (lg) { try { const ip = doc.getImageProperties(lg), lw = Math.min(36, 26 * ip.width / ip.height), lh = lw * ip.height / ip.width; doc.addImage(lg, "PNG", 8, 17 - lh / 2, lw, lh, "logoW"); tx = 8 + lw + 6; } catch (e) { } }
       doc.setTextColor(255, 255, 255); doc.setFont("helvetica", "bold"); doc.setFontSize(17); doc.text("Student Progress Report", tx, 20);
       doc.setFontSize(16); doc.text(clip(doc, A.nm(p), W - split - 12), W - 8, 13, { align: "right" });
       doc.setFont("helvetica", "normal"); doc.setFontSize(9.5); doc.text(`Year ${A.yearP(p)} | ${cl}`, W - 8, 20, { align: "right" }); doc.text(`Report date: ${dateLong}`, W - 8, 26, { align: "right" });

@@ -323,7 +323,7 @@
   function classTable(c, kids, at) {
     const m = monKey(), key = LG.tab === 't' ? 'rd' : 'mem', joined = kids.filter((k) => !k.teacher);
     const rows = kids.map((k) => ({ n: k.name || '', v: LQT() ? lqPts(k) : k.m === m ? (k[key] || 0) : 0, on: !!k.dev, t: !!k.teacher, f: k.fruit, del: !k.fdOnly && !k.teacher && c.id && !String(c.id).startsWith('fd:') ? `${c.id}|${k.id}|${k.name || ''}` : '' })).sort((a, b) => b.v - a.v || a.n.localeCompare(b.n));
-    const logo = document.getElementById('logoimg')?.src || '';
+    const logo = 'logo.png';
     return `${c.msg ? `<div class="lgMsg"><p>${esc(c.msg).replace(/\n/g, '<br>')}</p>${c.teacher ? `<p class="lgBy">${esc(c.teacher)}</p>` : ''}<p class="dt">${new Date(c.msgT || Date.now()).toLocaleDateString('en-GB', { month: 'short', day: 'numeric', year: 'numeric' })}</p></div><hr class="lgHr">` : ''}
       <div class="lgTitle"><h2>${logo ? `<img class="lgLogo" src="${esc(logo)}" alt="">` : ''}${esc(c.name || 'Class')}</h2>${CNT(joined.length)}</div>
       <p class="lgUpd"><b>Last updated:</b> ${esc(when(at))} <span>(local time)</span>${RWT[LG.tab] ? ' · best scores ever' : ` · ${monName(m)}, starts again on ${nextMon(m)}`}</p>
@@ -340,7 +340,7 @@
           return { id: c.id, del: c.id.startsWith('fd:') ? '' : `${c.id}|${c.sid || ''}|${c.name || 'Class'}`, n: c.name || 'Class', sub: `${c.teacher ? c.teacher + ' · ' : ''}${j} pupil${j === 1 ? '' : 's'} · ${LG.tab === 't' ? `${avg} min` : LQT() ? `${avg} points` : `${avg} āyāt`} each on average`, v: tot }; })
       : S.classes.flatMap((c) => (all[c.id] || []).filter((k) => !k.teacher).map((k) => ({ n: k.name || '', sub: c.name, v: val(k), f: k.fruit, kd: !k.fdOnly && !c.id.startsWith('fd:') ? `${c.id}|${k.id}|${k.name || ''}` : '' })));
     rows.sort((a, b) => b.v - a.v || a.n.localeCompare(b.n));
-    const pupils = S.classes.reduce((a, c) => a + (all[c.id] || []).filter((k) => !k.teacher).length, 0), logo = S.logo || document.getElementById('logoimg')?.src || '';
+    const pupils = S.classes.reduce((a, c) => a + (all[c.id] || []).filter((k) => !k.teacher).length, 0), logo = S.logo && (S.up || 0) >= (window.SCHOOL.logoSince || 0) ? S.logo : 'logo.png';
     return `<div class="lgTitle"><h2>${logo ? `<img class="lgLogo" src="${esc(logo)}" alt="">` : ''}${esc(S.name || 'Whole school')}</h2>${CNT(pupils)}</div>
       <p class="lgUpd"><b>Last updated:</b> ${esc(when(at))} <span>(local time)</span> · ${S.classes.length} classes${RWT[LG.tab] ? ' · best scores ever' : ` · ${monName(m)}, starts again on ${nextMon(m)}`}</p>
       ${S.id ? `<p class="lgUpd"><b>Madrasah code:</b> <span class="lgCode">${esc(String(S.id).replace(/(.{4})(?=.)/g, '$1-'))}</span> <span>(teachers type this in SchoolTilaawah if the app can't find the madrasah)</span></p>` : ''}

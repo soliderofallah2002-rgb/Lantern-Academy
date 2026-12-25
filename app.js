@@ -4168,8 +4168,9 @@ async function fbTok(k) {             // 'kid' = this phone's anonymous student 
 }
 const fsV = (v) => typeof v === 'number' ? { integerValue: String(Math.round(v)) } : typeof v === 'boolean' ? { booleanValue: v } : { stringValue: String(v) };
 const fsF = (o) => { const f = {}; for (const k in o) f[k] = fsV(o[k]); return { fields: f }; };
-const fsO = (d) => { const o = { id: d.name.split('/').pop() }; for (const [k, v] of Object.entries(d.fields || {})) o[k] = 'integerValue' in v ? +v.integerValue : 'booleanValue' in v ? v.booleanValue : 'doubleValue' in v ? v.doubleValue : v.stringValue; if (/\/schools\/[^/]+$/.test(d.name)) o.name = ourNm(o.name); return o; };
+const fsO = (d) => { const o = { id: d.name.split('/').pop() }; for (const [k, v] of Object.entries(d.fields || {})) o[k] = 'integerValue' in v ? +v.integerValue : 'booleanValue' in v ? v.booleanValue : 'doubleValue' in v ? v.doubleValue : v.stringValue; if (/\/schools\/[^/]+$/.test(d.name)) { o.name = ourNm(o.name); ourLogo(o); } return o; };
 // the school's name today: its record in the database may still have the name from before it changed (school-config.js, "formerNames")
+function ourLogo(o) { const S = window.SCHOOL; if (o && S.logo && !((o.up || 0) >= S.logoSince)) o.logo = S.logo; return o; }   // the school's logo today, unless another was uploaded since
 function ourNm(n) { const k = (x) => String(x || '').toLowerCase().replace(/[^a-z0-9]/g, ''), S = window.SCHOOL; return (S.formerNames || ['Lantern Academy']).some((f) => k(n).includes(k(f))) ? S.name : n; }
 async function fsReq(k, method, path, body, q = '') {
   const s = await fbTok(k); let r;
@@ -4599,7 +4600,7 @@ function schView(S, myCid, mySid) {
   const pupils = S.cls.reduce((a, c) => a + (c.kids ? c.kids.filter((k) => k.dev).length : (c.agg && c.agg.n) || 0), 0);
   const ini = (n) => n.split(/\s+/).map((w) => w[0] || '').join('').slice(0, 2).toUpperCase(), col = (n) => AVC[[...n].reduce((h, ch) => (h * 31 + ch.charCodeAt(0)) >>> 0, 7) % AVC.length];
   const when = new Date(S.at || Date.now()).toLocaleString(undefined, { weekday: 'long', month: 'long', day: '2-digit', hour: 'numeric', minute: '2-digit' });
-  return `<div class="lgTitle"><h2>${S.sch.logo ? `<img class="lgLogo" src="${clsEsc(S.sch.logo)}" alt="">` : ''}${clsEsc(ourNm(S.sch.name) || 'Whole school')}</h2><span class="cnt"><svg viewBox="0 0 24 24"><circle cx="12" cy="6" r="3"/><circle cx="5" cy="18" r="3"/><circle cx="19" cy="18" r="3"/><path d="M12 9v4M12 13l-6 4M12 13l6 4" stroke="currentColor" stroke-width="2" fill="none"/></svg>${pupils}</span></div>
+  return `<div class="lgTitle"><h2>${ourLogo(S.sch).logo ? `<img class="lgLogo" src="${clsEsc(S.sch.logo)}" alt="">` : ''}${clsEsc(ourNm(S.sch.name) || 'Whole school')}</h2><span class="cnt"><svg viewBox="0 0 24 24"><circle cx="12" cy="6" r="3"/><circle cx="5" cy="18" r="3"/><circle cx="19" cy="18" r="3"/><path d="M12 9v4M12 13l-6 4M12 13l6 4" stroke="currentColor" stroke-width="2" fill="none"/></svg>${pupils}</span></div>
     <p class="lgUpd"><b>Last updated:</b> ${clsEsc(when)} <span>(local time)</span> · ${S.cls.length} classes · ${monName(m)}, starts again on ${nextMon(m)}</p>
     
     ${lgMeEx() ? '' : `<div class="lgTabs sm"><button data-sv="c" class="${byC ? 'on' : ''}">Classes</button><button data-sv="p" class="${byC ? '' : 'on'}">${lgTch() ? 'All pupils' : 'Top 10 pupils'}</button></div>`}
@@ -4703,13 +4704,14 @@ function leagueScreen(school) {          // full screen, straight after the repo
 
 // --- each madrasah's own look: its logo and name (and report-card stamp) on this phone ---
 // Students get it from their class's school; a teacher from the school they have chosen. Ordinary users have none.
-function schLook() { const L = EDITION === 'school' ? store.get('schLook', null) : null; if (L && L.name) L.name = ourNm(L.name); return L; }
+function schLook() { const L = EDITION === 'school' ? store.get('schLook', null) : null; if (L && L.name) L.name = ourNm(L.name); return L && ourLogo(L); }
 function applySchool() {
   const L = schLook(), logo = (L && L.logo) || '';
   document.body.classList.toggle('hasLogo', !!logo);
-  document.documentElement.style.setProperty('--schLogo', logo ? `url("${logo}")` : 'none');
+  const light = logo === window.SCHOOL.logo ? window.SCHOOL.logoLight : logo, url = (u) => (u ? `url("${new URL(u, location.href).href}")` : 'none');   // white letters on dark backgrounds
+  document.documentElement.style.setProperty('--schLogo', url(logo)); document.documentElement.style.setProperty('--schLogoLight', url(light));
   document.querySelectorAll('h3.schH img').forEach((i) => { if (logo) i.src = logo; else i.removeAttribute('src'); });
-  document.querySelectorAll('img.schLogo, img.railLogo').forEach((i) => { i.src = logo || MAD_ICON; i.onclick = (e) => { e.stopPropagation(); openMad(); }; i.title = 'Madrasah'; });
+  document.querySelectorAll('img.schLogo, img.railLogo').forEach((i) => { i.src = (i.classList.contains('schLogo') ? light : logo) || MAD_ICON; i.classList.toggle('wide', logo === window.SCHOOL.logo); i.onclick = (e) => { e.stopPropagation(); openMad(); }; i.title = 'Madrasah'; });
   if (window.Celebrate) { if (Celebrate.setLogo) Celebrate.setLogo(logo); else Celebrate.logo = logo; }
 }
 // the button for the madrasah, teacher and student settings (a little madrasah until there is a logo)
@@ -4723,7 +4725,7 @@ function openMad() {
   if (lg) $('#madLg').onclick = () => { document.querySelectorAll('.sheet.open').forEach((x) => x.classList.remove('open')); schoolScreen(); };
 }
 function setLook(s, teacher) {
-  const o = s ? { id: s.id, name: s.name || '', logo: s.logo || '', stamp: s.stamp || '', teacher: teacher || '' } : null, cur = store.get('schLook', null);
+  const o = s ? { id: s.id, name: s.name || '', logo: s.logo || '', stamp: s.stamp || '', teacher: teacher || '', up: s.up || 0 } : null, cur = store.get('schLook', null);
   if (JSON.stringify(o) !== JSON.stringify(cur)) { if (o) store.set('schLook', o); else localStorage.removeItem('la.schLook'); applySchool(); }
 }
 // a stamp for the report card when the school has not uploaded its own
@@ -5163,6 +5165,7 @@ function schForm(S) {
     const n = $('#sfName').value.trim(); if (!n) return err('Type the name of the madrasah.');
     err('Saving…');
     try {
+      if (pic.logo && !/^data:/.test(pic.logo)) pic.logo = await pictureData(await (await fetch(pic.logo)).blob(), 320, false);
       const s = await fbTok('tch'), o = { name: n, logo: pic.logo, stamp: pic.stamp, up: Date.now() };
       if (S) { await fsPatch('tch', `/schools/${S.id}`, o, 1); }
       else return;   // no new madrasahs
