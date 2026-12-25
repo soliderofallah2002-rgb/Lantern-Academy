@@ -1,4 +1,4 @@
-/* Lantern Academy Quraan and Behaviour tracker — main app */
+/* Assuffa Institute Quraan and Behaviour tracker — main app */
 {
 const N = window.SCHL, R = window.ART, SND = R.SND;
 const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
@@ -1132,7 +1132,7 @@ async function drawCert(c, art) {
   if (art.sig) { const h = 170, w = Math.min(600, h * art.sig.width / art.sig.height); x.drawImage(art.sig, SX - w / 2, LY - h - 4, w, h); }
   else { x.save(); x.translate(SX, LY - 34); x.rotate(-.05); x.fillStyle = "#1b2a6b"; fitText(x, headName(), 620, 120, '400 #px "Mr Dafoe", cursive'); x.fillText(headName(), 0, 0); x.restore(); }
   x.fillStyle = "#2a2a3a"; x.font = '800 46px "Baloo 2", sans-serif'; x.fillText(headName(), SX, LY + 56);
-  x.fillStyle = "#6b5a45"; x.font = '600 40px "Baloo 2", sans-serif'; x.fillText("Head Teacher, Lantern Academy", SX, LY + 104);
+  x.fillStyle = "#6b5a45"; x.font = '600 40px "Baloo 2", sans-serif'; x.fillText("Head Teacher, Assuffa Institute", SX, LY + 104);
   return cv;
 }
 const fmtLong = d => (typeof d === "number" ? new Date(d) : d).toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric" });
@@ -1936,8 +1936,8 @@ async function emailParents() {
   for (const c of Object.values(A.classes)) for (const p of await classPupils(c.id)) { if (!p.email) continue; const cs = await A.db.doc("cred/" + p.id).get(); if (cs.exists) rows.push({ p, c, ...cs.data() }); }
   if (!rows.length) return toast("Create parent passwords first.");
   const link = `${url}/#c=${A.configCode()}`;
-  const body = r => `Assalaamu alaikum,\n\nYou can now see ${r.p.first}'s Qur'an and behaviour progress at Lantern Academy.\n\nLink: ${link}\nEmail: ${r.email}\nPassword: ${r.pass}\n\nOpen the link, then log in with the email and password above. You can change the password after logging in.\n\nJazakAllahu khayran`;
-  const mail = r => `mailto:${encodeURIComponent(r.email)}?subject=${encodeURIComponent("Lantern Academy Quraan tracker login for " + r.p.first)}&body=${encodeURIComponent(body(r))}`;
+  const body = r => `Assalaamu alaikum,\n\nYou can now see ${r.p.first}'s Qur'an and behaviour progress at Assuffa Institute.\n\nLink: ${link}\nEmail: ${r.email}\nPassword: ${r.pass}\n\nOpen the link, then log in with the email and password above. You can change the password after logging in.\n\nJazakAllahu khayran`;
+  const mail = r => `mailto:${encodeURIComponent(r.email)}?subject=${encodeURIComponent("Assuffa Institute Quraan tracker login for " + r.p.first)}&body=${encodeURIComponent(body(r))}`;
   dialog(`<h2>Email every parent</h2><p class="muted">Each button opens an email ready to send from your own email app. If your browser blocks it, copy the message instead, or download the list for a mail merge.</p>
    <div class="row"><button class="btn o" id="csvx">⬇ Download list (CSV)</button><button class="btn" id="cpall">Copy all messages</button></div>
    <table style="margin-top:8px">${rows.map((r, i) => `<tr><td><b>${esc(nm(r.p))}</b><br><span class="muted">${esc(r.c.name)} · ${esc(r.email)}</span></td><td><a class="btn sm p" href="${esc(mail(r))}" target="_blank" rel="noopener">✉ Open email</a></td><td><button class="btn sm" data-cp="${i}">Copy</button></td></tr>`).join("")}</table><div class="row" style="margin-top:10px"><button class="btn" data-v="ok">Close</button></div>`,
@@ -1984,7 +1984,7 @@ async function masterExport(withCred, only) {
   out.roles = {}; (await A.db.collection("roles").get()).docs.forEach(d => out.roles[d.id] = d.data()); out.owner = (await A.db.doc("meta/owner").get()).data() || null;
   if (withCred) { out.cred = {}; for (const id of Object.keys(out.pupils)) { const s = await A.db.doc("cred/" + id).get(); if (s.exists) out.cred[id] = s.data(); } }
   const part = only && only.length < Object.keys(A.classes).length; if (part) out.partial = true;
-  save(`lantern-tracker-backup-${today()}${part ? `-${only.length}-classes` : ""}.json`, JSON.stringify(out));
+  save(`assuffa-tracker-backup-${today()}${part ? `-${only.length}-classes` : ""}.json`, JSON.stringify(out));
 }
 async function restore() {
   const f = await pickFile(".json,application/json"); if (!f) return; let d;

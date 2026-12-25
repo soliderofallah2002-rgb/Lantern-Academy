@@ -1,7 +1,7 @@
 {
-  "name": "Fruitful Deeds – Lantern Academy Quraan and behaviour tracker",
+  "name": "Fruitful Deeds – Assuffa Institute Quraan and behaviour tracker",
   "short_name": "Fruitful Deeds",
-  "description": "Qur'an memorisation and behaviour tracker for Lantern Academy",
+  "description": "Qur'an memorisation and behaviour tracker for Assuffa Institute",
   "id": "./",
   "start_url": "./#class",
   "scope": "./",

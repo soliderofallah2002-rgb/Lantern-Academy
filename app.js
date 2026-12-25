@@ -2143,7 +2143,7 @@ const HELP_SHEET = {
   sStats: ['Reading log', 'How long you read each day, pages and āyāt, your streak, and the good deeds estimate.'],
   sSet: ['Settings', 'From the top: recognition (engine, accuracy, learning your voice), memorisation, the mushaf and the reciter for tapped āyāt, prayer times, colours and paper, page turning, tafseer, and backup (export / import) at the bottom.'],
   sMad: ['Madrasah', 'Choose how you use the app (teacher, student or just yourself), your name, the opening report card, and for teachers the madrasah, its logo and stamp, and classes.'],
-  sTeach: ['Teacher', 'Sign in with your Lantern Academy email, then your classes: add pupils, show the class QR code for pupils to join, and write a message on the league.'],
+  sTeach: ['Teacher', 'Sign in with your Assuffa Institute email, then your classes: add pupils, show the class QR code for pupils to join, and write a message on the league.'],
 };
 const HELP_TOOLS = {
   read: 'Tap a word to see its meaning', text: 'Type a note on the page', pen: 'Write on the page with your finger or a pen', hl: 'Highlight words',
@@ -4760,8 +4760,8 @@ async function pictureData(file, max, ink) {
 function roleAsk(force) {
   if (EDITION !== 'school' || (opt.role && !force)) return;
   clsDlg(`<h3 style="text-align:center">Assalamu alaykum — who are you?</h3>
-    <div class="roles"><button class="role" data-r="teacher"><span class="rLogo"><img src="img/school-logo.png" alt="Lantern Academy logo"><i>👳</i></span><b>Are you a teacher at Lantern Academy?</b><small>Sign in, then see the school menu</small></button>
-    <button class="role" data-r="student"><span class="rLogo"><img src="img/school-logo.png" alt="Lantern Academy logo"><i><img class="bag" src="img/bag.png" alt=""></i></span><b>Are you a student at Lantern Academy?</b><small>Type your class code, then see the school menu</small></button>
+    <div class="roles"><button class="role" data-r="teacher"><span class="rLogo"><img src="img/school-logo.png" alt="Assuffa Institute logo"><i>👳</i></span><b>Are you a teacher at Assuffa Institute?</b><small>Sign in, then see the school menu</small></button>
+    <button class="role" data-r="student"><span class="rLogo"><img src="img/school-logo.png" alt="Assuffa Institute logo"><i><img class="bag" src="img/bag.png" alt=""></i></span><b>Are you a student at Assuffa Institute?</b><small>Type your class code, then see the school menu</small></button>
     <button class="role" data-r="ordinary"><span>📖</span><b>Are you an ordinary user?</b><small>Go straight to the Qur'an</small></button></div>
     <p class="note" style="text-align:center">You can change this later in Settings → Student.</p>`, (d) => {
     d.querySelectorAll('.role').forEach((b) => b.onclick = () => {
@@ -5012,7 +5012,7 @@ async function tchRender() {
     if (TC.sid && !TC.schools.some((x) => x.id === TC.sid)) { try { TC.schools.push(fsO(await fsReq('tch', 'GET', `/schools/${TC.sid}`))); } catch (e) {} }   // a madrasah just joined with its code
     TC.schools.sort((a, b) => a.name.localeCompare(b.name)); TC.uid = s.uid;
   } catch (e) { b.innerHTML = `<p class="note err">${clsEsc(e.message)}</p><div class="row"><button class="btn alt" id="tRe">Try again</button><button class="btn alt" id="tOut">Sign out</button></div>`; $('#tRe').onclick = tchRender; $('#tOut').onclick = tchOut; return; }
-  // Lantern Academy is the only madrasah: every teacher goes straight into it
+  // Assuffa Institute is the only madrasah: every teacher goes straight into it
   let NS = TC.schools.find(isOurSch);
   if (!NS) { try { const r = await fsReq('tch', 'POST', ':runQuery', { structuredQuery: { from: [{ collectionId: 'schools' }], limit: 20 } }); NS = (Array.isArray(r) ? r : []).filter((x) => x.document).map((x) => fsO(x.document)).find(isOurSch); } catch (e) {} }
   if (!NS && store.get('tchSch', '')) { try { const x = fsO(await fsReq('tch', 'GET', `/schools/${store.get('tchSch', '')}`)); if (isOurSch(x)) NS = x; } catch (e) {} }
@@ -5117,7 +5117,7 @@ async function tchNameSet(n) {
   for (const t of tchIn()) await fsPatch('tch', `/tclasses/${t.cid}/students/${t.sid}`, { name: n || 'Teacher' }, 1).catch((e) => { if (e.code !== 404) throw e; });
 }
 function tchOut() { delete FBS.tch; store.set('fbS', FBS); TC = { cls: [], cur: null, kids: [] }; clsRender(); tchRender(); if (window.mineOpts) mineOpts(); }
-// This app is for Lantern Academy only: no new madrasahs can be set up. A new teacher joins it with its code.
+// This app is for Assuffa Institute only: no new madrasahs can be set up. A new teacher joins it with its code.
 const SCH_NAME = window.SCHOOL.name, isOurSch = (x) => !!x && String(ourNm(x.name) || '').toLowerCase().replace(/[^a-z0-9]/g, '').includes(SCH_NAME.toLowerCase().replace(/[^a-z0-9]/g, ''));
 async function tchStaffOk(b) {   // a teacher is someone the owner has added in Fruitful Deeds
   if (FBS.tch.ver) return true;
@@ -5144,7 +5144,7 @@ function schForm(S) {
   b.innerHTML = `<div class="row acctRow">${TC.schools && TC.schools.length ? '<button class="btn alt" id="sfBack">← Back</button>' : `<span class="note acctNote">Signed in as <b>${clsEsc(FBS.tch.email || '')}</b></span><button class="btn alt" id="tOut">Sign out</button>`}</div>
     <h3>${S ? 'Edit ' + clsEsc(S.name) : 'Set up your madrasah'}</h3>
     <p class="note">${S ? '' : 'Your madrasah gets its own classes and league. Its logo appears in the fireworks, on the report card and around the app for your students.'}</p>
-    <div class="row"><label for="sfName">Name</label><input type="text" id="sfName" maxlength="80" placeholder="e.g. Lantern Academy" value="${clsEsc(S ? S.name : '')}"></div>
+    <div class="row"><label for="sfName">Name</label><input type="text" id="sfName" maxlength="80" placeholder="e.g. Assuffa Institute" value="${clsEsc(S ? S.name : '')}"></div>
     <div class="sfPics"><div class="sfPic"><b>Logo</b><div class="pv" id="pvLogo"></div><label class="btn alt">Choose a picture<input type="file" accept="image/*" id="sfLogo" hidden></label><button class="btn alt sm" id="sfLogoX">No logo</button></div>
       <div class="sfPic"><b>Stamp for report cards <span class="note">(optional)</span></b><div class="pv" id="pvStamp"></div><label class="btn alt">Choose a picture<input type="file" accept="image/*" id="sfStamp" hidden></label><button class="btn alt sm" id="sfStampX">Use a plain stamp</button></div></div>
     <p class="note">A white background is taken away automatically. A photo of your stamp on white paper works well.</p>

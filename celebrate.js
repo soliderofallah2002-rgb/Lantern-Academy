@@ -597,7 +597,7 @@
       const w = (b - a) / n; for (let i = 0; i < n; i++) { const l = a + i * w + w * 0.09, r = a + (i + 1) * w - w * 0.09, T = (x) => t0 + (t1 - t0) * (x - a) / (b - a), B = (x) => b0 + (b1 - b0) * (x - a) / (b - a), al = 0.5 + rnd() * 0.45;
         poly([[l, T(l)], [r, T(r)], [r, B(r)], [l, B(l)]], `rgba(255,${196 + (rnd() * 26 | 0)},${112 + (rnd() * 36 | 0)},${al.toFixed(2)})`); } }
     skx.save(); skx.font = `700 ${Math.max(6, 19 * sc)}px Georgia,'Times New Roman',serif`; skx.textAlign = 'center'; skx.textBaseline = 'middle';   // the name on the wall, glowing
-    skx.shadowColor = 'rgba(255,230,170,.95)'; skx.shadowBlur = 8 * sc; skx.fillStyle = '#fff3d2'; skx.fillText('LANTERN ACADEMY', PX(481), PY(209), 184 * sc); skx.restore();
+    skx.shadowColor = 'rgba(255,230,170,.95)'; skx.shadowBlur = 8 * sc; skx.fillStyle = '#fff3d2'; skx.fillText('ASSUFFA INSTITUTE', PX(481), PY(209), 184 * sc); skx.restore();
     skx.fillStyle = col; skx.fillRect(0, base - 1, W, 2);
   }
   let cur = null;

@@ -1,7 +1,7 @@
 {
  "name": "SchoolTilaawah",
  "short_name": "SchoolTilaawah",
- "description": "Lantern Academy Qur'an recitation app.",
+ "description": "Assuffa Institute Qur'an recitation app.",
  "start_url": "./index.html",
  "scope": "./",
  "display": "fullscreen",

@@ -49,7 +49,7 @@ with ThreadPoolExecutor(8) as ex:
         else: saved[i] = t
 if saved != old['sounds'] or not mf.exists():
     mf.write_text(json.dumps({'at': int(time.time() * 1000), 'sounds': dict(sorted(saved.items()))}, separators=(',', ':')))
-(out / 'README.md').write_text("# Lantern Academy recordings (backup)\n\nCopied automatically from the school's database every hour. The file names are the box names used by the site "
+(out / 'README.md').write_text("# Assuffa Institute recordings (backup)\n\nCopied automatically from the school's database every hour. The file names are the box names used by the site "
     "(qd = Qaaidah, br = Bridge, ar = Arabic, du = Duaas). Nothing here is deleted when a recording is removed from the site, and older versions of a sound are in this branch's history.\n")
 print(f'{live} recordings in the database, {len(todo)} new or changed, {len(todo) - len(bad)} copied, {len(bad)} failed, {len(saved)} kept in the backup')
 if bad: Path(os.environ.get('RUNNER_TEMP', '/tmp'), 'failed').write_text('Could not copy:\n' + '\n'.join(bad) + '\n')
