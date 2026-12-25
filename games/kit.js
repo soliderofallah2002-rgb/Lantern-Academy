@@ -1,4 +1,4 @@
-/* What Fruity Slice and Fruity Dash share (Fruity Flight was built first and has its own copy in flight/game.js):
+/* What Fruity Slice, Fruity Dash and 8-Ball Pool share (Fruity Flight was built first and has its own copy in flight/game.js):
    who is playing, the reading lock, the 15 minutes a day, saving, sound, pausing, the menu, the Star Shop and the end screen.
    Teachers and the Ex-Students group: no lock and no limit.
    Kept on the device in la.<id>: { "<class>/<pupil>": { d: day, s: seconds played that day, n: name, stars, best: { mode: n }, top: { mode: [{ s, at }] }, own: [bought], use: { kind: id }, pw: { power: level } } }
@@ -56,7 +56,7 @@ export function kit(cfg) {
   function menu() {
     K.state = 'menu'; K.paused = false; K.G = cfg.fresh(K, null); const l = left(), need = Math.ceil((cfg.need - read()) / 60);
     $('#mInfo').innerHTML = !IN ? `${cfg.name} is a reward for pupils in a class. Join your class in the app first.` : locked() ? `🔒 <b>${need} min to read</b><br>Read for ${cfg.needText} today, then come back and play!` : !l ? `🌙 <b>Done today</b><br>${DAY}` : FREE ? `${TEACHER ? '👩‍🏫 Teacher' : '🎓 Ex-Students'}: no time limit` : `⏱ <b>${mmss(l)}</b> left today`;
-    $('#mGo').hidden = !can(); $('#mStars').textContent = ME.stars; $('#mBest').innerHTML = '🏆 Best ever: ' + (multi ? '<br>' + cfg.modes.map((m) => `${m.n} ${ME.best[m.id] || '–'}`).join(' · ') : ME.best[cfg.modes[0].id] || '–'); panel('menu');
+    $('#mGo').hidden = !can(); $('#mStars').textContent = ME.stars; $('#mBest').innerHTML = '🏆 Best ever: ' + (multi ? '<br>' + cfg.modes.filter((m) => !m.nb).map((m) => `${m.n} ${ME.best[m.id] || '–'}`).join(' · ') : ME.best[cfg.modes[0].id] || '–'); panel('menu');
   }
   function start(m) { if (!can()) return menu(); S.start(); K.mode = m; K.G = Object.assign(cfg.fresh(K, m), { mode: m, at: Date.now(), best0: ME.best[m] || 0, paid: 0 }); K.state = 'play'; K.paused = false; panel(''); cfg.started && cfg.started(K); bars(); const t = $('#tip'); t.classList.add('on'); setTimeout(() => t.classList.remove('on'), 4200); }
   function over(why, day) {

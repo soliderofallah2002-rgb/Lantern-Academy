@@ -1332,7 +1332,7 @@ body.celebrating #celeb{z-index:100001}   /* the daily-reading fireworks play ov
 #hub .hGm span{flex:1;min-width:0;font:800 20px/1.15 'Baloo 2',Nunito,system-ui,sans-serif;text-shadow:0 1px 2px #0006}#hub .hGm small{display:block;font:700 14px/1.3 Nunito,system-ui,sans-serif;margin-top:2px}
 #hub .hGm i{flex:none;font:800 14px/1 Nunito,system-ui,sans-serif;font-style:normal;background:#fff;color:#7a2600;border-radius:99px;padding:8px 12px;white-space:nowrap}
 @media (max-width:430px){#hub .hGm{gap:9px;padding:9px 11px}#hub .hGm b{width:44px;height:44px;font-size:26px}#hub .hGm span{font-size:18px}#hub .hGm small{font-size:13px}#hub .hGm i{font-size:13px;padding:7px 9px}}
-#hub .rs{background:linear-gradient(#3fbf6d,#12753a)}#hub .rs i{color:#0c5528}#hub .rf{background:linear-gradient(#ff6f9c,#c2185b)}#hub .rf i{color:#8a0f3f}#hub .rd{background:linear-gradient(#4aa8f0,#1f5fc0)}#hub .rd i{color:#123f86}#hub .hRw.done i{color:#26306d}#hub .hRw.done{background:linear-gradient(#5c6bc0,#303f8f);border-color:#c5cdf5;box-shadow:0 5px 0 #0005}
+#hub .rs{background:linear-gradient(#3fbf6d,#12753a)}#hub .rs i{color:#0c5528}#hub .rp{background:linear-gradient(#8a5ad8,#4a2496)}#hub .rp i{color:#3a1a7a}#hub .rf{background:linear-gradient(#ff6f9c,#c2185b)}#hub .rf i{color:#8a0f3f}#hub .rd{background:linear-gradient(#4aa8f0,#1f5fc0)}#hub .rd i{color:#123f86}#hub .hRw.done i{color:#26306d}#hub .hRw.done{background:linear-gradient(#5c6bc0,#303f8f);border-color:#c5cdf5;box-shadow:0 5px 0 #0005}
 #hub .hGm.locked{background:linear-gradient(#6f7f96,#46546a);border-color:#cbd5e1;box-shadow:0 5px 0 #0005}#hub .hGm.locked i{color:#26364d}
 #hub .hHot:nth-of-type(2)::after,#hub .hHot:nth-of-type(2)::before{animation-delay:1.1s}
 #hub .hHot:nth-of-type(3)::after,#hub .hHot:nth-of-type(3)::before{animation-delay:2.2s}
@@ -1476,6 +1476,7 @@ body.celebrating #celeb{z-index:100001}   /* the daily-reading fireworks play ov
   </div>
   <button class="hGm" id="hubGm" data-qgm hidden><b>🎮</b><span>Qur'an Games<small></small></span><i></i></button>
   <button class="hGm hRw rs" data-rw="slice" hidden><b>🍉</b><span>Fruity Slice<small></small></span><i></i></button>
+  <button class="hGm hRw rp" data-rw="pool" hidden><b>🎱</b><span>8-Ball Pool<small></small></span><i></i></button>
   <button class="hGm hRw rf" data-rw="flight" hidden><b>🍓</b><span>Fruity Flight<small></small></span><i></i></button>
   <button class="hGm hRw rd" data-rw="dash" hidden><b>🏃</b><span>Fruity Dash<small></small></span><i></i></button>
   <p class="hLearnMsg" id="hubLearnMsg" hidden></p>
@@ -1535,7 +1536,7 @@ body.celebrating #celeb{z-index:100001}   /* the daily-reading fireworks play ov
     [].forEach.call(hub.querySelectorAll('.hLearn'), function (x) { x.style.setProperty('--pc', pc); x.querySelector('.hlCnt b').textContent = '🔒 ' + lft; x.querySelector('.hlCnt small').textContent = lft === 1 ? 'min to go' : 'mins to go'; x.querySelector('em').textContent = ''; });
   }
   // The reward games: for pupils in a class (and teachers). Each opens after a set time of reading today, then 15 minutes of play a day. Teachers and Ex-Students: always open
-  var RW = { slice: ['Fruity Slice', 900, '15 minutes', 'la.slice', 'Slice the flying fruit!'], flight: ['Fruity Flight', 3600, '1 hour', 'la.fly', 'Fly and catch the stars!'], dash: ['Fruity Dash', 7200, '2 hours', 'la.dash', 'Run, jump and slide!'] };
+  var RW = { slice: ['Fruity Slice', 900, '15 minutes', 'la.slice', 'Slice the flying fruit!'], pool: ['8-Ball Pool', 1800, '30 minutes', 'la.pool', 'Pot your balls, then the black!'], flight: ['Fruity Flight', 3600, '1 hour', 'la.fly', 'Fly and catch the stars!'], dash: ['Fruity Dash', 7200, '2 hours', 'la.dash', 'Run, jump and slide!'] };
   function fillRw(d, cl, op, fbs) {
     var tch = op.role === 'teacher' || (!!fbs.tch && !cl.cid), free = tch || /ex[\s-]*students?/i.test(cl.cname || ''), n = new Date(), k = n.getFullYear() + '-' + String(n.getMonth() + 1).padStart(2, '0') + '-' + String(n.getDate()).padStart(2, '0'), read = Math.max(0, (d.t || 0) - (d.qg || 0));
     [].forEach.call(hub.querySelectorAll('[data-rw]'), function (b) {
