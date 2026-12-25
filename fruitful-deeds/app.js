@@ -162,7 +162,7 @@ function hifzHTML(p, id) {
   const H = hifzPlan(p), opt = (v, sel, txt) => `<option value="${v}"${v === sel ? " selected" : ""}>${txt}</option>`;
   const jOpts = sel => Array.from({ length: 30 }, (_, i) => opt(i + 1, sel, "Juz " + (i + 1))).join("");
   const box = (bg, bd, html) => `<div style="background:${bg};border:1px solid ${bd};border-radius:12px;padding:8px 10px;margin-bottom:8px">${html}</div>`;
-  const card = (title, sub, its, on) => `<div style="background:${on ? "#e6f7ea" : "#f6f0ff"};border:${on ? "2px solid #2fa65a" : "1px solid transparent"};border-radius:12px;padding:8px"><b>${title}</b>${on ? ` <span class="pill" style="background:#2fa65a;color:#fff;font-size:11px;padding:1px 7px;border-radius:999px">today</span>` : ""}<div class="muted" style="font-size:12px">${sub}</div><div style="font-size:13.5px">${esc(rangeTxt(its))}</div></div>`;
+  const card = (title, sub, its, on) => `<div style="background:${on ? "#e6f7ea" : "#eef4fb"};border:${on ? "2px solid #2fa65a" : "1px solid transparent"};border-radius:12px;padding:8px"><b>${title}</b>${on ? ` <span class="pill" style="background:#2fa65a;color:#fff;font-size:11px;padding:1px 7px;border-radius:999px">today</span>` : ""}<div class="muted" style="font-size:12px">${sub}</div><div style="font-size:13.5px">${esc(rangeTxt(its))}</div></div>`;
   return `<div class="row" style="gap:10px;flex-wrap:wrap;margin:4px 0 10px">
       <label class="sw">New juz (every day) <select id="hcur">${opt(0, H.cur, "—")}${jOpts(H.cur)}</select></label>
       <label class="sw">Last juz (¼ a day) <select id="hlast">${opt(0, H.last, "None")}${jOpts(H.last)}</select></label>
@@ -174,7 +174,7 @@ function hifzHTML(p, id) {
 }
 function plainRev(rv) {
   return `<p class="muted">${Math.round(rv.total)} lines memorised · about ${Math.round(rv.total / rv.days.length || 0)} lines a day</p>
-   <div class="grid2" style="grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:8px">${rv.days.map((d, i) => `<div style="background:#f6f0ff;border-radius:12px;padding:8px"><b>Day ${i + 1}</b> <span class="muted">${Math.round(d.lines)} lines</span><div style="font-size:14px">${d.items.map(it => `${esc(N.SURAH[it.s - 1][0])} ${it.a === 1 && it.b === N.SURAH[it.s - 1][2] ? "" : it.a + "–" + it.b}`).join("<br>") || "Rest"}</div></div>`).join("") || `<span class="muted">Mark known surahs or add memorisation results to build a plan.</span>`}</div>`;
+   <div class="grid2" style="grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:8px">${rv.days.map((d, i) => `<div style="background:#eef4fb;border-radius:12px;padding:8px"><b>Day ${i + 1}</b> <span class="muted">${Math.round(d.lines)} lines</span><div style="font-size:14px">${d.items.map(it => `${esc(N.SURAH[it.s - 1][0])} ${it.a === 1 && it.b === N.SURAH[it.s - 1][2] ? "" : it.a + "–" + it.b}`).join("<br>") || "Rest"}</div></div>`).join("") || `<span class="muted">Mark known surahs or add memorisation results to build a plan.</span>`}</div>`;
 }
 function wireHifz(id) {
   const set = f => { mutate(id, f); setTimeout(renderTracker, 60); };
@@ -477,7 +477,7 @@ async function boot() {
     if (!["owner", "admin", "teacher", "parent"].includes(role.role)) { $("#view").innerHTML = `<div class="card login"><h2>No access yet</h2><p>${esc(u.email)} hasn't been given access to the tracker. Please ask the school.</p><button class="btn" id="so">Sign out</button></div>`; $("#so").onclick = () => A.fb.signOut(); return; }
     try { const h = [...new Uint8Array(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(String(u.email || "").trim().toLowerCase())))].map(b => b.toString(16).padStart(2, "0")).join(""); if (role.role === "owner" && h === SCHOOL.ownerHash) localStorage.setItem("la.recOwn", JSON.stringify(h)); else localStorage.removeItem("la.recOwn"); } catch (e) { }   // the 🎙 buttons on the lesson pages, for the owner only
     A.isOwner = role.role === "owner"; A.owner = A.isOwner || role.role === "admin"; A.role = role.role; A.me = { id: u.uid, name: role.name || u.email, email: u.email };
-    const ib = $("#inst"); ib.hidden = false; ib.textContent = "👤 " + (A.me.name.split(" ")[0] || "Account"); ib.dataset.tip = "Account: change password or sign out"; ib.onclick = accountMenu;
+    const ib = $("#inst"); ib.hidden = false; ib.textContent = (A.me.name.split(" ")[0] || "Account"); ib.dataset.tip = "Account: change password or sign out"; ib.onclick = accountMenu;
     subscribeBrand();
     if (role.role === "parent") { $("#who").textContent = ""; A.parent = true; buildNav(); return showParent(); }
     A.parent = false; buildNav(); whoAmI(); listen();
@@ -547,14 +547,14 @@ A.SET = SET;
 function buildNav() {
   nav = A.parent ? [] : [{ k: "class", n: "Class", i: R.ICON.apple }, { k: "tracker", n: "Tracker", i: R.ICON.book }, { k: "overview", n: "Overview", i: R.ICON.chart }, { k: "setup", n: "Setup", i: R.ICON.gear }];
   if (A.owner && !A.parent) nav.push({ k: "admin", n: "Admin", i: R.ICON.crown });
-  $("#nav").innerHTML = nav.map(n => `<button data-k="${n.k}" aria-label="${n.n}" data-tip="${n.n}">${n.i}</button>`).join("");
+  $("#nav").innerHTML = nav.map(n => `<button data-k="${n.k}">${n.n}</button>`).join("");
   $("#nav").onclick = e => { const b = e.target.closest("button"); if (b) { SND.unlock(); go(b.dataset.k); } };
 }
 document.addEventListener("pointerover", e => { const b = e.target.closest?.("[data-tip]"); const tip = $("#tip"); if (!b) { tip.classList.remove("show"); return; } tip.textContent = b.dataset.tip; const r = b.getBoundingClientRect(); tip.style.left = Math.min(innerWidth - 120, Math.max(6, r.left + r.width / 2 - 40)) + "px"; tip.style.top = (r.bottom + 6) + "px"; tip.classList.add("show"); });
 document.addEventListener("focusin", e => { if (!e.target.closest?.("[data-tip]")) $("#tip").classList.remove("show"); });
 function go(k) {
   A.page = k; $$("#nav button").forEach(b => b.classList.toggle("on", b.dataset.k === k));
-  document.body.classList.toggle("cls", k === "class"); if (k !== "class") $("#tools").innerHTML = "";
+  document.body.classList.add("in"); document.body.classList.toggle("cls", k === "class"); if (k !== "class") $("#tools").innerHTML = "";
   try { history.replaceState(null, "", "#" + k); } catch (e) { }
   closeSheet(); render(); scrollTo(0, 0); navRec(); fitSoon();
 }
@@ -594,34 +594,29 @@ function navBtns() {
   addEventListener("mouseup", e => { if (e.button === 3) { e.preventDefault(); navBack(); } if (e.button === 4) { e.preventDefault(); navFwd(); } });
 })();
 
-// ---------- Fit everything on one banner line: hide the Basmalah first, then the name, then the title ----------
+// ---------- The class buttons stay just under the white bar while the pupils scroll ----------
 function fitBanner() {
   const b = $("#banner"); if (!b) return;
-  b.classList.remove("nobas", "nowho", "nottl", "wrapt");
-  if (innerWidth <= 900) return;
-  const need = () => { let w = 0; const kids = [...b.children].filter(k => getComputedStyle(k).display !== "none" && !k.classList.contains("bas"));
-    kids.forEach(k => w += (k.classList.contains("ttl") ? Math.max(0, ...[...k.children].map(c => c.scrollWidth)) : Math.max(k.scrollWidth, k.offsetWidth))); const g = parseFloat(getComputedStyle(b).columnGap) || 12, pad = parseFloat(getComputedStyle(b).paddingLeft) * 2;
-    return w + g * kids.length + pad; };
-  const W = b.clientWidth;
-  if (need() + 230 > W) b.classList.add("nobas"); else return;
-  if (need() > W) b.classList.add("nowho");
-  if (need() > W) { b.classList.add("wrapt"); const t = $("#tools"); const tw = () => (t ? Math.max(t.scrollWidth, t.offsetWidth) + 12 : 0);
-    if (need() - tw() > W) b.classList.add("nottl");
-    else { b.classList.remove("nobas"); if (need() - tw() + 230 > W) b.classList.add("nobas"); } }
+  document.documentElement.style.setProperty("--bh", (getComputedStyle(b).position === "sticky" ? b.offsetHeight : 0) + "px");
 }
 let fitQ = 0; const fitSoon = () => { cancelAnimationFrame(fitQ); fitQ = requestAnimationFrame(fitBanner); };
 addEventListener("resize", fitSoon);
+addEventListener("scroll", () => { const t = $("#tools"); if (t) t.classList.toggle("stk", !document.body.classList.contains("fs") && scrollY > 20 && t.getBoundingClientRect().top <= (parseFloat(document.documentElement.style.getPropertyValue("--bh")) || 0) + 1); }, { passive: true });
 new MutationObserver(fitSoon).observe($("#banner"), { childList: true, subtree: true });
 document.fonts?.ready?.then(fitSoon);
 function render() {
   if (A.parent) return;
   const v = $("#view");
   if (!Object.keys(A.classes).length && A.page !== "admin" && A.page !== "setup") {
-    v.innerHTML = `<div class="card empty"><h2>Welcome!</h2><p>No classes yet. ${A.owner ? "Open Admin (the crown) to add your first class and pupils." : "Ask the owner to add classes in Admin."}</p>${A.owner ? `<button class="btn p" onclick="APP.go('admin')">Go to Admin</button>` : ""}</div>`; return;
+    v.innerHTML = `<div class="card empty"><h2>Welcome!</h2><p>No classes yet. ${A.owner ? "Open Admin to add your first class and pupils." : "Ask the owner to add classes in Admin."}</p>${A.owner ? `<button class="btn p" onclick="APP.go('admin')">Go to Admin</button>` : ""}</div>`; return;
   }
   ({ class: renderClass, tracker: renderTracker, overview: renderOverview, setup: renderSetup, admin: renderAdmin }[A.page] || renderClass)();
 }
 A.render = render;
+// headings and buttons in words only: a picture in front of the words is left out (one that stands alone stays)
+{ const v = $("#view"), PIC = /^\s*(?:\p{Extended_Pictographic}|[\u2190-\u21ff\u270f\u270d])[\ufe0f\u200d\p{Extended_Pictographic}\p{Emoji_Modifier}]*\s+(?=\S)/u;
+  const plain = () => v.querySelectorAll("h2,h3,.btn,.ovtabs button").forEach(e => { const t = e.firstChild; if (t && t.nodeType === 3 && PIC.test(t.data)) t.data = t.data.replace(PIC, ""); });
+  let q = 0; new MutationObserver(() => { if (!q) q = requestAnimationFrame(() => { q = 0; plain(); }); }).observe(v, { childList: true, subtree: true }); }
 const classSel = (id = "csel") => `<select id="${id}" aria-label="Class">${Object.values(A.classes).sort((a, b) => (a.name || "").localeCompare(b.name || "")).map(c => `<option value="${esc(c.id)}" ${c.id === A.cid ? "selected" : ""}>${esc(c.name)}</option>`).join("")}</select>`;
 A.classSel = classSel;
 
@@ -633,21 +628,21 @@ function visible() {
 }
 function tabsHTML() {
   const gs = cls()?.groups || [];
-  return `<div class="tabs" id="gtabs"><button data-t="all" class="${A.tab === "all" ? "on" : ""}">All</button>${gs.map(g => `<button data-t="${esc(g.id)}" class="${A.tab === g.id ? "on" : ""}">${esc(g.name)}<small>${g.m.filter(id => A.P[id]).length}</small></button>`).join("")}<button class="gedit" data-ge="1">✏ Groups</button></div>`;
+  return `<div class="tabs" id="gtabs"><button data-t="all" class="${A.tab === "all" ? "on" : ""}">All pupils</button>${gs.map(g => `<button data-t="${esc(g.id)}" class="${A.tab === g.id ? "on" : ""}">${esc(g.name)}<small>${g.m.filter(id => A.P[id]).length}</small></button>`).join("")}<button class="gedit" data-ge="1">Edit groups</button></div>`;
 }
 function toolsHTML() {
   const T = R.TOOL, fs = document.body.classList.contains("fs");
-  const ib = (a, t, svg, on) => `<button class="${on ? "on" : ""}" data-a="${a}" data-tip="${t}" aria-label="${t}">${svg}</button>`;
-  return classSel() + ib("all", "Whole class points", T.people) + ib("sel", "Select several", T.tick, A.selMode && !A.wcMode) + ib("wc", "Whole-class mode (untick pupils)", T.ticks, A.wcMode)
-    + (A.selMode ? `<button class="give" data-a="give" data-tip="Give points to the ticked pupils">${T.star}<span id="gcount">${A.sel.size}</span></button>` : "")
-    + (A.tab !== "all" ? ib("grp", "Reward or sanction this group", T.star) : "")
-    + ib("end", "End of lesson", T.flag) + ib("hall", "Hall display: today's top three in the whole school, live", HALL_ICON) + ib("fs", fs ? "Leave full screen" : "Full screen: fit every tile", fs ? T.close : T.grid)
+  const ib = (a, t, svg, on, n) => `<button class="${on ? "on" : ""}" data-a="${a}" data-tip="${t}"${n ? "" : ` aria-label="${t}"`}>${svg}${n ? `<span>${n}</span>` : ""}</button>`;
+  return classSel() + ib("all", "Whole class points", T.people, false, "Whole class") + ib("sel", "Select several", T.tick, A.selMode && !A.wcMode, "Select several") + ib("wc", "Whole-class mode (untick pupils)", T.ticks, A.wcMode, "Tick everyone")
+    + (A.selMode ? `<button class="give" data-a="give" data-tip="Give points to the ticked pupils">${T.star}<span>Give to <span id="gcount">${A.sel.size}</span></span></button>` : "")
+    + (A.tab !== "all" ? ib("grp", "Reward or sanction this group", T.star, false, "This group") : "")
+    + ib("end", "End of lesson", T.flag, false, "End of lesson") + ib("hall", "Hall display: today's top three in the whole school, live", HALL_ICON, false, "Hall display") + ib("fs", fs ? "Leave full screen" : "Full screen: fit every tile", fs ? T.close : T.grid)
     + ib("snd", window.SCHL_MUTE ? "Sounds off" : "Sounds on", window.SCHL_MUTE ? T.mute : T.sound) + `<span class="sep"></span>`;
 }
 function renderClass() {
   const c = cls(); if (!c) return;
   const fs = document.body.classList.contains("fs");
-  $("#tools").innerHTML = toolsHTML();
+  $("#tools").innerHTML = toolsHTML(); $("#bandT").textContent = c.name || "Class";
   $("#view").innerHTML = `${tabsHTML()}<div class="tiles ${A.selMode ? "sel" : ""}" id="tiles"></div>`;
   $("#csel").onchange = e => A.setClass(e.target.value);
   $("#gtabs").onclick = e => { const b = e.target.closest("button"); if (!b) return; if (b.dataset.ge) return go("setup"); A.tab = b.dataset.t; renderClass(); };
@@ -657,20 +652,13 @@ function renderClass() {
 function shortName(p) { return nm(p); }   // names are shown in full
 function tileSig(p, cr) { return JSON.stringify([pts(p), p.fruit, p.first, p.last, p.absent, readThisWeek(p), weeksUnread(p), cr, A.sel.has(p.id), A.selMode, (p.cm || []).length > 0]); }
 function tileHTML(p, cr) {
-  const v = pts(p), lv = R.levelOf(v), wx = wxOf(v), read = readThisWeek(p), wu = weeksUnread(p);
-  const mood = v < 0 ? "gshake" : wu >= 2 ? "shake" : !read ? "bounce" : "";
-  const top = v >= 200, nfw = v >= 300 ? Math.min(6, 1 + Math.floor((v - 300) / 50)) : 0;
-  const fw = nfw ? `<canvas class="tfw" data-n="${nfw}" aria-hidden="true"></canvas>` : "";
-  const crown = cr != null ? `<div class="crown" title="${["Gold", "Silver", "Bronze"][cr]} crown this lesson">${R.crownSvg(["#ffd700", "#d7dde3", "#cd7f32"][cr])}</div>` : "";
-  const ros = lv >= 2 ? `<i class="ro a"></i><i class="ro b"></i><i class="ro c"></i><i class="ro d"></i>` : "";
-  const cs = top ? Math.min(1, .5 + (v - 200) / 200) : 0;
-  const mg = top ? Math.min(7, Math.floor((v - 200) / 100)) * 10 : 0; // minarets grow taller every 100 points
-  return `<div class="tile ${lv ? "lv" + lv : ""} ${p.absent ? "away" : ""} ${A.sel.has(p.id) ? "ticked" : ""}" data-id="${esc(p.id)}" title="${R.LEVELN[lv]} level" style="--fc:${(R.BY[p.fruit] || R.FRUITS[0]).c}">
-   ${crown}${ros}<div class="in wx w-${wx}" style="--d:${(p.id.charCodeAt(0) % 10) / 10}s">${top ? `<i class="castles" style="height:${Math.round(cs * 56 * (120 + mg) / 120)}%;background-image:${R.mosqueUrl(p.fruit, mg)}"></i>` : ""}${v >= 60 ? `<i class="bunt"></i>` : ""}${v >= 1300 ? PLANE_HTML.replace('class="plane"', `class="plane" style="--pd:${-((p.id.charCodeAt(0) * 7 + p.id.length * 3) % 9)}s"`) : ""}${fw}
-   <span class="ck">✓</span><button class="ab" data-ab="1" title="${p.absent ? "Mark present" : "Mark absent"}" aria-label="${p.absent ? "Mark present" : "Mark absent"}">${R.TOOL.away}</button>
-   <button class="fr ${mood}" data-fr="1" aria-label="Open ${esc(nm(p))}">${R.fruit(p.fruit)}</button>
-   <div class="nm${nm(p).length > 15 ? " lng" : ""}"><span>${esc(shortName(p))}</span>${(p.cm || []).length ? `<i title="Has comments">${R.TOOL.bubble}</i>` : ""}</div><div class="pt ${v < 0 ? "neg" : ""}">${v}</div>
-   <div class="chips"><span class="rd ${read ? "ok" : "no"}">${read ? "<b>✓</b> Read" : "⚠ Not read"}</span>${wu ? `<span class="rd ${wu >= 3 ? "wk3" : "wk"}">! ${wu} wk${wu > 1 ? "s" : ""} not read</span>` : ""}</div></div></div>`;
+  const v = pts(p), lv = R.levelOf(v), read = readThisWeek(p), wu = weeksUnread(p);
+  const place = cr != null ? `<span class="plc p${cr + 1}" title="${["First", "Second", "Third"][cr]} this lesson">${["Top", "2nd", "3rd"][cr]} this lesson</span>` : "";
+  return `<div class="tile ${p.absent ? "away" : ""} ${A.sel.has(p.id) ? "ticked" : ""}" data-id="${esc(p.id)}" title="${R.LEVELN[lv]} level" style="--fc:${(R.BY[p.fruit] || R.FRUITS[0]).c}">
+   <div class="in">${place}<span class="ck">✓</span><button class="ab" data-ab="1" title="${p.absent ? "Mark present" : "Mark absent"}" aria-label="${p.absent ? "Mark present" : "Mark absent"}">${R.TOOL.away}</button>
+   <button class="fr" data-fr="1" aria-label="Open ${esc(nm(p))}">${R.fruit(p.fruit)}</button>
+   <div class="nm${nm(p).length > 15 ? " lng" : ""}"><span>${esc(shortName(p))}</span>${(p.cm || []).length ? `<i title="Has comments">${R.TOOL.bubble}</i>` : ""}</div><div class="pt ${v < 0 ? "neg" : ""}">${v}<small> point${v === 1 ? "" : "s"}</small></div>
+   <div class="chips"><span class="rd ${p.absent ? "aw" : read ? "ok" : wu >= 3 ? "wk3" : wu ? "wk" : "no"}">${p.absent ? "Absent" : read ? "Read this week" : wu ? `Not read for ${wu} week${wu > 1 ? "s" : ""}` : "Not read yet"}</span></div></div></div>`;
 }
 const tileCache = {};
 function renderTilesOnly() {
@@ -699,9 +687,9 @@ function updGive() {
 }
 function fitTiles() {
   const box = $("#tiles"); if (!box) return; const n = Math.max(1, visible().length);
-  const top = ($("#banner")?.offsetHeight || 64) + ($("#gtabs")?.offsetHeight || 46);
+  const top = ($("#tools")?.offsetHeight || 56) + ($("#gtabs")?.offsetHeight || 46) + 16;
   const W = innerWidth - 24, H = innerHeight - top - 30; let best = 80;
-  for (let c = 1; c <= n; c++) { const r = Math.ceil(n / c); const w = Math.min((W - 10 * (c - 1)) / c, ((H - 10 * (r - 1)) / r) * .84); if (w > best) best = w; }
+  for (let c = 1; c <= n; c++) { const r = Math.ceil(n / c); const w = Math.min((W - 10 * (c - 1)) / c, ((H - 10 * (r - 1)) / r) * .86); if (w > best) best = w; }
   box.style.gridTemplateColumns = `repeat(auto-fill,minmax(${Math.floor(best - 2)}px,1fr))`;
 }
 addEventListener("resize", () => { if (document.body.classList.contains("fs")) fitTiles(); });
@@ -741,7 +729,7 @@ function openSheet(ids, kind, label) {
   if (!ids.length) return toast("Nobody to give points to.");
   sheetTargets = ids; sheetKind = kind; sheetConfirm = false; const S = SET(), one = ids.length === 1 ? A.P[ids[0]] : null;
   const sh = $("#sheet");
-  sh.innerHTML = `<div class="hd">${one ? `<div class="f">${R.fruit(one.fruit)}</div>` : `<div class="f" style="font-size:40px;text-align:center">👥</div>`}<div class="grow"><h3 style="margin:0;display:flex;align-items:center;gap:8px;flex-wrap:wrap">${esc(label)}${one ? `<button class="shb" data-go="tracker" title="Open ${esc(nm(one))}'s tracker">📖 Tracker</button><button class="shb" data-go="profile" title="Open ${esc(nm(one))}'s profile">👤 Profile</button>` : ""}</h3><span class="muted">${one ? "Points now: " + pts(one) : "Points go to everyone listed"}</span></div><button class="btn" data-x="1">Close ✕</button></div>
+  sh.innerHTML = `<div class="hd">${one ? `<div class="f">${R.fruit(one.fruit)}</div>` : `<div class="f" style="font-size:40px;text-align:center">👥</div>`}<div class="grow"><h3 style="margin:0;display:flex;align-items:center;gap:8px;flex-wrap:wrap">${esc(label)}${one ? `<button class="shb" data-go="tracker" title="Open ${esc(nm(one))}'s tracker">Tracker</button><button class="shb" data-go="profile" title="Open ${esc(nm(one))}'s profile">Profile</button>` : ""}</h3><span class="muted">${one ? "Points now: " + pts(one) : "Points go to everyone listed"}</span></div><button class="btn" data-x="1">Close ✕</button></div>
   <h3>Skills</h3><div class="sk">${S.skills.map(k => `<button data-s="${esc(k.id)}"><span class="e">${esc(k.e)}</span>${esc(k.n)}<span class="v">+${+k.p}</span></button>`).join("") || `<span class="muted">Add skills in Setup.</span>`}</div>
   <h3 style="color:#c62828">Behaviours to improve</h3><div class="sk bad">${S.beh.map(k => `<button data-b="${esc(k.id)}"><span class="e">${esc(k.e)}</span>${esc(k.n)}<span class="v">−${+k.p}</span></button>`).join("")}</div>`;
   sh.classList.add("show"); requestAnimationFrame(miniSync);
@@ -809,11 +797,11 @@ const whoTest = t => t.src === "upload" && !t.by ? "uploaded from a spreadsheet"
 function openDetail(id) {
   const p = A.P[id]; if (!p) return; const v = pts(p), list = pupils(), ri = rankInfo(p, list), L = logNow(p);
   const posN = sum(L.filter(l => l.v > 0).map(l => l.v)), negN = -sum(L.filter(l => l.v < 0).map(l => l.v));
-  const tg = target(p), lvl = R.levelOf(v), lvlName = ["Starter", "Bronze star", "Silver star", "Gold star", "Lapis tile", "Ruby tile", "Royal palace"][lvl];
+  const tg = target(p), lvl = R.levelOf(v), lvlName = ["Starter", "Bronze", "Silver", "Gold", "Lapis", "Ruby", "Royal"].map(x => x + " level")[lvl];
   const q = p.lv?.q?.on ? `Page ${p.lv.q.pg || 1}${p.lv.q.bx ? ", box " + p.lv.q.bx : ""}` : "—";
   const d = $("#detail");
-  d.innerHTML = `<div class="big"><div class="wx w-${wxOf(v)}"></div><div class="fz">${R.fruit(p.fruit)}</div><div class="nmb">${esc(nm(p))}</div><button class="x" aria-label="Close">✕</button></div>
-  <div class="stats"><h2>${esc(nm(p))}</h2><div class="muted">${esc(R.BY[p.fruit]?.n || "")} · ${esc(cls()?.name || "")} · ${WXN[wxOf(v)]} · ${lvlName} frame</div>
+  d.innerHTML = `<div class="big" style="--fc:${(R.BY[p.fruit] || R.FRUITS[0]).c}"><div class="fz">${R.fruit(p.fruit)}</div><div class="nmb">${esc(nm(p))}</div><button class="x" aria-label="Close">✕</button></div>
+  <div class="stats"><h2>${esc(nm(p))}</h2><div class="muted">${esc(R.BY[p.fruit]?.n || "")} · ${esc(cls()?.name || "")} · ${lvlName}</div>
   <div class="kpis"><div class="kpi"><b class="${v < 0 ? "neg" : ""}">${v}</b><span>points (${ord(ri.pos)} of ${ri.n})</span></div><div class="kpi"><b>${qPct(p).toFixed(1)}%</b><span>of the Qur'an memorised</span></div>
   <div class="kpi"><b>${readThisWeek(p) ? "Yes" : "Not yet"}</b><span>read this week</span></div><div class="kpi"><b>${weeksUnread(p)}</b><span>weeks not read</span></div>
   <div class="kpi"><b style="color:#1faa59">+${posN}</b><span>positive points</span></div><div class="kpi"><b style="color:#e53935">${negN ? "−" + negN : 0}</b><span>negative points</span></div></div>
@@ -922,7 +910,7 @@ A.finale = finale;
 
 // ---------- WHOLE SCHOOL: end-of-week finale and the live hall display ----------
 const PLANE_HTML = `<i class="plane" aria-hidden="true"><span class="prope"></span><span class="pban" lang="ar" dir="rtl">مَا شَاءَ ٱللَّٰه</span><svg class="pjet" viewBox="0 0 64 30"><path d="M4 15c0-2.2 2-3.6 5-3.6h34c6 0 13 1.6 17 3.6-4 2-11 3.6-17 3.6H9c-3 0-5-1.4-5-3.6z" fill="#fff" stroke="#3a4a63" stroke-width="1.2"/><path d="M28 12 20 1.5h6.5L40 12z" fill="#e8453c" stroke="#3a4a63" stroke-width="1"/><path d="M28 18 20 28.5h6.5L40 18z" fill="#c9362e" stroke="#3a4a63" stroke-width="1"/><path d="M5 12.6 2 4h5.5l6 8.4z" fill="#e8453c" stroke="#3a4a63" stroke-width="1"/><path d="M52 12.8c2.5.3 4.8 1 6.4 2.2-1.6.1-4.1 0-6.4-.3z" fill="#7fd3ff"/><g fill="#7fd3ff"><circle cx="22" cy="15" r="1.4"/><circle cx="27" cy="15" r="1.4"/><circle cx="32" cy="15" r="1.4"/><circle cx="37" cy="15" r="1.4"/><circle cx="42" cy="15" r="1.4"/></g><path d="M8 16.4h44" stroke="#2f9be8" stroke-width="1.2"/><g class="pprop"><ellipse cx="61.5" cy="15" rx="1.3" ry="7" fill="#3a4a63" opacity=".55"/></g></svg></i>`;
-const HALL_ICON = `<svg viewBox="0 0 24 24"><rect x="2.5" y="5" width="19" height="13" rx="2.2" fill="#7b2fbe"/><rect x="4.5" y="7" width="15" height="9" rx="1" fill="#2a0f52"/><path d="M8.2 14.6l1.3-3 1.4 1.6 1.1-3.4 1.2 3.4 1.4-1.6 1.3 3z" fill="#ffd700"/><path d="M9 21h6M12 18v3" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>`;
+const HALL_ICON = `<svg viewBox="0 0 24 24"><rect x="2.5" y="5" width="19" height="13" rx="2.2" fill="currentColor"/><rect x="4.5" y="7" width="15" height="9" rx="1" fill="#0f2f55"/><path d="M8.2 14.6l1.3-3 1.4 1.6 1.1-3.4 1.2 3.4 1.4-1.6 1.3 3z" fill="#ffd700"/><path d="M9 21h6M12 18v3" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>`;
 async function allPupils() {
   const s = await A.db.collection("pupils").get();
   return s.docs.map(d => ({ id: d.id, ...d.data() })).filter(p => A.classes[p.cid]);
@@ -953,7 +941,7 @@ function celebCard() {
     <div class="celbox"><div class="celic">🏆</div><div class="grow"><b>End of the week finale</b><p class="muted">The top three pupils in the whole school, from points earned since <b>${esc(fmtD(weekStartT()))}</b>${A.set.weekStart ? " (when this was last pressed)" : " (start of this week)"}. Pressing it starts the count again.</p>
      ${last ? `<p class="muted">Last winners: ${last.w.map((w, i) => `${["🥇", "🥈", "🥉"][i]} ${esc(w.n)} <span class="chip">${esc(w.c)}</span> ${w.pts}`).join(" &nbsp;")}</p>` : ""}
      <button class="btn p" id="wkfin">🏆 Start the end-of-week finale</button></div></div>
-    <div class="celbox"><div class="celic">📺</div><div class="grow"><b>Hall display</b><p class="muted">Today's top three in the whole school, updating live as teachers give points, with what each pupil earned their points for. Open it on the hall computer or projector and press full screen. Every teacher can also open it from the 📺 button on the Class page.</p>
+    <div class="celbox"><div class="celic">📺</div><div class="grow"><b>Hall display</b><p class="muted">Today's top three in the whole school, updating live as teachers give points, with what each pupil earned their points for. Open it on the hall computer or projector and press full screen. Every teacher can also open it from the Hall display button on the Class page.</p>
      <button class="btn o" id="hallgo">📺 Open the hall display</button></div></div>
     ${certCard()}
    </div></div>`;
@@ -1266,8 +1254,8 @@ function lineSVG(ser, p, meArr) {
   const me = meArr || ser.at(p), all = [...me, ...ser.avg], lo = Math.min(...all, 0), hi = Math.max(...all, 10), W = 600, H = 220, l = 40, b = 26;
   const X = i => l + i * (W - l - 10) / Math.max(1, me.length - 1), Y = v => H - b - (v - lo) / (hi - lo || 1) * (H - b - 10);
   const path = arr => arr.map((v, i) => `${i ? "L" : "M"}${X(i).toFixed(1)} ${Y(v).toFixed(1)}`).join("");
-  const ticks = [lo, (lo + hi) / 2, hi].map(v => `<text x="${l - 6}" y="${Y(v) + 4}" text-anchor="end" font-size="12" fill="#6b5a80">${Math.round(v)}</text><path d="M${l} ${Y(v)}H${W - 10}" stroke="#eee"/>`).join("");
-  return `<svg viewBox="0 0 ${W} ${H}" style="width:100%;height:auto">${ticks}<path d="${path(ser.avg)}" fill="none" stroke="#b39ddb" stroke-width="3" stroke-dasharray="6 5"/><path d="${path(me)}" fill="none" stroke="#e91e63" stroke-width="4"/>${me.map((v, i) => `<circle cx="${X(i)}" cy="${Y(v)}" r="4" fill="#e91e63"/>`).join("")}<text x="${l}" y="${H - 6}" font-size="12" fill="#6b5a80">${fmtD(ser.weeks[0])}</text><text x="${W - 10}" y="${H - 6}" font-size="12" text-anchor="end" fill="#6b5a80">this week</text><g font-size="13" font-weight="800"><rect x="${l + 6}" y="6" width="12" height="4" fill="#e91e63"/><text x="${l + 22}" y="12" fill="#e91e63">${p ? esc(p.first) : "Your child"}</text><rect x="${l + 120}" y="6" width="12" height="4" fill="#b39ddb"/><text x="${l + 136}" y="12" fill="#7e57c2">Class average</text></g></svg>`;
+  const ticks = [lo, (lo + hi) / 2, hi].map(v => `<text x="${l - 6}" y="${Y(v) + 4}" text-anchor="end" font-size="12" fill="#475670">${Math.round(v)}</text><path d="M${l} ${Y(v)}H${W - 10}" stroke="#eee"/>`).join("");
+  return `<svg viewBox="0 0 ${W} ${H}" style="width:100%;height:auto">${ticks}<path d="${path(ser.avg)}" fill="none" stroke="#b39ddb" stroke-width="3" stroke-dasharray="6 5"/><path d="${path(me)}" fill="none" stroke="#e91e63" stroke-width="4"/>${me.map((v, i) => `<circle cx="${X(i)}" cy="${Y(v)}" r="4" fill="#e91e63"/>`).join("")}<text x="${l}" y="${H - 6}" font-size="12" fill="#475670">${fmtD(ser.weeks[0])}</text><text x="${W - 10}" y="${H - 6}" font-size="12" text-anchor="end" fill="#475670">this week</text><g font-size="13" font-weight="800"><rect x="${l + 6}" y="6" width="12" height="4" fill="#e91e63"/><text x="${l + 22}" y="12" fill="#e91e63">${p ? esc(p.first) : "Your child"}</text><rect x="${l + 120}" y="6" width="12" height="4" fill="#b39ddb"/><text x="${l + 136}" y="12" fill="#7e57c2">Class average</text></g></svg>`;
 }
 function barsSVG(me, avg) {
   const keys = ["memo", "qaidah", "bridge", "recit"].filter(k => me[k] != null || avg[k] != null);
@@ -1447,7 +1435,7 @@ async function renderLearnOv(subj) {
   const rows = all.slice().sort((a, b) => { const x = val(a, sk.k), z = val(b, sk.k); return (x < z ? -1 : x > z ? 1 : 0) * (sk.k === "name" ? -sk.d : sk.d) || nm(a).localeCompare(nm(b)); });
   const th = (k, t, tip) => `<th data-lk="${esc(k)}" title="${esc(tip || "Sort")}" class="${sk.k === k ? "on" : ""}">${t}${sk.k === k ? (sk.d < 0 ? " ▼" : " ▲") : ""}</th>`;
   const topicStat = t => { const b = all.map(p => best(p, t.id)).filter(v => v != null); return { tried: b.length, avg: b.length ? Math.round(sum(b) / b.length) : null, pass: all.filter(p => passed(p, t.id)).length }; };
-  const relNote = rel ? `${relIds.length} topic${relIds.length === 1 ? "" : "s"} released to this class.` : relErr ? `Couldn't check which topics are released (${esc(relErr)}).` : window.TILAAWAH_READING ? `Sign in to SchoolTilaawah (the تلاوة button) to see which topics are released; showing the topics pupils have tried.` : `Showing the topics pupils have tried.`;
+  const relNote = rel ? `${relIds.length} topic${relIds.length === 1 ? "" : "s"} released to this class.` : relErr ? `Couldn't check which topics are released (${esc(relErr)}).` : window.TILAAWAH_READING ? `Sign in to SchoolTilaawah (the Reading points button) to see which topics are released; showing the topics pupils have tried.` : `Showing the topics pupils have tried.`;
   $("#view").innerHTML = bar + `<div class="card ovcard"><h2 class="ovh">${icon} ${nameS} — online in SchoolTilaawah</h2>
     <p class="muted">${relNote} Topic Challenge scores are each pupil's best, out of 100; 80% passes the topic.</p>
     <div class="ovk">
@@ -1680,7 +1668,7 @@ const HELP = (() => {
     ["#nhelp", "Help", "Shows these labels. Tap it on any page."]
   ];
   const P = {
-    class: { t: "Class page", i: "Give points to pupils for good work and behaviour. Each pupil is a fruit; their tile grows more colourful as their points rise.", s: [
+    class: { t: "Class page", i: "Give points to pupils for good work and behaviour. Each pupil is a fruit. Tap a card to give that pupil points.", s: [
       ["#csel", "Choose a class", "Switch between your classes."],
       ["[data-a=all]", "Whole class points", "Give the same skill or behaviour to every pupil present."],
       ["[data-a=sel]", "Select several", "Tick pupils one by one, then give them all the same points. After picking pupils by their tile corners, the green number shows how many are picked — tap it to choose the behaviour."],
@@ -1689,13 +1677,13 @@ const HELP = (() => {
       ["[data-a=grp]", "Reward this group", "Give points to everyone in the group tab you have open."],
       ["[data-a=end]", "End of lesson", "The podium celebration for this lesson's top three, with crowns and fireworks."],
       ["[data-a=hall]", "Hall display", "Today's top three in the whole school, live, for the hall screen."],
-      ["[data-a=fs]", "Full screen", "Hides the banner and fits every tile on the screen."],
+      ["[data-a=fs]", "Full screen", "Hides the top bar and fits every pupil on the screen."],
       ["[data-a=snd]", "Sounds", "Turn the sound effects on or off."],
       ["#gtabs", "Groups", "Show the whole class or just one group. Make groups in Setup."],
       ["corner", "Pick a pupil", "Tap the top-left corner of a tile to pick that pupil. Pick several, then tap the green Select button."],
       [".tile .fr", "Pupil's fruit", "Tap the fruit to give this pupil points or open their tracker and profile."],
       [".tile .ab", "Absent", "Mark the pupil absent for today so they aren't included in whole-class points."],
-      [".tile .pt", "Points", "The pupil's total points. Higher totals unlock patterned frames, bunting, mosques, a sun, rainbows and fireworks."],
+      [".tile .pt", "Points", "The pupil's total points."],
       [".tile .chips", "Reading", "Shows whether the pupil has read this week and how many weeks they have missed."],
       ["#sheet .sk:not(.bad)", "Skills", "Tap a skill to add positive points."],
       ["#sheet .sk.bad", "Behaviours to improve", "Tap a behaviour to take points away."],
@@ -1767,7 +1755,7 @@ const HELP = (() => {
     let n = 0; items.forEach(x => { if (x.el) x.n = ++n; });
     ov = document.createElement("div"); ov.id = "helpov";
     ov.innerHTML = `<div class="hlback"></div>${items.filter(x => x.el).map(x => `<div class="hlring" data-n="${x.n}"><b>${x.n}</b></div>`).join("")}
-      <div class="hlpanel" role="dialog" aria-label="Help"><div class="hlhd"><h3>❓ ${esc(pg.t)}</h3><button class="hlx" aria-label="Close help">✕</button></div>
+      <div class="hlpanel" role="dialog" aria-label="Help"><div class="hlhd"><h3>${esc(pg.t)}</h3><button class="hlx" aria-label="Close help">✕</button></div>
       ${pg.i ? `<p class="hlintro">${esc(pg.i)}</p>` : ""}
       <ol class="hllist">${items.map(x => `<li class="${x.el ? "" : "off"}" ${x.el ? `data-n="${x.n}"` : ""}><span class="hln">${x.el ? x.n : "•"}</span><div><b>${esc(x.t)}</b>${x.el ? "" : ` <small>(not on screen now)</small>`}<br>${esc(x.d)}</div></li>`).join("")}</ol>
       <p class="hlfoot">Tap a number on the screen to read about it. Tap outside or press Esc to close.</p></div>`;

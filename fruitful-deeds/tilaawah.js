@@ -198,7 +198,7 @@
       return vis.map((st) => {
         const i = sts.indexOf(st), m = pendingOf(st, st.tp), pts = Math.floor(m / MIN_PER_PT), sp = m ? splitOf(st, st.tp) : {}, q = quizOf(st, st.tp), gp = gamesPts(st, st.tp);
         return `<tr data-i="${i}"><td><b>${esc(st.name)}</b><br><span class="muted">${esc(st.cls)}</span></td>
-          <td>${m ? `<b>${hm(m)}</b>${splitTxt(sp)}` : '<span class="muted">nothing new</span>'}</td><td><b style="color:#1faa59">${pts ? '+' + pts : ''}</b></td><td>${q ? `<b style="color:#7b2fbe">+${q}</b><br><span class="muted">${(() => { const S2 = (st.lq && st.lq.s) || {}; return `🔤 ${(S2.ar || {}).p || 0} · 🕌 ${(S2.is || {}).p || 0} in all`; })()}</span>` : ''}</td><td>${gp ? `<b style="color:#c2410c">+${gp}</b><br><span class="muted">🎮 ${gamesNew(st, st.tp)} right</span>` : ''}</td>
+          <td>${m ? `<b>${hm(m)}</b>${splitTxt(sp)}` : '<span class="muted">nothing new</span>'}</td><td><b style="color:#1faa59">${pts ? '+' + pts : ''}</b></td><td>${q ? `<b style="color:#19528e">+${q}</b><br><span class="muted">${(() => { const S2 = (st.lq && st.lq.s) || {}; return `🔤 ${(S2.ar || {}).p || 0} · 🕌 ${(S2.is || {}).p || 0} in all`; })()}</span>` : ''}</td><td>${gp ? `<b style="color:#c2410c">+${gp}</b><br><span class="muted">🎮 ${gamesNew(st, st.tp)} right</span>` : ''}</td>
           <td><select data-l="${i}" style="max-width:190px">${opts(st)}</select>${st.tp && !st.linked ? '<br><span class="muted">matched by name</span>' : ''}</td>
           <td style="white-space:nowrap">${st.tp && (m || q || gp) ? `<button class="btn sm p" data-ok="${i}"${pts || q || gp ? '' : ' disabled title="Under 3 minutes: it waits for more reading"'}>Approve</button> <button class="btn sm r" data-no="${i}">Don't approve</button>` : ''}</td></tr>`;
       }).join('') || `<tr><td colspan="7" class="muted">No reading, quiz or games points waiting for approval.</td></tr>`;
@@ -341,7 +341,7 @@
       : S.classes.flatMap((c) => (all[c.id] || []).filter((k) => !k.teacher).map((k) => ({ n: k.name || '', sub: c.name, v: val(k), f: k.fruit, kd: !k.fdOnly && !c.id.startsWith('fd:') ? `${c.id}|${k.id}|${k.name || ''}` : '' })));
     rows.sort((a, b) => b.v - a.v || a.n.localeCompare(b.n));
     const pupils = S.classes.reduce((a, c) => a + (all[c.id] || []).filter((k) => !k.teacher).length, 0), logo = S.logo && (S.up || 0) >= (window.SCHOOL.logoSince || 0) ? S.logo : 'logo.png';
-    return `<div class="lgTitle"><h2>${logo ? `<img class="lgLogo" src="${esc(logo)}" alt="">` : ''}${esc(S.name || 'Whole school')}</h2>${CNT(pupils)}</div>
+    return `<div class="lgTitle"><h2>${logo ? `<img class="lgLogo" src="${esc(logo)}" alt="">` : ''}${esc(isOurs(S.name) ? TL.school : S.name || 'Whole school')}</h2>${CNT(pupils)}</div>
       <p class="lgUpd"><b>Last updated:</b> ${esc(when(at))} <span>(local time)</span> · ${S.classes.length} classes${RWT[LG.tab] ? ' · best scores ever' : ` · ${monName(m)}, starts again on ${nextMon(m)}`}</p>
       ${S.id ? `<p class="lgUpd"><b>Madrasah code:</b> <span class="lgCode">${esc(String(S.id).replace(/(.{4})(?=.)/g, '$1-'))}</span> <span>(teachers type this in SchoolTilaawah if the app can't find the madrasah)</span></p>` : ''}
       <div class="lgTabs"><button data-sv="c" class="${byC ? 'on' : ''}">Classes</button><button data-sv="p" class="${byC ? '' : 'on'}">Pupils</button></div>
@@ -416,7 +416,7 @@
       let D = await load(force);
       const draw = async () => {
         if (LG.cl) { const c = D.S.classes.find((x) => x.id === LG.cl); if (c) { const cd = c.id.startsWith('fd:') ? { v: c } : await classDoc(c.id).catch(() => ({ v: c }));
-          O.body.innerHTML = `<div class="lgTabs"><button data-clx="1">← ${esc(D.S.name || 'All classes')}</button></div>` + classTable({ ...c, ...cd.v }, D.all[c.id] || [], D.at); return; } LG.cl = ''; }
+          O.body.innerHTML = `<div class="lgTabs"><button data-clx="1">← ${esc(isOurs(D.S.name) ? TL.school : D.S.name || 'All classes')}</button></div>` + classTable({ ...c, ...cd.v }, D.all[c.id] || [], D.at); return; } LG.cl = ''; }
         O.body.innerHTML = schoolTable(D.S, D.all, D.at);
       };
       await draw();
@@ -531,15 +531,15 @@
 
   // the banner button (teachers and admins only)
   function button() {
-    const app = A(), b = document.getElementById('banner'); if (!b) return;
+    const app = A(), b = document.getElementById('strip'); if (!b) return;
     let btn = document.getElementById('tlBtn');
     const show = !!(app?.me && !app.parent && app.db);
     if (!show) { [btn, document.getElementById('tlLgC'), document.getElementById('tlLgS')].forEach((x) => { if (x) x.hidden = true; }); return; }
-    if (!btn) { btn = document.createElement('button'); btn.id = 'tlBtn'; btn.className = 'tlb'; btn.type = 'button'; btn.innerHTML = TLICON; btn.setAttribute('aria-label', 'Reading in SchoolTilaawah'); btn.dataset.tip = 'Approve points for reading in SchoolTilaawah'; btn.onclick = open; b.insertBefore(btn, document.getElementById('who')); }
+    if (!btn) { btn = document.createElement('button'); btn.id = 'tlBtn'; btn.className = 'tlb'; btn.type = 'button'; btn.innerHTML = '<span>Reading points</span>'; btn.setAttribute('aria-label', 'Reading in SchoolTilaawah'); btn.dataset.tip = 'Approve points for reading in SchoolTilaawah'; btn.onclick = open; b.appendChild(btn); }
     btn.hidden = false;
     [['tlLgC', 'cls', 'SchoolTilaawah league for this class', () => classLeague()], ['tlLgS', 'sch', 'SchoolTilaawah league for the whole madrasah: every class', () => schoolLeague()]].forEach(([id, ic, tip, go], i) => {
       let x = document.getElementById(id);
-      if (!x) { x = document.createElement('button'); x.id = id; x.type = 'button'; x.className = 'tlb tlbi'; x.innerHTML = LGI[ic]; x.setAttribute('aria-label', tip); x.dataset.tip = tip; x.onclick = go;
+      if (!x) { x = document.createElement('button'); x.id = id; x.type = 'button'; x.className = 'tlb tlbi'; x.innerHTML = '<span>' + (i ? 'Madrasah league' : 'Class league') + '</span>'; x.setAttribute('aria-label', tip); x.dataset.tip = tip; x.onclick = go;
         (i ? document.getElementById('tlLgC') : btn).after(x); }
       x.hidden = false;
     });
@@ -627,8 +627,8 @@
     const app = A(); if (psHooked || !app?.mutate) return; psHooked = true; const orig = app.mutate;
     app.mutate = function (pid, fn, ...rest) { const r = orig.call(this, pid, fn, ...rest); changed(pid); return r; };
   }
-  setInterval(() => { psHook(); const app = A(); if (!S?.rt && app?.me && !app.parent && app.db && !psFirst && /teacher|owner|admin/.test(app.role || 'teacher')) { psFirst = true; app.toast?.('To send stamps and passes to SchoolTilaawah, press the 📖 Tilaawah button and sign in.', 8000); }
-    if (S?.rt && app?.me && !app.parent && app.db && (!psFirst || Date.now() - (+localStorage.getItem('lfd.psAll2') || 0) > DAY / 4)) { psFirst = true; localStorage.setItem('lfd.psAll2', Date.now()); psMap(true).then(() => psPush(null)).then(() => learnAward().catch(() => { })).then(() => { if (psErr) app.toast('Stamps could not be sent to SchoolTilaawah: ' + psErr + ' — press the 📖 button, then "Send stamps & passes".', 8000); }).catch((er) => app.toast('Stamps could not be sent to SchoolTilaawah: ' + er.message, 8000)); } }, 20000);
+  setInterval(() => { psHook(); const app = A(); if (!S?.rt && app?.me && !app.parent && app.db && !psFirst && /teacher|owner|admin/.test(app.role || 'teacher')) { psFirst = true; app.toast?.('To send stamps and passes to SchoolTilaawah, press the Reading points button at the top and sign in.', 8000); }
+    if (S?.rt && app?.me && !app.parent && app.db && (!psFirst || Date.now() - (+localStorage.getItem('lfd.psAll2') || 0) > DAY / 4)) { psFirst = true; localStorage.setItem('lfd.psAll2', Date.now()); psMap(true).then(() => psPush(null)).then(() => learnAward().catch(() => { })).then(() => { if (psErr) app.toast('Stamps could not be sent to SchoolTilaawah: ' + psErr + ' — press the Reading points button, then "Send stamps & passes".', 8000); }).catch((er) => app.toast('Stamps could not be sent to SchoolTilaawah: ' + er.message, 8000)); } }, 20000);
   let psFirst = false;
   // ---------- Arabic and Islamic Studies in SchoolTilaawah ----------
   // Points pupils earn for right answers there are added here (once each: what has been added is kept on the pupil, per
