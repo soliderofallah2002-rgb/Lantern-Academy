@@ -1,0 +1,20 @@
+<!DOCTYPE html><meta charset="utf-8"><title>v</title><pre id="o">start</pre>
+<script src="../school-config.js"></script><script type="module">
+const o=document.getElementById('o'),say=t=>{o.textContent+='\n'+t}, Q=new URLSearchParams(location.search), q=Q.get('q')||'accurate';
+const W=new Worker('../verify-worker.js',{type:'module'}); let cb={},id=0; const ready=new Promise((r,j)=>{W.onmessage=e=>{const m=e.data;if(m.type==='ready')r();else if(m.type==='error'){say('ERR '+m.message)}else if(m.type==='checked')cb[m.id](m)}});
+W.postMessage({type:'load',quality:q,threads:0}); const t0=performance.now(); await ready; say('ready '+Math.round(performance.now()-t0)+' iso='+self.crossOriginIsolated);
+const D=await(await fetch('duaas.json')).json(), T={}; D.forEach(d=>d.b.forEach(b=>{if(b[0]==='a')T[b[2]]=b[1]}));
+const words=t=>t.replace(/[،.:]/g,' ').split(/\s+/).filter(Boolean);
+const F=SCHOOL.firebase, get=async k=>{const r=await(await fetch(`https://firestore.googleapis.com/v1/projects/${F.projectId}/databases/(default)/documents/rec/du_${k}?key=${F.apiKey}`)).json();return Uint8Array.from(atob(r.fields.a.stringValue),c=>c.charCodeAt(0)).buffer};
+const pcm=async(ab,rate,cut)=>{const c=new OfflineAudioContext(1,16000,16000),b=await c.decodeAudioData(ab.slice(0)),dur=b.duration/rate*(cut||1),oc=new OfflineAudioContext(1,Math.ceil(dur*16000),16000),s=oc.createBufferSource();s.buffer=b;s.playbackRate.value=rate;s.connect(oc.destination);s.start();return (await oc.startRendering()).getChannelData(0).slice()};
+const run=(a,tries)=>new Promise(r=>{const i=++id;cb[i]=r;W.postMessage({type:'align',id:i,audio:a,tries},[a.buffer])});
+const f=x=>x.toFixed(1), show=t=>t.w.map(x=>f(Math.min(...x))+'/'+f(x.reduce((a,b)=>a+b,0)/x.length)).join(' ')+' | E '+t.e.map(f).join(' ');
+const K=(Q.get('k')||'y1n01a,y1n02a,y1n03a,y1n04a,y1n05a,y1n06a,y1n07a,y3n09a').split(',');
+for(const k of K){const ab=await get(k), w=words(T[k]); 
+ for(const rate of [1,1.25]){const a=await pcm(ab,rate), n=a.length/16000,t=performance.now();
+  const swap=w.slice(); const m=Math.floor(w.length/2); swap[m]='الْكِتَابَ'; const skip=[...w.slice(0,m),'رَبَّنَا',...w.slice(m)], more=[...w,'وَلَا','حَوْلَ'], omit=w.filter((_,i)=>i!==m);
+  const r=await run(a,[w,swap,skip,more,omit]); say(`\n## ${k} x${rate} ${n.toFixed(1)}s ${Math.round(performance.now()-t)}ms n=${w.length} m=${m} free=${f(r.free)} ${r.error||''}\n heard ${r.text}\n want  ${w.join(' ')}`);
+  ['ok  ','swap','skip','more','omit'].forEach((x,i)=>r.tries&&say(x+' '+show(r.tries[i])));}
+ if(w.length>5){const r=await run(await pcm(ab,1,.5),[w]);say('half heard '+r.text);say('half '+show(r.tries[0]))}}
+say('DONE');
+</script>

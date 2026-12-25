@@ -31,6 +31,24 @@ self.onmessage = async (ev) => {
       const T = proc.tokenizer.model.tokens_to_ids; prompt = ['<|startoftranscript|>', '<|ar|>', '<|transcribe|>', '<|notimestamps|>'].map((k) => T.get(k));
       post({ type: 'ready' });
     } catch (e) { post({ type: 'error', message: String(e && e.message || e) }); }
+  } else if (m.type === 'align') {   // Duaas by heart: how well each expected word fits, and how far into the text the reading went. m.tries: lists of words, one for each place the reading may have started
+    try {
+      const F0 = await feats(m.audio), sec = m.audio.length / 16000, T = proc.tokenizer.model.tokens_to_ids, EOT = T.get('<|endoftext|>');
+      const pr = new Tensor('int64', BigInt64Array.from(prompt.map(BigInt)), [1, prompt.length]);
+      const h = (await model({ input_features: F0, decoder_input_ids: pr })).encoder_outputs;
+      const gen = await model.generate({ inputs: F0, encoder_outputs: h, language: 'ar', task: 'transcribe', max_new_tokens: Math.min(120, Math.ceil(sec * 14) + 10) });
+      const text = (proc.batch_decode(gen, { skip_special_tokens: true })[0] || '').trim(), F = { f: F0, h };
+      const free = text ? (await score(F, enc(text))).avg : -9, out = [];
+      for (const words of m.tries) {
+        const ids = [], ends = []; words.forEach((w, i) => { ids.push(...enc((i ? ' ' : '') + w)); ends.push(ids.length); });
+        const dec = new Tensor('int64', BigInt64Array.from([...prompt, ...ids].map(BigInt)), [1, prompt.length + ids.length]);
+        const L = (await model({ input_features: F0, encoder_outputs: h, decoder_input_ids: dec })).logits, V = L.dims[2], d = L.data, P = prompt.length - 1;
+        const w = [], e = [logsoftmaxAt(d, P, V, EOT)]; let j = 0;
+        ends.forEach((x) => { const t = []; for (; j < x; j++) t.push(logsoftmaxAt(d, P + j, V, ids[j])); w.push(t); e.push(logsoftmaxAt(d, P + j, V, EOT)); });
+        out.push({ w, e });
+      }
+      post({ type: 'checked', id: m.id, text, free, tries: out });
+    } catch (e) { post({ type: 'checked', id: m.id, text: '', free: -9, tries: null, error: String(e && e.message || e) }); }
   } else if (m.type === 'check') {
     try {
       const F0 = await feats(m.audio), sec = m.audio.length / 16000;
