@@ -2668,7 +2668,7 @@ function finalize(cut) {
   if (cut) { const a = segAudio(s); keep = a.slice(Math.max(0, a.length - SR * 1.0)); }
   newSeg(keep);
   if (!s.speech || s.n < SR * 0.3) return;
-  s.finalPending = true; queue.push(s); pump();
+  s.finalPending = true; queue.push(s); while (queue.length > (modelState === 'ready' ? 5 : 2)) queue.shift(); pump();   // never a long queue of old sound: what is being read now matters most
 }
 const queue = [];
 function pump() {
@@ -2811,21 +2811,30 @@ function useNativeFallback(reason) {          // the on-device model could not r
 }
 
 // ---------- listen control & timer ----------
-let listening = false, tick = 0;
+let listening = false, tick = 0, micStarting = false, micCancel = false;
+// The microphone takes a moment to open. Another tap in that moment used to open a second one with a second clock (time ran two or three
+// times too fast and the mixed-up sound could not be recognised), so only one start is ever under way.
 async function startListening() {
-  if (listening) return;
+  if (listening || micStarting) return;
+  micStarting = true; micCancel = false; $('#mic').classList.add('starting'); $('#mic').setAttribute('aria-busy', 'true'); status('Starting the microphone…');
+  try { await startListening1(); } finally { micStarting = false; $('#mic').classList.remove('starting'); $('#mic').removeAttribute('aria-busy'); if (!listening && /^Starting the microphone/.test($('#status') ? $('#status').textContent : '')) status('Tap the microphone to start'); }
+}
+async function startListening1() {
   try {
     if (FX.on && !WATCH && (opt.engine === 'native' || opt.engine === 'web')) { opt.engine = 'model'; store.set('opt', opt); toast('With the echo on, the Qur\'an model listens: the phone\'s speech recognition can\'t share the microphone', 4500); }
     if (opt.engine === 'native' && NATIVE && !WATCH) { nAnch = {}; QRApp.startSpeech(); }
     else if (opt.engine === 'web' && !WATCH) { if (!startWebSpeech()) return; }
     else { startModel(); await startMic(); }
-  } catch (e) { toast(IN_APP ? 'Microphone permission is needed: allow it in the phone\'s app settings.' : 'Could not use the microphone. The page must be opened over https.'); return; }
+  } catch (e) { try { stopMic(); } catch (x) {} toast(IN_APP ? 'Microphone permission is needed: allow it in the phone\'s app settings.' : 'Could not use the microphone. Please allow it for this site, then try again.'); return; }
+  if (micCancel) { try { stopMic(); } catch (x) {} return; }   // stopped (or another part of the app opened) while it was still starting
   acc.ok = acc.bad = 0; sessionHits = 0; pendingJump = null;
   markStart();
   listening = true; $('#mic').classList.add('on'); showAcc(); $('#mic').setAttribute('aria-label', 'Stop reciting');
   if ((!WATCH && (opt.engine === 'web' || opt.engine === 'native')) || modelState === 'ready') status(WATCH ? 'Listening to your watch…' : 'Listening…');
   idleP = ptr; idleT = performance.now();
-  tick = setInterval(() => { if (!document.hidden) { day().t++; pgTick(); timerTick(); if (day().t % 10 === 0) { saveLog(); store.set('pgq', PGQ); renderRail(); } } idleCheck(); }, 1000);
+  clearInterval(tick); let tickAt = performance.now();
+  tick = setInterval(() => { const n = performance.now(); if (n - tickAt < 800) return; tickAt = n;   // never more than one second counted for each real second
+    if (!document.hidden) { day().t++; pgTick(); timerTick(); if (day().t % 10 === 0) { saveLog(); store.set('pgq', PGQ); renderRail(); } } idleCheck(); }, 1000);
 }
 // (school) the microphone switches itself off after 20 seconds with no recitation; those idle seconds don't count as reading time
 let idleP = -1, idleT = 0, idleHeard = 0;
@@ -2838,7 +2847,7 @@ function idleCheck() {
   toast('Microphone switched off: no recitation for 20 seconds. Tap the microphone to carry on.', 4500);
 }
 function stopListening() {
-  if (!listening) return;
+  if (!listening) { if (micStarting) micCancel = true; return; }
   listening = false; clearInterval(tick); store.set('log', log); store.set('rtimer', rtime);
   if (window.dayGoalCheck) setTimeout(() => window.dayGoalCheck(true), 700);   // daily reading fireworks (15 min / 30 min / 1 hour) the moment they stop
   if (rec) { const r = rec; rec = null; try { r.stop(); } catch (e) {} }
@@ -5959,8 +5968,9 @@ function fxApply() {
   fxc.tone.frequency.setTargetAtTime(p.tone, t, 0.03);
   fxc.out.gain.setTargetAtTime(FX.vol, t, 0.03);
 }
-async function fxStart() {
-  if (fxc) return true;
+let fxP = null;
+function fxStart() { return fxc ? Promise.resolve(true) : fxP || (fxP = fxStart1().finally(() => { fxP = null; })); }   // one at a time
+async function fxStart1() {
   try {
     const ctx = new AudioContext({ latencyHint: 0 });
     // no echo-cancelling or noise processing: it adds delay and would fight the reverb
@@ -6000,7 +6010,8 @@ function fxButton() { const b = $('#fxBtn'); if (b) { b.classList.toggle('on', !
 const FXR = { mr: null, chunks: [], t0: 0, timer: 0, dest: null, last: null };
 function recLabel() { const b = $('#recBtn'); if (!b) return; const on = !!FXR.mr; b.classList.toggle('on', on); const sec = on ? Math.floor((Date.now() - FXR.t0) / 1000) : 0; b.querySelector('span').textContent = on ? `${Math.floor(sec / 60)}:${String(sec % 60).padStart(2, '0')}` : 'Record'; }
 async function recStart() {
-  if (!fxc && !(await fxStart())) return;
+  if (FXR.mr || FXR.wait) return; FXR.wait = true;   // one recording at a time, also while the microphone is opening
+  try { if (!fxc && !(await fxStart())) return; } finally { FXR.wait = false; }
   const ctx = fxc.ctx, dest = ctx.createMediaStreamDestination(), voice = ctx.createGain(); voice.gain.value = 1;
   fxc.hpNode.connect(voice); voice.connect(dest); fxc.out.connect(dest);           // your own voice at full, plus the echo and reverb
   const mime = ['audio/webm;codecs=opus', 'audio/webm', 'audio/ogg;codecs=opus', 'audio/mp4'].find((m) => window.MediaRecorder && MediaRecorder.isTypeSupported(m)) || '';

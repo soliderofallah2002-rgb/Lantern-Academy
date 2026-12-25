@@ -112,7 +112,8 @@
       }, 1000);
       document.addEventListener('visibilitychange', () => { if (document.hidden && this.on) this.stop(true); });
     },
-    async start() {
+    async start() { if (this.on || this.starting) return; this.starting = true; try { await this.start1(); } finally { this.starting = false; } },   // one start at a time: a second tap while the microphone opens must not start a second clock
+    async start1() {
       this.cfg = CFG(); if (!this.o.refs) this.cfg.eng = 'off';
       if (this.cfg.eng === 'web') return this.startWeb();
       if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) { toast('This browser cannot use the microphone.'); return; }

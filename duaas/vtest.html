@@ -11,10 +11,11 @@ const run=(a,tries)=>new Promise(r=>{const i=++id;cb[i]=r;W.postMessage({type:'a
 const f=x=>x.toFixed(1), show=t=>t.w.map(x=>f(Math.min(...x))+'/'+f(x.reduce((a,b)=>a+b,0)/x.length)).join(' ')+' | E '+t.e.map(f).join(' ');
 const K=(Q.get('k')||'y1n01a,y1n02a,y1n03a,y1n04a,y1n05a,y1n06a,y1n07a,y3n09a').split(',');
 for(const k of K){const ab=await get(k), w=words(T[k]); 
- for(const rate of [1,1.25]){const a=await pcm(ab,rate), n=a.length/16000,t=performance.now();
-  const swap=w.slice(); const m=Math.floor(w.length/2); swap[m]='الْكِتَابَ'; const skip=[...w.slice(0,m),'رَبَّنَا',...w.slice(m)], more=[...w,'وَلَا','حَوْلَ'], omit=w.filter((_,i)=>i!==m);
-  const r=await run(a,[w,swap,skip,more,omit]); say(`\n## ${k} x${rate} ${n.toFixed(1)}s ${Math.round(performance.now()-t)}ms n=${w.length} m=${m} free=${f(r.free)} ${r.error||''}\n heard ${r.text}\n want  ${w.join(' ')}`);
-  ['ok  ','swap','skip','more','omit'].forEach((x,i)=>r.tries&&say(x+' '+show(r.tries[i])));}
+ for(const rate of (Q.get('r')||'1').split(',').map(Number)){const a=await pcm(ab,rate), n=a.length/16000,t=performance.now();
+  const nfc=w.map(x=>x.normalize('NFC')), sf=nfc.map(x=>x.replace(/([\u064b-\u0650])\u0651/g,'\u0651$1')); const cp=x=>[...x].map(c=>c.codePointAt(0).toString(16).slice(1)).join('.');const swap=w.slice(); const m=Math.floor(w.length/2); swap[m]='الْكِتَابَ'; const skip=[...w.slice(0,m),'رَبَّنَا',...w.slice(m)], more=[...w,'وَلَا','حَوْلَ'], omit=w.filter((_,i)=>i!==m);
+  const r=await run(a,[w,nfc,sf]); say(`\n## ${k} x${rate} ${n.toFixed(1)}s ${Math.round(performance.now()-t)}ms n=${w.length} m=${m} free=${f(r.free)} ${r.error||''}\n heard ${r.text}\n want  ${w.join(' ')}`);
+  say('codes '+cp(r.text.slice(0,30))+'  WANT '+cp(T[k].slice(0,30)));
+  ['ok  ','nfc ','sf  '].forEach((x,i)=>r.tries&&say(x+' '+show(r.tries[i])));}
  if(w.length>5){const r=await run(await pcm(ab,1,.5),[w]);say('half heard '+r.text);say('half '+show(r.tries[0]))}}
 say('DONE');
 </script>
