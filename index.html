@@ -1069,10 +1069,7 @@ body.full.rail #mzSide .mzTimer .rtTot{font-size:calc(10px*var(--rf))}
 #tbOv p{margin:8px 0}
 #tbOv p [lang=ar]{font-family:'KFGQPC Uthmanic Hafs','Noto Naskh Arabic',serif;font-size:1.35em;line-height:1.5}
 #tbOv .tbE{margin-top:14px;font-weight:600;color:var(--green)}
-#tbOv .tbG{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px;margin:8px 0}
-#tbOv .tbEx{font-family:'KFGQPC Uthmanic Hafs','Noto Naskh Arabic',serif;font-size:25px;line-height:1.75;padding:6px 10px;border:1.5px solid rgba(0,0,0,.18);border-radius:12px;background:transparent;color:inherit;cursor:pointer}
-#tbOv .tbEx.on{border-color:var(--green);background:rgba(31,77,58,.12);box-shadow:0 0 0 2px var(--green)}
-#tbOv .tbEx b{font-weight:inherit;color:var(--c)}
+.tbXs{--txc:var(--green,#1b7f43);--txs:30px}
 #tbOv .tbSrc{font-size:12px;color:var(--mute,#777);margin-top:12px}
 #selBar .sbTf{display:none}#selBar.tf .sbTf{display:block}#selBar.tf .sbLs{display:none}#selBar.tf{flex-wrap:wrap;justify-content:center;border-radius:22px}
 /* iPhone notch / camera island in landscape (Safari and the home-screen app): the side bars keep clear of it */
@@ -1327,6 +1324,7 @@ body.celebrating #celeb{z-index:100001}   /* the daily-reading fireworks play ov
 #hub .hHot::before{content:none}
 /* Qur'an Games */
 #hub .hGm{display:flex;align-items:center;gap:12px;width:min(100%,640px);margin:12px auto 4px;padding:10px 14px;border:3px solid #ffd75e;border-radius:22px;background:linear-gradient(#ff9d3c,#d9480f);color:#fff;text-align:left;cursor:pointer;box-shadow:0 6px 0 #0005,0 0 22px #ffd75e77;transition:transform .12s}
+#hub .hTj{background:linear-gradient(#1c8c94,#0f5d63);box-shadow:0 6px 0 #0005}#hub .hTj b{color:#0f5d63;font:700 15px/1 'KFGQPC Uthmanic Hafs',Amiri,serif}#hub .hTj i{color:#0f5d63}#hub.ord .hTj{display:none}
 #hub .hGm[hidden]{display:none}#hub .hGm:active{transform:translateY(4px)}
 #hub .hGm b{flex:none;display:grid;place-items:center;width:50px;height:50px;border-radius:15px;background:#fff;font-size:29px}
 #hub .hGm span{flex:1;min-width:0;font:800 20px/1.15 'Baloo 2',Nunito,system-ui,sans-serif;text-shadow:0 1px 2px #0006}#hub .hGm small{display:block;font:700 14px/1.3 Nunito,system-ui,sans-serif;margin-top:2px}
@@ -1474,6 +1472,7 @@ body.celebrating #celeb{z-index:100001}   /* the daily-reading fireworks play ov
     <button class="hLearn" id="hubAr" data-learn="ar" hidden style="left:1.6%"><b class="hlI">أ ب</b><span>Arabic<small>العربية</small><i class="hlTag">🎮 Games ⭐</i></span><em></em><i class="hlS s1">✨</i><i class="hlS s2">⭐</i><i class="hlS s3">✨</i><span class="hlCnt" aria-live="polite"><b></b><small>min to go</small></span><span class="hlRing"></span></button>
     <button class="hLearn" id="hubIs" data-learn="is" hidden style="right:1.6%"><b class="hlI">🕌</b><span>Islamic Studies<small>الدراسات الإسلامية</small><i class="hlTag">🎈 Quizzes ⭐</i></span><em></em><i class="hlS s1">✨</i><i class="hlS s2">⭐</i><i class="hlS s3">✨</i><span class="hlCnt" aria-live="polite"><b></b><small>min to go</small></span><span class="hlRing"></span></button>
   </div>
+  <button class="hGm hTj" id="hubTj" data-go="tajweed/index.html"><b lang="ar">تجويد</b><span>Tajweed<small>Learn the rules with al-Husary</small></span><i>Open</i></button>
   <button class="hGm" id="hubGm" data-qgm hidden><b>🎮</b><span>Qur'an Games<small></small></span><i></i></button>
   <button class="hGm hRw rs" data-rw="slice" hidden><b>🍉</b><span>Fruity Slice<small></small></span><i></i></button>
   <button class="hGm hRw rp" data-rw="pool" hidden><b>🎱</b><span>8-Ball Pool<small></small></span><i></i></button>
@@ -1485,6 +1484,7 @@ body.celebrating #celeb{z-index:100001}   /* the daily-reading fireworks play ov
     <p>Learn to read with the Audio Qaaidah, then the Bridge to Quraan.</p>
     <button class="oc" data-go="qaaidah/index.html"><b style="background:linear-gradient(#f2b632,#c98a00)">📖</b><span>Audio Qaaidah<small>Learn the basics, listen and learn</small></span><i data-t="qd"></i></button>
     <button class="oc" data-go="bridge/index.html"><b style="background:linear-gradient(#3d9bff,#1565c0)">🌉</b><span>Bridge to Quraan<small>Progress from basic to fluent</small></span><i data-t="br"></i></button>
+    <button class="oc" data-go="tajweed/index.html"><b lang="ar" style="background:linear-gradient(#1c8c94,#0f5d63);color:#fff;font:700 16px/1 'KFGQPC Uthmanic Hafs',Amiri,serif">تجويد</b><span>Tajweed<small>Learn the rules with al-Husary</small></span></button>
     <button class="oc" data-go="quran"><b style="background:linear-gradient(#36b56a,#1b7f43)">📗</b><span>The Qur'an<small>Back to the mushaf</small></span><i data-t="qn"></i></button>
   </div>
   <div class="hBody">

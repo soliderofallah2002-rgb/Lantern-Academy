@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>SchoolTilaawah · Tajweed</title><link rel="icon" href="../img/icon-192.png"><link rel="manifest" href="../manifest.json"><meta name="theme-color" content="#0f5d63">
+<style>
+@font-face{font-family:'KFGQPC Uthmanic Hafs';src:url(../fonts/UthmanicHafs.ttf);font-display:block}
+@font-face{font-family:Baloo;font-weight:600;src:url(../fruitful-deeds/vendor/baloo-2-latin-600-normal.woff2)}@font-face{font-family:Baloo;font-weight:800;src:url(../fruitful-deeds/vendor/baloo-2-latin-800-normal.woff2)}
+:root{--ink:#13282a;--mut:#56696b;--tl:#0f5d63;--gold:#f2b632;--bg:#eef6f4}
+*{box-sizing:border-box}[hidden]{display:none!important}body{margin:0;min-height:100vh;background:var(--bg);color:var(--ink);font:600 17px/1.5 Baloo,system-ui,sans-serif;-webkit-tap-highlight-color:transparent}
+[lang=ar]{font-family:'KFGQPC Uthmanic Hafs',serif;font-weight:400}
+header{position:sticky;top:0;z-index:5;display:flex;align-items:center;gap:12px;padding:max(10px,env(safe-area-inset-top)) 14px 10px;background:var(--tl);color:#fff}
+header h1{flex:1;min-width:0;margin:0;font-size:21px;font-weight:800;line-height:1.15}header h1 small{display:block;font-size:14px;font-weight:600;opacity:.92}
+button{font:inherit;color:inherit;cursor:pointer;border:0}button:focus-visible{outline:4px solid var(--gold);outline-offset:2px}
+.hb{flex:none;min-width:44px;height:44px;border-radius:13px;background:#ffffff26;color:#fff;font-size:22px;line-height:1}
+main{max-width:980px;margin:0 auto;padding:16px 14px 60px}
+h2{margin:20px 0 8px;font-size:18px;font-weight:800;color:var(--tl)}h2:first-child{margin-top:2px}
+.note{margin:0 0 12px;color:var(--mut);font-size:16px}
+.gr{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:10px}
+.ls{display:flex;gap:12px;align-items:center;width:100%;text-align:left;background:#fff;border-radius:16px;padding:11px 13px;min-height:76px;box-shadow:0 1px 3px #0f5d6322}.ls:active{background:#e2f0ee}
+.ls>i{flex:none;display:grid;place-items:center;width:42px;height:42px;border-radius:12px;background:var(--tl);color:#fff;font-style:normal;font-weight:800}
+.ls span{flex:1;min-width:0;font-size:17px;line-height:1.25;font-weight:800}.ls small{display:flex;flex-wrap:wrap;align-items:center;gap:3px 7px;margin-top:3px;font-size:14px;font-weight:600;color:var(--mut)}.ls small [lang=ar]{font-size:20px;line-height:1.5;color:var(--ink)}
+.ls span,.nm,.key,header h1{font-family:'Segoe UI',system-ui,-apple-system,Roboto,'Noto Sans',sans-serif}.ls span,header h1{font-weight:700}
+.ls u{flex:none;text-decoration:none;font-size:20px}
+.ls.lock{background:#e3eae9;box-shadow:none;cursor:default}.ls.lock>i{background:#8fa3a4}.ls.lock span,.ls.lock small,.ls.lock small [lang=ar]{color:#53666a}
+.txK{flex:none;display:inline-block;width:17px;height:17px;border-radius:5px}.txK.f{background:var(--c);opacity:.75}.txK.r{border:2.5px solid var(--c);border-radius:50%}
+.card{background:#fff;border-radius:22px;padding:18px}
+.card>[lang=ar].big{display:block;text-align:center;font-size:36px;line-height:1.7;color:var(--tl)}
+.card h2{margin:0 0 4px;font-size:22px;line-height:1.25;color:var(--ink);text-align:center;text-wrap:balance}
+.nm{display:flex;justify-content:center;align-items:center;gap:8px;margin:0 0 10px;color:var(--mut)}
+.card p{margin:10px auto;max-width:66ch}.card p [lang=ar]{font-size:1.4em;line-height:1.6}
+.ex{margin-top:16px}.ex h2{color:var(--tl);font-size:19px;margin:0 0 2px}.ex .note{margin:0}
+#exs{--txc:#0f5d63;--txs:34px}
+.nav{display:flex;gap:10px;margin-top:16px}.nav button{flex:1;min-height:50px;border-radius:14px;background:#cfe5e2;color:#0a4247;font-weight:800}.nav button:disabled{opacity:.4;cursor:default}
+.msg{background:#fff;border-radius:18px;padding:18px;text-align:center;font-size:18px;margin-bottom:16px}.msg p{margin:0 0 4px}.msg small{color:var(--mut);font-size:15px}
+details{margin-top:16px;background:#fff;border-radius:18px;padding:12px 16px}summary{cursor:pointer;font-weight:800;color:var(--tl);min-height:32px}
+.key{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:6px 14px;margin-top:8px;font-size:15px}.key div{display:flex;align-items:center;gap:8px}
+.src{margin:14px 2px 0;font-size:13px;color:var(--mut)}.src a{color:inherit}
+#toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);max-width:92vw;background:#13282a;color:#fff;border-radius:14px;padding:12px 18px;z-index:20}
+@media(max-width:480px){#exs{--txs:30px}.card{padding:16px 12px}}
+</style><script src="../fullscreen.js"></script><script src="../wakelock.js"></script></head><body>
+<header><button class="hb" id="back" aria-label="Back">‹</button><h1 id="ttl">Tajweed</h1></header><main id="main"></main><div id="toast" role="status" hidden></div>
+<script src="../school-config.js"></script><script src="examples.js"></script>
+<script>
+/* The tajweed lessons (data/tjbook.json, the same as the tajweed book in The Quran). Ordinary users, teachers and Ex-Students see all of
+   them. A pupil sees the lessons released to the class in Fruitful Deeds (la.rel.tj) and the rules the teacher ticked for that pupil (la.passes.tj, with a star). */
+(function () {
+  const $ = (s) => document.querySelector(s), J = (k, d) => { try { const v = JSON.parse(localStorage.getItem(k)); return v == null ? d : v; } catch (e) { return d; } };
+  const esc = (t) => String(t).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
+  const opt = J('la.opt', {}), cls = J('la.cls', {}), fb = J('la.fbS', {}), TEACHER = opt.role === 'teacher' || !!(fb && fb.tch);
+  const KID = !!window.SCHOOL.tracker && !TEACHER && (!!cls.cid || opt.role === 'student'), ALL = !KID || /ex[\s-]*students?/i.test(cls.cname || cls.className || '');
+  let D = {}, L = [], PL = null, tt = 0;
+  const arr = (x) => new Set(Array.isArray(x) ? x.map(String) : []), rel = () => arr((J('la.rel', {}) || {}).tj), mine = () => KID ? arr((J('la.passes', {}) || {}).tj) : new Set();
+  const open = (k) => ALL || rel().has(k) || mine().has(k);
+  const toast = (t) => { $('#toast').textContent = t; $('#toast').hidden = false; clearTimeout(tt); tt = setTimeout(() => { $('#toast').hidden = true; }, 4500); };
+  const head = (t, s) => { $('#ttl').innerHTML = esc(t) + (s ? `<small>${esc(s)}</small>` : ''); };
+  const row = (k, star) => { const l = D[k], o = open(k); return `<button class="ls${o ? '' : ' lock'}" ${o ? `data-l="${k}"` : 'aria-disabled="true"'}><i>${l.o}</i><span>${esc(l.r[2])}<small>${TjEx.key(l.r)}<bdi lang="ar">${esc(l.r[3])}</bdi></small></span>${star ? '<u role="img" aria-label="From your teacher">⭐</u>' : o ? '' : '<u role="img" aria-label="Locked">🔒</u>'}</button>`; };
+  function list() {
+    head('Tajweed', 'The Basic Rules of Tajweed'); const m = mine(), st = L.filter((k) => m.has(k)), n = L.filter(open).length;
+    $('#main').innerHTML = (ALL ? '<p class="note">Choose a lesson, then tap a verse to hear al-Husary.</p>'
+      : !n ? `<div class="msg"><p>${cls.cid ? 'No tajweed lessons are open for you yet.' : 'Join your class first to open the lessons.'}</p><small>${cls.cid ? 'Your teacher opens them when you are ready to learn them.' : 'Go back to the menu, open The Quran, then Settings, and type the class code from your teacher.'}</small></div>`
+      : '<p class="note">Choose an open lesson, then tap a verse to hear al-Husary. Your teacher opens the others when you are ready.</p>')
+      + (st.length ? `<h2>⭐ From your teacher, for you to practise</h2><div class="gr">${st.map((k) => row(k, true)).join('')}</div><h2>All the lessons</h2>` : '')
+      + `<div class="gr">${L.filter((k) => !m.has(k)).map((k) => row(k, false)).join('')}</div>`;
+  }
+  function lesson(k) {
+    const l = D[k], O = L.filter(open), i = O.indexOf(k), star = mine().has(k); head(l.r[2], `Lesson ${l.o}${star ? ' · ⭐ from your teacher' : ''}`);
+    $('#main').innerHTML = `<article class="card"><span lang="ar" class="big">${l.ar}</span><h2>${esc(l.t)}</h2><div class="nm">${TjEx.key(l.r)} <span>${esc(l.r[2])}</span></div>${l.x.map((p) => `<p>${p}</p>`).join('')}</article>
+      <section class="ex"><h2>Practise with al-Husary</h2><p class="note">Tap a verse. The rules appear as he recites them; this lesson's rule is ${l.r[1] === 'r' ? 'the ring' : 'the patch'} ${TjEx.key(l.r)}</p><div id="exs"></div></section>
+      <details><summary>What do the other colours mean?</summary><div class="key">${L.map((x) => `<div>${TjEx.key(D[x].r)}<span>${esc(D[x].r[2])}</span></div>`).join('')}</div></details>
+      <div class="nav"><button ${i > 0 ? `data-l="${O[i - 1]}"` : 'disabled'}>‹ Previous</button><button ${i < O.length - 1 ? `data-l="${O[i + 1]}"` : 'disabled'}>Next ›</button></div>
+      <p class="src">Lessons from “Tajweed Practice: The Basic Rules of Tajweed”. Recitation: Mahmoud Khalil al-Husary, EveryAyah. Word timings: <a href="https://github.com/cpfair/quran-align" target="_blank" rel="noopener">quran-align</a> by Colin Fair, CC BY 4.0.</p>`;
+    PL = TjEx.show($('#exs'), D, k, { base: '../', toast });
+  }
+  function route() { if (PL) PL.stop(); PL = null; const k = location.hash.slice(1); if (D[k] && open(k)) lesson(k); else list(); scrollTo(0, 0); }
+  addEventListener('hashchange', route); addEventListener('storage', (e) => { if ((e.key === 'la.rel' || e.key === 'la.passes') && !PL) route(); }); addEventListener('pagehide', () => PL && PL.stop());
+  $('#back').onclick = () => { if (location.hash.length > 1) location.hash = ''; else location.href = '../index.html'; };
+  $('#main').onclick = (e) => { const b = e.target.closest('button'); if (!b) return; if (b.dataset.l) location.hash = b.dataset.l; else if (b.classList.contains('lock')) toast(cls.cid ? 'Your teacher will open this lesson when you are ready.' : 'Join your class first.'); };
+  fetch('../data/tjbook.json').then((r) => r.json()).then((d) => { D = d; L = Object.keys(D).sort((a, b) => D[a].o - D[b].o); route(); }).catch(() => { $('#main').innerHTML = '<div class="msg"><p>The lessons could not be opened. Check the internet and try again.</p></div>'; });
+})();
+</script></body></html>

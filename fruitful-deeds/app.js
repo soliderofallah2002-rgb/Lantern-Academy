@@ -1222,6 +1222,7 @@ function trackerBody(p) {
    <div class="card"><h3>Add a test result</h3>
     <div class="rtrk"><span>Also record for this pupil:</span><label class="sw"><input type="checkbox" data-lv="q" ${q.on ? "checked" : ""}>Qaaidah</label><label class="sw"><input type="checkbox" data-lv="b" ${lv.b?.on ? "checked" : ""}>Bridge to Qur'an</label><label class="sw"><input type="checkbox" data-lv="r" ${lv.r?.on ? "checked" : ""}>Qur'an recitation</label></div>
     <div class="qfr" role="radiogroup" aria-label="Which Qaaidah this pupil sees"><span>Qaaidah in SchoolTilaawah:</span>${[["", "School setting", ""], ["u", "15-line", "cells"], ["i", "IndoPak", "cells-ip"]].map(([k, t, c]) => `<button type="button" role="radio" data-qf="${k}" aria-checked="${(p.qf || "") === k}" class="${(p.qf || "") === k ? "on" : ""}">${c ? `<img src="../bridge/${c}/01-08.webp" alt="">` : ""}${t}</button>`).join("")}</div>
+    <div class="tjp"><label class="sw"><input type="checkbox" id="tjOn" ${p.tj?.on ? "checked" : ""}><b>Tajweed</b> <span class="muted">rules for ${esc(p.first || nm(p))} to practise in SchoolTilaawah</span></label><div id="tjL" ${p.tj?.on ? "" : "hidden"}></div></div>
     <div class="row"><label class="f">Test<select id="tty">${(() => { const on = { memo: 1, recit: lv.r?.on, qaidah: q.on, bridge: lv.b?.on }; const last = [...(p.tests || [])].filter(t => on[t.ty]).sort((a, b) => a.d < b.d ? -1 : a.d > b.d ? 1 : 0).pop(); const def = last ? last.ty : on.recit ? "recit" : on.qaidah ? "qaidah" : on.bridge ? "bridge" : "memo";
       return [["memo", "Memorisation"], ["recit", "Qur'an recitation"], ["qaidah", "Qaaidah"], ["bridge", "Bridge to Qur'an"]].filter(([k]) => on[k]).map(([k, t]) => `<option value="${k}" ${k === def ? "selected" : ""}>${t}</option>`).join(""); })()}</select></label><label class="f">Date<input type="date" id="tdate" value="${today()}"></label></div>
     <div class="row" id="tsurah"><label class="f grow">Surah<select id="tsu">${surahOpts(frontier(p)?.s || 114)}</select></label><label class="f">From verse<select id="ta"></select></label><label class="f">To verse<select id="tb"></select></label></div>
@@ -1308,6 +1309,7 @@ function wireTracker(p) {
   su.onchange = fillV; ty.onchange = showFor; fillV(); showFor();
   $("#tqp").onchange = () => boxes($("#tqp"), $("#tqb"));
   $$("[data-lv]").forEach(c => c.onchange = () => { saveLv(); setTimeout(renderTracker, 80); });
+  tjTicks(id);
   $$("[data-qf]").forEach(b => b.onclick = async () => {   // this pupil's own Qaaidah (and Bridge) lettering in SchoolTilaawah
     const k = b.dataset.qf, first = p.first; if ((A.P[id]?.qf || "") === k) return;
     await mutate(id, d => { if (k) d.qf = k; else delete d.qf; }); renderTracker();
@@ -1397,6 +1399,25 @@ async function renderDuaaOv() {   // one duaa for the whole class, and everybody
 }
 const LEARN_URL = "../learn/";
 const LEARN_T = {};
+// this pupil's own tajweed rules: they open for the pupil in SchoolTilaawah (Tajweed page, marked with a star) whatever the class has been given
+let tjSay = 0;
+async function tjTicks(id) {
+  const on = $("#tjOn"), L = $("#tjL"); if (!on || !L) return;
+  const cur = () => new Set((A.P[id]?.tj?.r || []).map(String));
+  const save = (o, r) => { mutate(id, d => { d.tj = { on: o, r }; }); clearTimeout(tjSay); tjSay = setTimeout(async () => {
+    const f = A.P[id]?.first || "This pupil", n = r.length; let ok = null; try { ok = await window.TILAAWAH_READING.linked(id); } catch (e) { ok = null; }
+    toast(!o ? `Tajweed is off for ${f}. The class's lessons still open as usual.` : ok === false ? `Saved, but ${f} isn't in a SchoolTilaawah class yet. It will be used once they are added.` : ok ? `Saved. ${n} tajweed rule${n === 1 ? "" : "s"} for ${f}.` : "Saved here, but SchoolTilaawah couldn't be reached. It will be sent later.", 4500); }, 900); };
+  const draw = async () => {
+    L.hidden = !on.checked; if (!on.checked) return; let T = []; try { T = await window.TILAAWAH_READING.learnTopics("tj"); } catch (e) { L.textContent = "The tajweed rules could not be loaded. Check the internet and try again."; return; }
+    if (!L.isConnected) return; const S = cur();
+    L.innerHTML = `<div class="row" style="gap:8px;margin:4px 0 8px"><button type="button" class="btn sm" data-ta="1">Tick all</button><button type="button" class="btn sm" data-ta="0">Untick all</button><span class="muted" id="tjN"></span></div><div class="tjg">${T.map(t => `<label><input type="checkbox" value="${esc(t.id)}" ${S.has(t.id) ? "checked" : ""}><span>${t.n}. ${esc(t.title)}</span></label>`).join("")}</div>`;
+    const get = () => [...L.querySelectorAll(".tjg input:checked")].map(x => x.value), cnt = () => { $("#tjN").textContent = `${get().length} of ${T.length} ticked`; }; cnt();
+    L.querySelectorAll(".tjg input").forEach(x => x.onchange = () => { cnt(); save(true, get()); });
+    L.querySelectorAll("[data-ta]").forEach(b => b.onclick = () => { L.querySelectorAll(".tjg input").forEach(x => { x.checked = b.dataset.ta === "1"; }); cnt(); save(true, get()); });
+  };
+  on.onchange = () => { save(on.checked, [...cur()]); draw(); };
+  draw();
+}
 async function learnTopicList(subj) {
   if (window.TILAAWAH_READING && window.TILAAWAH_READING.learnTopics) return window.TILAAWAH_READING.learnTopics(subj);
   if (!LEARN_T[subj]) LEARN_T[subj] = await (await fetch(LEARN_URL + (subj === "is" ? "islamic.json" : "arabic.json"))).json();

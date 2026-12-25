@@ -1812,76 +1812,25 @@ function tjMenu() {
   t.querySelector('[data-tj=play]').classList.toggle('on', tjPlaying() && !TJA.a.paused);
   t.querySelector('[data-tj=mic]').classList.toggle('on', !!listening);
 }
-// ---------- the tajweed book ("Tajweed Practice"): each rule explained, with its examples recited by al-Husary ----------
-const TB = { d: null, id: 0, a: null, el: null, c: {}, tm: 0 };
+// ---------- the tajweed book ("Tajweed Practice"): each rule explained, with whole short verses recited by al-Husary ----------
+// (the lessons are in data/tjbook.json and the verses in tajweed/examples.js, both shared with the Tajweed page of the menu)
+const TB = { d: null, p: null };
 async function tbData() { if (!TB.d) { try { TB.d = await (await fetch('data/tjbook.json')).json(); } catch (e) { TB.d = null; } } return TB.d; }
-function tbStop() {
-  TB.id++; clearInterval(TB.tm); TB.tm = 0;
-  if (TB.a) { TB.a.onended = TB.a.onerror = null; TB.a.pause(); TB.a = null; }
-  if (TB.el) TB.el.classList.remove('on'); TB.el = null;
-}
-async function tbInfo(s) {                         // al-Husary's whole-surah recording with the time of every word (Quran.com)
-  if (TB.c[s]) return TB.c[s];
-  const base = `audio/${folder('qdc6')}/${S3(s)}`, api = `https://api.qurancdn.com/api/qdc/audio/reciters/6/audio_files?chapter=${s}&segments=true`;
-  let j = null;
-  for (const u of [`${base}.json`, `${base}.t2.json`]) { try { const r = await fetch(u); if (r.ok) { j = await r.json(); break; } } catch (e) {} }
-  if (!j) { try { const r = await fetch(`${base}.t2.json?dl=${encodeURIComponent(api)}`); if (r.ok) j = await (await fetch(`${base}.t2.json`)).json(); } catch (e) {} }
-  if (!j) { try { const r = await fetch(api); if (r.ok) j = await r.json(); } catch (e) {} }
-  if (!j) return null;
-  const f = j.audio_files ? j.audio_files[0] : j;
-  return (TB.c[s] = { t: parseTimings(j), url: f && f.audio_url });
-}
-async function tbPlay(ex, el) {
-  const again = TB.el === el; tbStop(); tjStopAny(); if (again) return;      // tapping the playing example stops it
-  const id = TB.id, [g, i0, i1] = ex, w = W[firstK(g)];
-  TB.el = el; el.classList.add('on');
-  const done = () => { if (id === TB.id) tbStop(); };
-  const info = await tbInfo(w.s); if (id !== TB.id) return;
-  const sg = info && info.t.seg && info.t.seg[w.a - 1], a0 = sg && sg.find((x) => x[0] === i0 + 1), a1 = sg && sg.find((x) => x[0] === i1 + 1);
-  if (info && info.url && a0 && a1) {                // just the words of the example
-    const au = TB.a = new Audio(info.url), from = Math.max(0, a0[1] - 80) / 1000, to = (a1[2] + 180) / 1000;
-    au.preload = 'auto';
-    au.onloadedmetadata = () => { if (id !== TB.id) return; try { au.currentTime = from; } catch (e) {} au.play().catch(() => {}); };
-    au.onerror = () => { if (id === TB.id) wholeAyah(); };
-    au.onended = done;
-    TB.tm = setInterval(() => { if (id !== TB.id) return; if (au.currentTime >= to) { au.pause(); done(); } }, 40);
-    return;
-  }
-  wholeAyah();
-  async function wholeAyah() {                       // no word times (offline): the whole āyah from the app's own copy
-    clearInterval(TB.tm); TB.tm = 0;
-    const fn = S3(w.s) + S3(w.a) + '.mp3', src = await tapSrc(`audio/ev_${TJ_REC}/${fn}`, `https://everyayah.com/data/${TJ_REC}/${fn}`);
-    if (id !== TB.id) return;
-    const au = TB.a = new Audio(src); au.onended = done;
-    au.onerror = () => { if (id === TB.id) { toast('Could not play al-Husary — it needs the internet the first time'); done(); } };
-    au.play().catch(() => {});
-  }
-}
-function tbExHtml(n, ex) {                          // the example's words, with the letters of this rule in its colour
-  const [g, i0, i1] = ex, v = Array.isArray(TJ.data) && TJ.data[g]; if (!v) return '';
-  const c = TJR[n] ? TJR[n][0] : 'inherit', out = [];
-  for (let i = i0; i <= i1; i++) {
-    const wd = (v[0][i] || '').replace(/\u06DF/g, '\u06E0'), rs = (v[1][i] || []).filter((r) => r[0] === n).sort((x, y) => x[1] - y[1]);
-    let h = '', p = 0;
-    for (const [, a, b] of rs) { if (a < p) continue; h += clsEsc(wd.slice(p, a)) + `<b style="--c:${c}">${clsEsc(wd.slice(a, b))}</b>`; p = b; }
-    out.push(h + clsEsc(wd.slice(p)));
-  }
-  return out.join(' ');
-}
+function tbStop() { if (TB.p) TB.p.stop(); }
 async function tbOpen(n) {
   const D = await tbData(); if (!D || !D[n]) { toast('The explanation could not be opened'); return; }
-  if (!Array.isArray(TJ.data)) { tjLoad(); for (let i = 0; i < 50 && !Array.isArray(TJ.data); i++) await new Promise((r) => setTimeout(r, 100)); }
-  const R = D[n], T = TJR[n] || [];
+  if (!window.TjEx) await new Promise((r) => { const s = document.createElement('script'); s.src = 'tajweed/examples.js'; s.onload = s.onerror = r; document.head.appendChild(s); });
+  if (!window.TjEx) { toast('The explanation could not be opened'); return; }
+  const R = D[n], T = TJR[n] || []; tbStop();
   let o = $('#tbOv'); if (!o) { o = document.createElement('div'); o.id = 'tbOv'; document.body.appendChild(o); }
   o.innerHTML = `<div class="tbC" role="dialog" aria-label="${clsEsc(R.t)}"><div class="tbH"><div><span lang="ar" class="tbAr">${R.ar}</span><h3>${clsEsc(R.t)}</h3>${T[2] ? `<small><i class="${T[1] === 'f' ? 'tjF' : 'tjR'} tjSw" style="--c:${T[0]}"></i> ${clsEsc(T[2])} — colour in the app</small>` : ''}</div><button class="tbX" aria-label="Close">✕</button></div>` +
     R.x.map((p) => `<p>${p}</p>`).join('') +
-    (R.e.length ? `<div class="tbE">Examples — tap one to hear al-Husary</div><div class="tbG">${R.e.map((e, i) => `<button class="tbEx" data-i="${i}" lang="ar" dir="rtl">${tbExHtml(n, e)}</button>`).join('')}</div>` : '') +
-    '<p class="tbSrc">From “Tajweed Practice — The Basic Rules of Tajweed”.</p></div>';
-  o.onclick = (e) => {
-    if (e.target === o || e.target.closest('.tbX')) { tbStop(); o.classList.remove('on'); return; }
-    const b = e.target.closest('.tbEx'); if (b) tbPlay(R.e[+b.dataset.i], b);
-  };
+    '<div class="tbE">Examples — tap a verse to hear al-Husary; the rules appear as he recites them</div><div class="tbXs"></div>' +
+    '<p class="tbSrc">From “Tajweed Practice — The Basic Rules of Tajweed”. Word timings: quran-align by Colin Fair (CC BY 4.0).</p></div>';
+  o.onclick = (e) => { if (e.target === o || e.target.closest('.tbX')) { tbStop(); o.classList.remove('on'); } };
+  o.onpointerdown = () => tjStopAny();
   o.classList.add('on'); o.querySelector('.tbC').scrollTop = 0;
+  TB.p = window.TjEx.show(o.querySelector('.tbXs'), D, n, { base: '', toast });
 }
 function tjKey() {
   let o = $('#tjKey'); if (!o) { o = document.createElement('div'); o.id = 'tjKey'; document.body.appendChild(o); o.onclick = (e) => { if (e.target === o || e.target.closest('.tjKx')) o.classList.remove('on'); }; }

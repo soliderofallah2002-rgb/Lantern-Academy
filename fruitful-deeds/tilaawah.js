@@ -205,7 +205,7 @@
     };
     await app.dialog(`<h2>📖 Reading in SchoolTilaawah</h2>
       <p class="muted">Time read in the SchoolTilaawah app since it was last approved: the Qur'an, the Audio Qaaidah and the Bridge to Quraan together, with the Qaaidah and Bridge shown underneath. One approval covers all of a pupil's reading. Every hour is worth ${PTS_HR} points (1 point for every 3 minutes). Arabic and Islamic Studies points (one for each right answer) and Qur'an games points (one for every ${PER_GAME_PT} right answers) also wait here for your approval. Approve, or don't approve, each pupil's time. SchoolTilaawah keeps the last two weeks, so approve at least once a fortnight.</p>
-      <div class="row" style="gap:8px;margin-bottom:8px"><button class="btn sm p" id="tlAll">Approve everyone shown</button><button class="btn sm" id="tlTp" title="Release Arabic and Islamic Studies topics and duaas to a class">📚 Topics and duaas</button><button class="btn sm" id="tlPs" title="Send every pupil's passes, comments and stamps to SchoolTilaawah now">📤 Send stamps & passes</button><label class="sw"><input type="checkbox" id="tlShow"> Show pupils with nothing new</label><span class="grow"></span><span class="muted">${esc(S?.email || '')}</span></div>
+      <div class="row" style="gap:8px;margin-bottom:8px"><button class="btn sm p" id="tlAll">Approve everyone shown</button><button class="btn sm" id="tlTp" title="Release Arabic, Islamic Studies, Tajweed and Duaas to a class">📚 Release lessons to class</button><button class="btn sm" id="tlPs" title="Send every pupil's passes, comments and stamps to SchoolTilaawah now">📤 Send stamps & passes</button><label class="sw"><input type="checkbox" id="tlShow"> Show pupils with nothing new</label><span class="grow"></span><span class="muted">${esc(S?.email || '')}</span></div>
       <div style="max-height:60vh;overflow:auto"><table class="stack"><thead><tr><th>SchoolTilaawah pupil</th><th>Time read</th><th>Points</th><th title="Arabic and Islamic Studies points (one for each right answer) since the last approval">Arabic & IS</th><th title="One point for every 5 right answers in the Qur'an Games since the last approval">Qur'an games</th><th>Fruitful Deeds pupil</th><th></th></tr></thead><tbody id="tlRows">${rows()}</tbody></table></div>
       <div class="row" style="margin-top:12px"><button class="btn" data-v="x">Close</button></div>`, (d, close) => {
       { const bx = d.querySelector('#tlRows').closest('dialog, .dlg, .modal') || d; bx.style.width = 'min(94vw, 960px)'; bx.style.maxWidth = 'none'; }   // room for every column
@@ -586,7 +586,7 @@
         const nw = H.nw ? tag(H.nw.items, `New juz · Juz ${H.nw.j}`) : [];
         if (H.nw || H.lq.length || H.op.length) rv = { h: 1, d: H.days.map((d) => [...nw, ...(d.last ? tag(d.last.items, `Last juz · Juz ${d.last.j}${app.partName(4, d.last.i)}`) : []), ...(d.old ? tag(d.old.items, `Old hifdh · Juz ${d.old.j}${app.partName(d.old.k, d.old.i)}`) : [])]) };
       } else { const R = app.revision ? app.revision(p, app.revDays ? app.revDays(p) : (p.rev14 ? 14 : 7)) : null; if (R && R.days && R.days.length && R.total) rv = { d: R.days.map((d) => d.items.map((it) => [it.s, it.a, it.b])) }; } } catch (e) { }
-    return { t, mt, rt, sd, rv, qd: !!(p.lv && p.lv.q && p.lv.q.on), ...(p.qf ? { qf: p.qf } : {}) };   // qf: this pupil's own Qaaidah lettering ('u' 15-line, 'i' IndoPak)
+    return { t, mt, rt, sd, rv, qd: !!(p.lv && p.lv.q && p.lv.q.on), ...(p.qf ? { qf: p.qf } : {}), ...(p.tj && p.tj.on && (p.tj.r || []).length ? { tj: p.tj.r } : {}) };   // tj: the tajweed rules this pupil is to practise; qf: this pupil's own Qaaidah lettering ('u' 15-line, 'i' IndoPak)
     // qd: the Qaaidah is switched on (unlocks the Qaaidah games)
   }
   async function psMap(force) {   // tracker pupil → their SchoolTilaawah record
@@ -646,32 +646,36 @@
   // ---------- releasing Arabic / Islamic Studies topics to a class ----------
   const LEARN = '../learn/', TOPICS = {};
   const yearOf = (n) => { const m = /(?:year|yr|y)\s*(\d)/i.exec(n || ''); return m ? +m[1] : 0; };
-  async function topics(subj) { if (!TOPICS[subj] || Date.now() - (TOPICS[subj + 'At'] || 0) > 60000) { TOPICS[subj + 'At'] = Date.now(); TOPICS[subj] = null; } if (!TOPICS[subj]) TOPICS[subj] = await (await fetch((subj === 'du' ? '../duaas/duaas.json' : LEARN + (subj === 'is' ? 'islamic.json' : 'arabic.json')) + '?v=' + Date.now())).json(); return TOPICS[subj]; }
+  async function topics(subj) {
+    if (subj === 'tj') { if (!TOPICS.tj) { const d = await (await fetch('../data/tjbook.json?v=' + Date.now())).json(); TOPICS.tj = Object.keys(d).sort((a, b) => d[a].o - d[b].o).map((k) => ({ id: k, n: d[k].o, title: d[k].r[2], unit: d[k].r[3] })); } return TOPICS.tj; }   // the 26 tajweed lessons, for any class
+    if (!TOPICS[subj] || Date.now() - (TOPICS[subj + 'At'] || 0) > 60000) { TOPICS[subj + 'At'] = Date.now(); TOPICS[subj] = null; } if (!TOPICS[subj]) TOPICS[subj] = await (await fetch((subj === 'du' ? '../duaas/duaas.json' : LEARN + (subj === 'is' ? 'islamic.json' : 'arabic.json')) + '?v=' + Date.now())).json(); return TOPICS[subj]; }
   async function topicsBox() {
     const app = A(); let sch; try { sch = await findSchool(); } catch (e) { app.toast(e.message, 5000); return; }
     const cls = sch.classes.filter((c) => !/^\s*ex[\s-]*(students?|pupils?)\b/i.test(c.name || ''));
     if (!cls.length) { app.toast('No SchoolTilaawah classes were found.', 6000); return; }
-    let cur = cls[0], subj = 'ar', rel = {}, dy = 0;
+    let cur = cls[0], subj = 'ar', rel = {}, dy = 0, dn = 0;
     const box = document.createElement('div'); box.className = 'modal-bg'; box.style.cssText = 'position:fixed;inset:0;z-index:10050;background:#0007;display:flex;align-items:center;justify-content:center;padding:12px';
     document.body.appendChild(box);
     const close = () => box.remove();
     async function load() { try { const c = obj(await fs('GET', `/schools/${cur.sid}/classes/${cur.id}`)); rel = c.rel ? JSON.parse(c.rel) : {}; } catch (e) { rel = {}; } }
     async function draw() {
+      const me = ++dn;   // (a slower, earlier list must not appear under the subject or class chosen since)
       box.innerHTML = `<div class="card" style="max-width:760px;width:100%;max-height:90vh;overflow:auto;background:#fff;border-radius:18px;padding:18px">
-        <div class="row" style="justify-content:space-between;align-items:center"><h3 style="margin:0">📚 Arabic, Islamic Studies and Duaas</h3><button class="btn sm" id="tpX">Close</button></div>
-        <p class="muted">Tick the topics you have taught. Pupils of the class can open them in SchoolTilaawah (after 15 minutes of reading that day), earn points for right answers and pass each topic. Each class only sees its own year. <b>Duaas</b> can come from any year, and pupils can open them at any time from the Duaas button on the menu.</p>
+        <div class="row" style="justify-content:space-between;align-items:center"><h3 style="margin:0">📚 Release lessons to class</h3><button class="btn sm" id="tpX">Close</button></div>
+        <p class="muted">Tick the topics you have taught. Pupils of the class can open them in SchoolTilaawah (after 15 minutes of reading that day), earn points for right answers and pass each topic. Each class only sees its own year. <b>Duaas</b> can come from any year, and pupils can open them at any time from the Duaas button on the menu. <b>Tajweed</b> lessons are the same for every class, and pupils can open the ones you tick at any time from the Tajweed button on the menu.</p>
         <div class="row" style="gap:8px;flex-wrap:wrap"><select id="tpC">${cls.map((c) => `<option value="${c.id}" ${c === cur ? 'selected' : ''}>${c.name}</option>`).join('')}</select>
-          <button class="btn sm ${subj === 'ar' ? 'p' : ''}" data-s="ar">Arabic</button><button class="btn sm ${subj === 'is' ? 'p' : ''}" data-s="is">Islamic Studies</button><button class="btn sm ${subj === 'du' ? 'p' : ''}" data-s="du">🤲 Duaas</button></div>${subj === 'du' ? `<div class="row" style="gap:6px;flex-wrap:wrap;margin-top:8px" role="group" aria-label="Duaa book">${[1, 2, 3, 4, 5, 6].map((n) => `<button class="btn sm ${(dy || yearOf(cur.name) || 1) === n ? 'p' : ''}" data-dy="${n}">Year ${n} book</button>`).join('')}</div>` : ''}
+          <button class="btn sm ${subj === 'ar' ? 'p' : ''}" data-s="ar">Arabic</button><button class="btn sm ${subj === 'is' ? 'p' : ''}" data-s="is">Islamic Studies</button><button class="btn sm ${subj === 'du' ? 'p' : ''}" data-s="du">🤲 Duaas</button><button class="btn sm ${subj === 'tj' ? 'p' : ''}" data-s="tj">Tajweed</button></div>${subj === 'du' ? `<div class="row" style="gap:6px;flex-wrap:wrap;margin-top:8px" role="group" aria-label="Duaa book">${[1, 2, 3, 4, 5, 6].map((n) => `<button class="btn sm ${(dy || yearOf(cur.name) || 1) === n ? 'p' : ''}" data-dy="${n}">Year ${n} book</button>`).join('')}</div>` : ''}
         <div id="tpL" style="margin-top:10px">Loading…</div></div>`;
       box.querySelector('#tpX').onclick = close; box.onclick = (e) => { if (e.target === box) close(); };
       box.querySelector('#tpC').onchange = async (e) => { cur = cls.find((c) => c.id === e.target.value); await load(); draw(); };
       box.querySelectorAll('[data-dy]').forEach((b) => b.onclick = () => { dy = +b.dataset.dy; draw(); }); box.querySelectorAll('[data-s]').forEach((b) => b.onclick = () => { subj = b.dataset.s; draw(); });
-      let all = []; try { all = await topics(subj); } catch (e) { box.querySelector('#tpL').textContent = 'Could not load the topics.'; return; }
-      const y = subj === 'du' ? dy || yearOf(cur.name) || 1 : yearOf(cur.name), mine = all.filter((t) => t.year === y), on = new Set(rel[subj] || []);
+      let all = []; try { all = await topics(subj); } catch (e) { if (me === dn) box.querySelector('#tpL').textContent = 'Could not load the topics.'; return; }
+      if (me !== dn) return;
+      const y = subj === 'du' ? dy || yearOf(cur.name) || 1 : yearOf(cur.name), mine = subj === 'tj' ? all : all.filter((t) => t.year === y), on = new Set(rel[subj] || []);
       const L = box.querySelector('#tpL');
-      if (!mine.length) { L.innerHTML = y ? `<p class="muted">No ${subj === 'is' ? 'Islamic Studies' : 'Arabic'} topics for Year ${y} yet.</p>` : `<p class="muted">This class has no year number in its name (e.g. "Year 3"), so it has no topics here. Duaas can still be released to it.</p>`; return; }
+      if (!mine.length) { L.innerHTML = y ? `<p class="muted">No ${subj === 'is' ? 'Islamic Studies' : 'Arabic'} topics for Year ${y} yet.</p>` : `<p class="muted">This class has no year number in its name (e.g. "Year 3"), so it has no topics here. Duaas and Tajweed can still be released to it.</p>`; return; }
       L.innerHTML = `<div class="row" style="gap:8px;margin-bottom:6px"><button class="btn sm" id="tpAll">Tick all</button><button class="btn sm" id="tpNone">Untick all</button><span class="muted" id="tpN"></span></div>
-        <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:6px">${mine.map((t) => `<label style="display:flex;gap:8px;align-items:flex-start;padding:6px 8px;border-radius:10px;background:#f6f3fb;cursor:pointer"><input type="checkbox" data-id="${t.id}" ${on.has(t.id) ? 'checked' : ''}><span><b>${t.n}. ${t.title}</b><br><span class="muted" style="font-size:.85em">${t.unit || ''}</span></span></label>`).join('')}</div>`;
+        <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:6px">${mine.map((t) => `<label style="display:flex;gap:8px;align-items:flex-start;padding:6px 8px;border-radius:10px;background:#f6f3fb;cursor:pointer"><input type="checkbox" data-id="${t.id}" ${on.has(t.id) ? 'checked' : ''}><span><b${subj === 'tj' ? ' style="font-family:system-ui,-apple-system,Roboto,sans-serif"' : ''}>${t.n}. ${t.title}</b><br><span class="muted" style="font-size:.85em">${t.unit || ''}</span></span></label>`).join('')}</div>`;
       const cnt = () => { box.querySelector('#tpN').textContent = `${L.querySelectorAll('input:checked').length} of ${mine.length} released`; };
       const sj = subj, cu = cur, rl = rel; let saveT = 0; const save = () => { clearTimeout(saveT); cnt(); saveT = setTimeout(async () => {
         const ids = [...L.querySelectorAll('input:checked')].map((x) => x.dataset.id), other = (rl[sj] || []).filter((id) => !mine.some((t) => t.id === id));
