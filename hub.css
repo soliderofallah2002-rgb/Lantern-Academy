@@ -1,0 +1,56 @@
+/* SchoolTilaawah's menu: white bar, the As-Suffa building, white cards. The same look as Fruitful Deeds (fruitful-deeds/look.css). */
+@font-face{font-family:Lexend;font-weight:100 900;font-display:swap;src:url(fruitful-deeds/vendor/lexend-latin-wght-normal.woff2) format("woff2")}
+#hub{--ink:#15243f;--soft:#475670;--blue:#19528e;--amber:#f7a833;--line:#d6e1ee;display:block;padding:0 0 max(28px,env(safe-area-inset-bottom));background:#eef4fb!important;color:var(--ink);font:400 16px/1.4 Lexend,system-ui,sans-serif;-webkit-text-size-adjust:100%}
+#hub[hidden]{display:none}
+#hub button{font-family:inherit}
+#hub .hBar{position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:12px;min-height:64px;padding:max(8px,env(safe-area-inset-top)) max(20px,env(safe-area-inset-right)) 8px max(20px,env(safe-area-inset-left));background:#fff;box-shadow:0 1px 6px rgba(21,36,63,.16)}
+#hub .hLogo{height:32px;width:auto}
+#hub .hApp{height:40px;width:40px;border-radius:10px;margin-left:6px;box-shadow:0 0 0 1px #0001}
+#hub .hBar b{font-size:21px;font-weight:600;letter-spacing:-.01em}
+#hub .hPoster{position:relative;width:100%;max-width:none;margin:0;border-radius:0;box-shadow:none;overflow:hidden;height:clamp(180px,25.7vw,400px);background:#69b1f7}
+#hub .hPoster img{width:100%;height:100%;object-fit:cover;object-position:47% 60%;border-radius:0}
+#hub #hubTop{border-radius:0}
+#hub .hMain{position:relative;z-index:5;max-width:1120px;margin:-34px auto 0;padding:0 20px}
+#hub .hToday,#hub .hToday.hToday{display:block;width:fit-content;max-width:100%;margin:0 auto 16px;padding:12px 26px!important;border-radius:999px!important;background:var(--blue)!important;color:#fff!important;font-size:17px!important;font-weight:500;text-align:center;text-wrap:balance;box-shadow:0 0 0 6px #ffffff80,0 6px 18px rgba(21,36,63,.22)!important}
+#hub .hToday:has(br){border-radius:22px!important}
+#hub .hToday b{color:#ffd68f;font-weight:600}
+#hub .hGrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,330px),1fr));gap:14px}
+#hub .hC{display:flex;align-items:center;gap:14px;width:100%;min-height:92px;margin:0;padding:13px 16px 13px 13px;border:1.5px solid var(--line);border-radius:16px;background:#fff;color:var(--ink);text-align:left;cursor:pointer;box-shadow:0 2px 8px rgba(21,36,63,.06);transition:transform .15s,box-shadow .15s,border-color .15s;-webkit-tap-highlight-color:transparent}
+#hub .hC[hidden]{display:none}
+#hub .hC:hover{transform:translateY(-2px);border-color:#9db7d4;box-shadow:0 10px 24px rgba(21,36,63,.14)}#hub .hC:active{transform:scale(.985)}
+#hub .hC:focus-visible{outline:3px solid var(--amber);outline-offset:2px}
+#hub .hI{flex:none;display:grid;place-items:center;width:64px;height:64px;border-radius:15px;background:var(--c,#19528e);color:#fff;font-size:33px;line-height:1}
+#hub .hI svg{width:36px;height:36px;fill:none;stroke:#fff;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+#hub .hI u{font:700 27px/1 Amiri,'KFGQPC Uthmanic Hafs',serif;text-decoration:none;padding-top:4px}
+#hub .hC>span:not(.hlCnt){flex:1;min-width:0;font-size:18.5px;font-weight:600;line-height:1.2}
+#hub .hC>span:not(.hlCnt) small{display:block;margin-top:4px;font-size:14.5px;font-weight:400;line-height:1.3;color:var(--soft)}
+#hub .hC>i,#hub .hlCnt{flex:none;border-radius:999px;padding:7px 13px;background:#e3edf8;color:var(--blue);font-size:14px;font-weight:600;font-style:normal;line-height:1.15;white-space:nowrap}
+#hub .hC>i[hidden]{display:none}
+#hub .qd{--c:#c98a12}#hub .br{--c:#1f78c8}#hub .qn{--c:#1f8a56}#hub .du{--c:#7a3fb5}#hub .tj{--c:#0f7079}#hub .hC.ar{--c:#c22566}#hub .hC.is{--c:#11806a}
+#hub .hlCnt{display:none}#hub .hlCnt b{font-weight:600}#hub .hlCnt small{font-size:inherit;margin-left:.3em}
+#hub .hLearn.locked .hlCnt{display:block}#hub .hLearn.locked .op{display:none}
+#hub .hGt{margin:26px 2px 12px;font-size:22px;font-weight:600;letter-spacing:-.01em}#hub .hGt small{margin-left:8px;font-size:15px;font-weight:400;color:var(--soft)}
+#hub .hGt:not(:has(+ .hGs .hC:not([hidden]))),#hub .hGs:not(:has(.hC:not([hidden]))){display:none}
+#hub .hGm{--c:#e3edf8}#hub .hGm>i{background:var(--amber);color:var(--ink)}
+#hub .hC.locked{background:#f6f9fc;box-shadow:none}#hub .hC.locked .hI{filter:grayscale(.75);opacity:.75}#hub .hC.locked>i,#hub .hC.locked .hlCnt{background:#e2e8f0;color:#33415a}#hub .hGm.done>i{background:#e3edf8;color:var(--blue)}
+#hub .hLearnMsg{max-width:none;margin:14px 0 0;padding:14px 18px;border-radius:14px;background:#fdeccb;color:#5a3900;font:500 16px/1.45 Lexend,system-ui,sans-serif}
+#hub .hBody{align-items:stretch;margin-top:26px;gap:14px}
+#hub .hList{width:auto}
+#hub .hNote,#hub .hSkip,#hub .hMic{width:auto;margin:0;border:1.5px solid var(--line)!important;border-radius:16px;background:#fff!important;color:var(--ink);box-shadow:none!important}
+#hub .hNote{padding:14px 18px;font-size:15px}#hub .hNote b{color:var(--blue);font-weight:600}
+#hub .hSkip{padding:14px 18px;font-size:15.5px}#hub .hSkip small{opacity:1;color:var(--soft);font-size:14px}#hub .hSkip input{accent-color:var(--blue)}
+#hub .hMic summary{min-height:60px;color:var(--ink);font-weight:600}#hub .hMic summary svg{stroke:var(--blue)}#hub .hMic summary small,#hub .hMic .ends,#hub .hMic .note{color:var(--soft)}#hub .hMic summary .chev{color:var(--blue);font-size:22px}
+#hub .hMic label{color:var(--ink);font-weight:500}#hub .hMic select{border:1.5px solid #b9c9dc;border-radius:10px;min-height:46px}#hub .hMic input[type=range]{accent-color:var(--blue)}
+/* ordinary users and Safar Academy: the short list */
+#hub.ord .hPoster{display:block!important}#hub.ord .hMain>.hGrid,#hub.ord .hGt{display:none}
+#hub .hOrd{width:auto;margin:0;padding:0;background:none;box-shadow:none;color:var(--ink);text-align:left}
+#hub .hOrd h2{display:none}#hub .hOrd p{margin:0 0 16px;padding:14px 20px;border-radius:16px;background:#fff;color:var(--ink);font:500 17px/1.4 Lexend,system-ui,sans-serif;text-align:center;box-shadow:0 2px 8px rgba(21,36,63,.1)}
+#hub.saf .hBar,#hub.saf .hPoster{display:none!important}#hub.saf .hMain{margin-top:24px}#hub.saf .hOrd h2.saf{display:flex;color:var(--ink);font:600 26px/1.2 Lexend,system-ui,sans-serif;margin-bottom:14px}
+@media(max-width:560px){
+  #hub .hBar{min-height:56px;gap:9px;padding-left:14px;padding-right:14px}#hub .hLogo{height:25px}#hub .hApp{width:34px;height:34px}#hub .hBar b{font-size:18px}
+  #hub .hPoster{height:200px}#hub #hubTop .cap{bottom:36px}#hub .hMain{padding:0 14px;margin-top:-26px}#hub .hGrid{gap:10px}
+  #hub .hC{min-height:82px;gap:12px;padding:11px 12px 11px 11px}#hub .hI{width:56px;height:56px;border-radius:14px}#hub .hC>span:not(.hlCnt){font-size:17px}#hub .hC>span:not(.hlCnt) small{font-size:13.5px}#hub .hC>i,#hub .hlCnt{font-size:13px;padding:6px 10px}
+  #hub .hToday,#hub .hToday.hToday{font-size:15.5px!important;padding:10px 20px!important}
+}
+@media(max-height:480px) and (orientation:landscape){#hub .hBar{position:relative}#hub .hPoster{height:170px}}
+@media(prefers-reduced-motion:reduce){#hub .hC{transition:none}}

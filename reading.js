@@ -18,7 +18,7 @@
   const fmt = (s) => { const h = Math.floor(s / 3600), m = Math.floor(s / 60) % 60, x = s % 60; return (h ? h + ':' + String(m).padStart(2, '0') : m) + ':' + String(x).padStart(2, '0'); };
 
   const css = `
-#rdBtn{display:inline-flex;align-items:center;gap:6px;font-weight:600;background:#1f4d3a;color:#fff;border-color:#1f4d3a}
+#rdBtn{display:inline-flex;align-items:center;gap:6px;font-weight:600;background:#19528e;color:#fff;border-color:#19528e}
 #rdBtn svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round}
 #rdBtn.on{background:#b3261e;border-color:#b3261e}
 #rdBar{position:fixed;left:50%;bottom:max(14px,env(safe-area-inset-bottom));transform:translateX(-50%);z-index:50;display:flex;align-items:center;gap:10px;

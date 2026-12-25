@@ -2884,10 +2884,10 @@ setInterval(() => { if (WATCH && listening) watchState(); }, 5000);   // keeps t
 
 // ---------- colour themes (app background, pages, bars, menus) ----------
 const THEMES = {
-  cream: { name: 'Cream', bg: '#e9e3d3', paper: '#fffdf6', bar: '#1f4d3a' },
-  white: { name: 'White', bg: '#eeeeee', paper: '#ffffff', bar: '#1f4d3a' },
+  cream: { name: 'Cream', bg: '#e9e3d3', paper: '#fffdf6', bar: '#19528e' },
+  white: { name: 'White', bg: '#eeeeee', paper: '#ffffff', bar: '#19528e' },
   sepia: { name: 'Sepia', bg: '#e3d3b4', paper: '#f7ecd6', bar: '#5b3d1e', green: '#5b3d1e' },
-  green: { name: 'Green', bg: '#d6e6da', paper: '#f2f9f3', bar: '#1f4d3a' },
+  green: { name: 'Green', bg: '#d6e6da', paper: '#f2f9f3', bar: '#1f4d3a', green: '#1f4d3a' },
   blue: { name: 'Blue', bg: '#d8e3ee', paper: '#f4f8fc', bar: '#1d3f63', green: '#1d3f63' },
   grey: { name: 'Grey', bg: '#d4d4d4', paper: '#f0f0f0', bar: '#333333', green: '#2f2f2f' },
   night: { name: 'Night', bg: '#0e1412', paper: '#171d1a', bar: '#101815', dark: true },
@@ -2908,7 +2908,7 @@ function applyTheme() {
     '--bg': t.bg, '--paper': t.paper, '--bar': t.bar,
     '--ink': dark ? '#ece6d6' : '#151515', '--muted': dark ? '#9a9584' : mix(t.bar, '#888888', 0.6),
     '--line': dark ? mix(t.paper, '#ffffff', 0.14) : mix(t.bg, '#000000', 0.12),
-    '--green': t.green || (dark ? '#6fb08f' : '#1f4d3a'), '--ayah': dark ? mix(t.paper, '#ffffff', 0.07) : mix(t.paper, '#f0d890', 0.25),
+    '--green': t.green || (dark ? '#8db9e8' : '#19528e'), '--ayah': dark ? mix(t.paper, '#ffffff', 0.07) : mix(t.paper, '#f0d890', 0.25),
     '--done': dark ? '#1e3b2c' : '#cfe5d7',
   };
   for (const k in v) R.setProperty(k, v[k]);

@@ -97,8 +97,8 @@ h2{margin:18px 0 8px;font-size:22px}h3{margin:16px 0 6px}
 .tabs{display:flex;gap:8px;flex-wrap:wrap;margin:6px 0 12px}.tabs button{border:0;border-radius:999px;padding:6px 14px;background:#eee;font:700 15px inherit;cursor:pointer}.tabs .on{background:var(--pu);color:#fff}
 
 /* ===== 2026 refresh: a theme per subject, softer cards, a banner header ===== */
-body.s-ar{--a1:#5b3df5;--a2:#b13df5;--a3:#ff6fae;--soft:#f1edff;--ink2:#3a2a7a;--chip:#ede7ff}
-body.s-is{--a1:#0f9d78;--a2:#0b7a8a;--a3:#f6b93b;--soft:#e7f7f1;--ink2:#0b5c50;--chip:#def5ec}
+body.s-ar{--a1:#19528e;--a2:#2f74bc;--a3:#f7a833;--soft:#eef4fb;--ink2:#15243f;--chip:#e3edf8}
+body.s-is{--a1:#11806a;--a2:#0f7079;--a3:#f7a833;--soft:#e8f5f1;--ink2:#15243f;--chip:#dcf0ea}
 body{--pu:var(--a1);--pk:var(--a2);font-family:Nunito,'Segoe UI',system-ui,sans-serif;background:#f6f4fb;
   background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='80' height='80' viewBox='0 0 80 80'%3E%3Cg fill='none' stroke='%23000' stroke-opacity='.035' stroke-width='1.2'%3E%3Cpath d='M40 6l9 25 25 9-25 9-9 25-9-25-25-9 25-9z'/%3E%3Crect x='26' y='26' width='28' height='28' transform='rotate(45 40 40)'/%3E%3C/g%3E%3C/svg%3E")}
 body.s-is{background-color:#f3f8f6}
@@ -220,6 +220,14 @@ h2{font-size:22px;color:var(--ink2);margin:22px 0 10px}
 .act.big.done .must{background:#fff;color:#1e9e6a}
 .act.big.done{opacity:.92}
 @media (max-width:460px){.act.big .t{grid-column:2}}
+
+/* the plain, professional look, as in the menu (hub.css) and Fruitful Deeds */
+@font-face{font-family:Lexend;font-weight:100 900;font-display:swap;src:url(../fruitful-deeds/vendor/lexend-latin-wght-normal.woff2) format("woff2")}
+body{font-family:Lexend,system-ui,sans-serif;background:#eef4fb!important}
+h1,h2,h3,.act,.ls b,.next,.op,.pts,.hb,.tabs button,.lHero h2,.sumCard .ring b,.sumCard .sp,.ls .no{font-family:Lexend,system-ui,sans-serif!important}
+header{background:#19528e;border-radius:0;box-shadow:0 1px 6px rgba(21,36,63,.2);padding-bottom:10px}header::after{display:none}header h1 small{font-family:inherit;font-weight:400}
+.ls{border-radius:16px;box-shadow:0 2px 8px rgba(21,36,63,.06);border-color:#d6e1ee}.ls::before{display:none}.ls .no{box-shadow:none;background:var(--a1)}.ls.lock .no{background:#a9b7c9}
+.sumCard,.card{border-radius:16px;border-color:#d6e1ee;box-shadow:0 2px 8px rgba(21,36,63,.06)}.tabs .on{background:var(--a1);box-shadow:none}.lHero{border-radius:16px;box-shadow:none}
 </style>
 </head>
 <body>
