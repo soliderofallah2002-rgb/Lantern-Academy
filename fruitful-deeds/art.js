@@ -214,6 +214,27 @@ window.ART = (() => {
     return `<svg class="fruit" viewBox="${vb}" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="${f.n}"><defs>${grad}${shade}</defs>${opts.limbs ? limbs(f) : ""}<g class="fbody" filter="url(#${g}r)">${body(f, g)}</g></svg>`;
   }
 
+  // ---- The pupils' characters: their fruit alive, with a kufi (the same ones as in the reward games) ----
+  // The fruit is a ready-made picture (../flight/fruit/), so a whole class can move at once without slowing the computer down.
+  // POS: the middle of each fruit and how big it is, as parts of its picture. mood: "happy" (has read), "" , "sad" (minus points), "sleep" (absent)
+  const POS = {"apple":[0.505,0.523,0.315],"gapple":[0.505,0.523,0.315],"yapple":[0.505,0.523,0.315],"pear":[0.502,0.592,0.261],"quince":[0.502,0.592,0.261],"orange":[0.5,0.54,0.325],"clem":[0.503,0.531,0.294],"blood":[0.5,0.54,0.325],"grapefruit":[0.5,0.54,0.351],"lemon":[0.5,0.537,0.291],"lime":[0.5,0.537,0.291],"kumquat":[0.499,0.54,0.27],"banana":[0.439,0.599,0.194],"cherry":[0.513,0.588,0.245],"peach":[0.503,0.529,0.329],"apricot":[0.503,0.529,0.329],"nectarine":[0.503,0.529,0.329],"plum":[0.498,0.546,0.313],"strawberry":[0.498,0.536,0.289],"raspberry":[0.498,0.56,0.272],"blackberry":[0.501,0.548,0.275],"mulberry":[0.501,0.548,0.275],"blueberry":[0.497,0.556,0.281],"cranberry":[0.502,0.521,0.283],"gooseberry":[0.502,0.521,0.283],"grape":[0.506,0.482,0.305],"ggrape":[0.506,0.482,0.305],"pineapple":[0.498,0.608,0.253],"mango":[0.498,0.523,0.303],"coconut":[0.498,0.55,0.329],"kiwi":[0.493,0.536,0.323],"watermelon":[0.498,0.52,0.271],"cantaloupe":[0.498,0.564,0.323],"honeydew":[0.498,0.564,0.321],"pomegranate":[0.498,0.555,0.318],"fig":[0.498,0.566,0.276],"papaya":[0.499,0.546,0.282],"passion":[0.498,0.546,0.314],"dragon":[0.499,0.565,0.31],"lychee":[0.498,0.562,0.306],"starfruit":[0.498,0.55,0.244],"persimmon":[0.498,0.577,0.306],"mangosteen":[0.498,0.574,0.3],"date":[0.498,0.546,0.253],"guava":[0.501,0.543,0.324],"durian":[0.498,0.563,0.315],"rambutan":[0.498,0.567,0.335],"jackfruit":[0.498,0.562,0.318],"kiwano":[0.498,0.567,0.308],"redcurrant":[0.49,0.575,0.285],"custard":[0.498,0.572,0.312],"pomelo":[0.5,0.54,0.351]};
+  function avatar(key, mood = "", seed = 0) {
+    const f = BY[key] || FRUITS[0], P = POS[f.k] || [.5, .54, .3], k = .3 / P[2], id = "av" + (++uid), sz = 100 * k, X = 50, Y = 58, u = 30, c = f.d, ink = "#2b1a3a";
+    const eye = (x, z) => `<g class="ey" style="transform-origin:${X + x * u}px ${Y - 3}px"><ellipse cx="${X + x * u}" cy="${Y - 3}" rx="${6 * z}" ry="${7.6 * z}" fill="#fff" stroke="${ink}" stroke-width="1.3"/><g class="pu"><ellipse cx="${X + x * u}" cy="${Y - 2.4}" rx="${3.5 * z}" ry="${4.4 * z}" fill="${ink}"/><circle cx="${X + x * u + 1.3}" cy="${Y - 4.4}" r="1.5" fill="#fff"/></g></g>`;
+    const shut = x => `<path d="M${X + x * u - 5} ${Y - 3} q5 4.5 10 0" fill="none" stroke="${ink}" stroke-width="1.8" stroke-linecap="round"/>`;
+    const face = (mood === "sleep" ? shut(-.29) + shut(.29) : eye(-.29, 1) + eye(.29, 1)) + (mood === "sad" ? `<path d="M${X - 5.5} ${Y + 13} q5.500 -6 11 0" fill="none" stroke="${ink}" stroke-width="1.8" stroke-linecap="round"/>` : mood === "sleep" ? `<ellipse cx="${X}" cy="${Y + 10}" rx="2.4" ry="2" fill="#8c1734"/>` : `<path d="M${X - 7.5} ${Y + 7} Q${X} ${Y + (mood === "happy" ? 19 : 15)} ${X + 7.5} ${Y + 7} Z" fill="#8c1734" stroke="${ink}" stroke-width="1.4" stroke-linejoin="round"/><ellipse cx="${X}" cy="${Y + 10.6}" rx="3" ry="1.5" fill="#ff7d90"/>`)
+      + `<g fill="#ff6987" opacity=".5"><ellipse cx="${X - 17}" cy="${Y + 5}" rx="3.6" ry="2.4"/><ellipse cx="${X + 17}" cy="${Y + 5}" rx="3.6" ry="2.4"/></g>`;
+    const kufi = `<g transform="translate(${X} ${Y - .56 * u}) scale(22.2)" stroke-linejoin="round"><clipPath id="${id}k"><path d="M-1 0Q0 .4 1 0L.95-.478C.86-.994-.86-.994-.95-.478Z"/></clipPath><path d="M-1 0Q0 .4 1 0L.95-.478C.86-.994-.86-.994-.95-.478Z" fill="#fff"/><g clip-path="url(#${id}k)"><path d="M-.56-.386Q-.52-.736 0-.938M0-.386V-.938M.56-.386Q.52-.736 0-.938" fill="none" stroke="#c3cee0" stroke-width=".035"/><path d="M-1.02-.092Q0 .308 1.02-.092L1.02-.368Q0 .032-1.02-.368Z" fill="#ffc93a" stroke="#d99a16" stroke-width=".045"/><path d="${[-3, -2, -1, 0, 1, 2, 3].map(i => { const v = i / 3.5, z = .1 * (1 - Math.abs(v) * .25), y = -.23 + .2 * (1 - v * v); return `M${v.toFixed(3)} ${(y - z).toFixed(3)}l${(z * .8).toFixed(3)} ${z.toFixed(3)}l${(-z * .8).toFixed(3)} ${z.toFixed(3)}l${(-z * .8).toFixed(3)} ${(-z).toFixed(3)}z`; }).join("")}" fill="#0f8a5c"/></g><path d="M-1 0Q0 .4 1 0L.95-.478C.86-.994-.86-.994-.95-.478Z" fill="none" stroke="${ink}" stroke-width=".065"/></g>`;
+    const limb = (d, cls) => `<path d="${d}" fill="none" stroke="${ink}" stroke-width="7" stroke-linecap="round" opacity=".35"/><path d="${d}" fill="none" stroke="${c}" stroke-width="5" stroke-linecap="round"/>`;
+    const hand = (x, y) => `<circle cx="${x}" cy="${y}" r="5.4" fill="#fff" stroke="${ink}" stroke-width="1.4"/>`;
+    const foot = (x, d) => `<path d="M${x - 6 * d} 119 q0 -7 ${6 * d} -7 q${8 * d} 0 ${9 * d} 7z" fill="#19528e" stroke="${ink}" stroke-width="1.3" stroke-linejoin="round"/><path d="M${x - 6 * d} 118.600 h${15 * d}" stroke="#fff" stroke-width="2"/>`;
+    return `<svg class="ava ${mood ? "m-" + mood : ""}" viewBox="0 14 100 108" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="${f.n}" style="--d:${(-(seed * 37 % 60) / 10).toFixed(1)}s"><defs><clipPath id="${id}"><rect x="-20" y="${Y - .66 * u}" width="140" height="120"/></clipPath></defs>
+      <ellipse class="shd" cx="50" cy="119.500" rx="24" ry="2.400" fill="#15243f" opacity=".16"/>
+      <g class="lmb lgL">${limb("M41 82 L39 113")}${foot(38, -1)}</g><g class="lmb lgR">${limb("M59 82 L61 113")}${foot(62, 1)}</g>
+      <g class="bod"><g class="lmb arL">${limb("M24 60 Q11 64 9 77")}${hand(9, 80)}</g><g class="lmb arR">${limb("M76 60 Q89 64 91 77")}${hand(91, 80)}</g>
+      <image href="../flight/fruit/${f.k}.webp" x="${(X - P[0] * sz).toFixed(1)}" y="${(Y - P[1] * sz).toFixed(1)}" width="${sz.toFixed(1)}" height="${sz.toFixed(1)}" clip-path="url(#${id})"/>${face}${kufi}</g></svg>`;
+  }
+
   // ---- Islamic pattern frames (levels at 5, 15, 30, 60, 100, 200) ----
   const star8 = (cx, cy, r, fill, stroke) => {
     let p = ""; for (let i = 0; i < 16; i++) { const a = i * Math.PI / 8, rr = i % 2 ? r * .62 : r; p += `${i ? "L" : "M"}${(cx + Math.cos(a) * rr).toFixed(2)} ${(cy + Math.sin(a) * rr).toFixed(2)}`; }
@@ -548,5 +569,5 @@ window.ART = (() => {
     };
   }
 
-  return { Atmos, Confetti, FRUITS, BY, fruit, frameCSS, levelOf, LEVELS, LEVELN, castle, ICON, TOOL, ROSETTE, BUNTING, CASTLES, mosqueUrl, crownSvg, Fireworks, TileFW, SND };
+  return { Atmos, Confetti, FRUITS, BY, fruit, avatar, frameCSS, levelOf, LEVELS, LEVELN, castle, ICON, TOOL, ROSETTE, BUNTING, CASTLES, mosqueUrl, crownSvg, Fireworks, TileFW, SND };
 })();

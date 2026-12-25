@@ -649,14 +649,17 @@ function renderClass() {
   $("#tools").querySelectorAll("[data-a]").forEach(b => b.onclick = e => classAction(b.dataset.a, e));
   renderTilesOnly(); if (fs) fitTiles();
 }
+// the pupil's character: happy when they have read this week, sad below zero, asleep when absent
+const seedOf = p => [...String(p.id)].reduce((a, ch) => (a * 31 + ch.charCodeAt(0)) >>> 0, 7) % 997;
+const avaOf = p => R.avatar(p.fruit, p.absent ? "sleep" : pts(p) < 0 ? "sad" : readThisWeek(p) ? "happy" : "", seedOf(p));
 function shortName(p) { return nm(p); }   // names are shown in full
 function tileSig(p, cr) { return JSON.stringify([pts(p), p.fruit, p.first, p.last, p.absent, readThisWeek(p), weeksUnread(p), cr, A.sel.has(p.id), A.selMode, (p.cm || []).length > 0]); }
 function tileHTML(p, cr) {
   const v = pts(p), lv = R.levelOf(v), read = readThisWeek(p), wu = weeksUnread(p);
-  const place = cr != null ? `<span class="plc p${cr + 1}" title="${["First", "Second", "Third"][cr]} this lesson">${["Top", "2nd", "3rd"][cr]} this lesson</span>` : "";
+  const place = cr != null ? `<span class="plc p${cr + 1}" title="${["First", "Second", "Third"][cr]} this lesson">${["1st", "2nd", "3rd"][cr]}</span>` : "";
   return `<div class="tile ${p.absent ? "away" : ""} ${A.sel.has(p.id) ? "ticked" : ""}" data-id="${esc(p.id)}" title="${R.LEVELN[lv]} level" style="--fc:${(R.BY[p.fruit] || R.FRUITS[0]).c}">
    <div class="in">${place}<span class="ck">✓</span><button class="ab" data-ab="1" title="${p.absent ? "Mark present" : "Mark absent"}" aria-label="${p.absent ? "Mark present" : "Mark absent"}">${R.TOOL.away}</button>
-   <button class="fr" data-fr="1" aria-label="Open ${esc(nm(p))}">${R.fruit(p.fruit)}</button>
+   <button class="fr" data-fr="1" aria-label="Open ${esc(nm(p))}">${avaOf(p)}</button>
    <div class="nm${nm(p).length > 15 ? " lng" : ""}"><span>${esc(shortName(p))}</span>${(p.cm || []).length ? `<i title="Has comments">${R.TOOL.bubble}</i>` : ""}</div><div class="pt ${v < 0 ? "neg" : ""}">${v}<small> point${v === 1 ? "" : "s"}</small></div>
    <div class="chips"><span class="rd ${p.absent ? "aw" : read ? "ok" : wu >= 3 ? "wk3" : wu ? "wk" : "no"}">${p.absent ? "Absent" : read ? "Read this week" : wu ? `Not read for ${wu} week${wu > 1 ? "s" : ""}` : "Not read yet"}</span></div></div></div>`;
 }
@@ -729,7 +732,7 @@ function openSheet(ids, kind, label) {
   if (!ids.length) return toast("Nobody to give points to.");
   sheetTargets = ids; sheetKind = kind; sheetConfirm = false; const S = SET(), one = ids.length === 1 ? A.P[ids[0]] : null;
   const sh = $("#sheet");
-  sh.innerHTML = `<div class="hd">${one ? `<div class="f">${R.fruit(one.fruit)}</div>` : `<div class="f" style="font-size:40px;text-align:center">👥</div>`}<div class="grow"><h3 style="margin:0;display:flex;align-items:center;gap:8px;flex-wrap:wrap">${esc(label)}${one ? `<button class="shb" data-go="tracker" title="Open ${esc(nm(one))}'s tracker">Tracker</button><button class="shb" data-go="profile" title="Open ${esc(nm(one))}'s profile">Profile</button>` : ""}</h3><span class="muted">${one ? "Points now: " + pts(one) : "Points go to everyone listed"}</span></div><button class="btn" data-x="1">Close ✕</button></div>
+  sh.innerHTML = `<div class="hd">${one ? `<div class="f">${avaOf(one)}</div>` : `<div class="f" style="font-size:40px;text-align:center">👥</div>`}<div class="grow"><h3 style="margin:0;display:flex;align-items:center;gap:8px;flex-wrap:wrap">${esc(label)}${one ? `<button class="shb" data-go="tracker" title="Open ${esc(nm(one))}'s tracker">Tracker</button><button class="shb" data-go="profile" title="Open ${esc(nm(one))}'s profile">Profile</button>` : ""}</h3>${one ? `<span class="ptn ${pts(one) < 0 ? "neg" : ""}"><b>${pts(one)}</b> points now</span>` : `<span class="muted">Points go to everyone listed</span>`}</div><button class="btn" data-x="1">Close ✕</button></div>
   <h3>Skills</h3><div class="sk">${S.skills.map(k => `<button data-s="${esc(k.id)}"><span class="e">${esc(k.e)}</span>${esc(k.n)}<span class="v">+${+k.p}</span></button>`).join("") || `<span class="muted">Add skills in Setup.</span>`}</div>
   <h3 style="color:#c62828">Behaviours to improve</h3><div class="sk bad">${S.beh.map(k => `<button data-b="${esc(k.id)}"><span class="e">${esc(k.e)}</span>${esc(k.n)}<span class="v">−${+k.p}</span></button>`).join("")}</div>`;
   sh.classList.add("show"); requestAnimationFrame(miniSync);
@@ -750,7 +753,7 @@ function openSheet(ids, kind, label) {
     }
     if (s) { const k = S.skills.find(x => x.id === s.dataset.s); award(sheetTargets, k, kind, e); }
     if (b) { const k = S.beh.find(x => x.id === b.dataset.b); award(sheetTargets, { ...k, neg: true }, kind, e); }
-    if ((s || b) && one) setTimeout(() => { const m = sh.querySelector(".muted"); if (m && A.P[one.id]) m.textContent = "Points now: " + pts(A.P[one.id]); }, 50);
+    if ((s || b) && one) setTimeout(() => { const m = sh.querySelector(".ptn b"); if (m && A.P[one.id]) m.textContent = pts(A.P[one.id]); }, 50);
   };
 }
 function closeSheet() { $("#sheet").classList.remove("show"); miniSync(); }
@@ -800,7 +803,7 @@ function openDetail(id) {
   const tg = target(p), lvl = R.levelOf(v), lvlName = ["Starter", "Bronze", "Silver", "Gold", "Lapis", "Ruby", "Royal"].map(x => x + " level")[lvl];
   const q = p.lv?.q?.on ? `Page ${p.lv.q.pg || 1}${p.lv.q.bx ? ", box " + p.lv.q.bx : ""}` : "—";
   const d = $("#detail");
-  d.innerHTML = `<div class="big" style="--fc:${(R.BY[p.fruit] || R.FRUITS[0]).c}"><div class="fz">${R.fruit(p.fruit)}</div><div class="nmb">${esc(nm(p))}</div><button class="x" aria-label="Close">✕</button></div>
+  d.innerHTML = `<div class="big" style="--fc:${(R.BY[p.fruit] || R.FRUITS[0]).c}"><div class="fz">${avaOf(p)}</div><div class="nmb">${esc(nm(p))}</div><button class="x" aria-label="Close">✕</button></div>
   <div class="stats"><h2>${esc(nm(p))}</h2><div class="muted">${esc(R.BY[p.fruit]?.n || "")} · ${esc(cls()?.name || "")} · ${lvlName}</div>
   <div class="kpis"><div class="kpi"><b class="${v < 0 ? "neg" : ""}">${v}</b><span>points (${ord(ri.pos)} of ${ri.n})</span></div><div class="kpi"><b>${qPct(p).toFixed(1)}%</b><span>of the Qur'an memorised</span></div>
   <div class="kpi"><b>${readThisWeek(p) ? "Yes" : "Not yet"}</b><span>read this week</span></div><div class="kpi"><b>${weeksUnread(p)}</b><span>weeks not read</span></div>
@@ -1186,7 +1189,7 @@ A.makeCerts = makeCerts;
 function surahOpts(sel) { return N.SURAH.map((s, i) => `<option value="${i + 1}" ${sel == i + 1 ? "selected" : ""}>${i + 1}. ${esc(s[0])}</option>`).join(""); }
 function numOpts(n, sel, from = 1) { let o = ""; for (let i = from; i <= n; i++) o += `<option ${sel == i ? "selected" : ""}>${i}</option>`; return o; }
 function qOpts(sel) { return SET().qaidah.map(q => `<option value="${q.n}" ${sel == q.n ? "selected" : ""}>${q.n}. ${esc(q.t)}</option>`).join(""); }
-function pupilList() { return `<div class="plist">${pupils().map(p => `<button data-p="${esc(p.id)}" class="${p.id === A.pid ? "on" : ""}">${R.fruit(p.fruit)}<span>${esc(nm(p))}</span></button>`).join("")}</div>`; }
+function pupilList() { return `<div class="plist">${pupils().map(p => `<button data-p="${esc(p.id)}" class="${p.id === A.pid ? "on" : ""}">${R.avatar(p.fruit, "", seedOf(p))}<span>${esc(nm(p))}</span><b class="lpt ${pts(p) < 0 ? "neg" : ""}">${pts(p)}</b></button>`).join("")}</div>`; }
 function renderTracker() {
   const list = pupils(); if (!A.pid || !A.P[A.pid]) A.pid = list[0]?.id;
   const p = A.P[A.pid];
@@ -1203,7 +1206,7 @@ function trackerBody(p) {
   const L = logNow(p), posN = sum(L.filter(l => l.v > 0).map(l => l.v)), negN = -sum(L.filter(l => l.v < 0).map(l => l.v));
   const tests = (p.tests || []).slice().sort((a, b) => a.d < b.d ? 1 : -1);
   const testLine = t => `${TYN[t.ty]}${t.s ? ` · ${esc(N.SURAH[t.s - 1][0])} ${t.a || 1}–${t.b || ""}` : ""}${t.ty === "qaidah" && t.pg ? ` · page ${t.pg}${t.bx ? " box " + t.bx : ""}` : ""}${t.lv ? " · " + esc(t.lv) : ""}`;
-  return `<div class="card" style="margin-bottom:14px"><div class="row"><div style="width:84px">${R.fruit(p.fruit)}</div><div class="grow"><h2 style="margin:0">${esc(nm(p))}</h2><div class="muted">${YEARN[y]} · ${esc(cls()?.name || "")} · <b class="${v < 0 ? "neg" : ""}">${v} points</b> · grades out of ${mx}</div>
+  return `<div class="card" style="margin-bottom:14px"><div class="row"><div class="tav">${avaOf(p)}</div><div class="bigpt ${v < 0 ? "neg" : ""}"><b>${v}</b>points</div><div class="grow"><h2 style="margin:0">${esc(nm(p))}</h2><div class="muted">${YEARN[y]} · ${esc(cls()?.name || "")} · grades out of ${mx}</div>
    <div class="prog" style="margin-top:6px" title="Qur'an memorised"><i style="width:${Math.min(100, qPct(p)).toFixed(2)}%"></i></div><div class="muted">${qPct(p).toFixed(1)}% of the Qur'an memorised (${versesKnown(p)} of ${N.TOTAL_VERSES} verses)</div></div>
    <div style="display:flex;flex-direction:column;gap:6px"><label class="sw"><input type="checkbox" id="hidePos" ${p.hidePos ? "checked" : ""}>Hide position from parent</label><label class="sw"><input type="checkbox" id="rwk" ${(p.rw || []).includes(wk(new Date())) ? "checked" : ""}>Read this week (no test)</label></div></div></div>
   <div class="grid2">
@@ -2048,7 +2051,7 @@ async function showParent(pick) {
   kids.sort((a, b) => String(a.name).localeCompare(String(b.name)));
   const d = kids.find(k => k.pid === pick) || kids[0], mx = d.gmax || 3;
   const ser = { weeks: d.ser?.weeks || [], avg: d.ser?.avg || [] };
-  $("#view").innerHTML = `<div class="parent">${kids.length > 1 ? `<div class="tabs" id="kids">${kids.map(k => `<button data-k="${esc(k.pid)}" class="${k.pid === d.pid ? "on" : ""}">${esc(k.first)}</button>`).join("")}</div>` : ""}<div class="card"><div class="row"><div style="width:110px">${R.fruit(String(d.fruit || ""))}</div><div class="grow"><h2 style="margin:0">${esc(d.name)}</h2><div class="muted">${esc(d.cls)} · ${YEARN[d.yr] || ""}</div>
+  $("#view").innerHTML = `<div class="parent">${kids.length > 1 ? `<div class="tabs" id="kids">${kids.map(k => `<button data-k="${esc(k.pid)}" class="${k.pid === d.pid ? "on" : ""}">${esc(k.first)}</button>`).join("")}</div>` : ""}<div class="card"><div class="row"><div style="width:120px">${R.avatar(String(d.fruit || ""), d.points < 0 ? "sad" : d.readNow ? "happy" : "", 3)}</div><div class="grow"><h2 style="margin:0">${esc(d.name)}</h2><div class="muted">${esc(d.cls)} · ${YEARN[d.yr] || ""}</div>
    <div class="kpis" style="grid-template-columns:repeat(auto-fit,minmax(130px,1fr))"><div class="kpi"><b class="${d.points < 0 ? "neg" : ""}">${+d.points}</b><span>points</span></div>${d.pos ? `<div class="kpi"><b style="font-size:20px">${esc(d.pos)}</b><span>position in class</span></div>` : ""}<div class="kpi"><b>${(+d.pct).toFixed(1)}%</b><span>of the Qur'an memorised</span></div><div class="kpi"><b>${d.readNow ? "Yes" : "Not yet"}</b><span>read this week</span></div></div></div></div>
    <div class="muted">Updated ${esc(new Date(d.upd).toLocaleString("en-GB"))}</div></div>
   ${d.goal ? `<div class="card" style="margin-top:14px;background:#fff8e1"><h3>This week's goal</h3><p style="font-size:20px;margin:0">${esc(d.goal)}</p></div>` : ""}

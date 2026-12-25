@@ -1,5 +1,5 @@
 /* Tracker offline cache. Bump V when the app files change. */
-const V = "lantern-deeds-v63";
+const V = "lantern-deeds-v64";
 const SHELL = ["./", "index.html", "look.css", "vendor/lexend-latin-wght-normal.woff2", "vendor/lexend-latin-ext-wght-normal.woff2", "app.js", "art.js", "data.js", "pdf.js", "qtimport.js", "config.js", "../school-config.js", "../duaas/duaas.json", "../img/stamp.png", "../img/stamp-ahmadullah.png",
   "logo.png", "logo-white.png", "logo-banner.png", "bas-white.png", "icon.png", "icon-192.png", "icon-512.png",
   "manifest.webmanifest", "vendor/firebase-bundle.js", "vendor/jspdf.umd.min.js", "vendor/xlsx.full.min.js", "vendor/pdf.min.js", "vendor/pdf.worker.min.js",
