@@ -55,7 +55,7 @@
   // every SchoolTilaawah pupil in the madrasah, with their reading minutes by week
   // Lantern Academy in SchoolTilaawah, found the same way the app finds it: the teacher's own madrasah, the madrasah of the
   // teacher's classes, or any madrasah called Lantern Academy. If there is more than one copy, all their classes are shown.
-  const nk = (n) => String(n || '').toLowerCase().replace(/[^a-z0-9]/g, ''), isOurs = (n) => nk(n).includes(nk(TL.school));
+  const nk = (n) => String(n || '').toLowerCase().replace(/[^a-z0-9]/g, ''), isOurs = (n) => [TL.school, ...(window.SCHOOL.formerNames || ['Lantern Academy'])].some((x) => nk(n).includes(nk(x)));   // (or its name from before it changed)
   const SCH = { v: null, at: 0 };
   async function findSchool(force) {
     if (!force && SCH.v && Date.now() - SCH.at < 300000) return SCH.v;
@@ -70,7 +70,7 @@
     await Promise.all([...sch.values()].map(async (x) => { let cs = []; try { cs = await list(`/schools/${x.id}/classes`); } catch (e) { } for (const c of cs) if (!classes.has(c.id)) classes.set(c.id, { ...c, sid: x.id }); }));
     for (const c of myCls) if (sch.has(c.school) && !classes.has(c.id)) classes.set(c.id, { id: c.id, name: c.name, teacher: c.teacher, sid: c.school });
     for (const c of myCls) if (classes.has(c.id) && c.fd) classes.get(c.id).fd = c.fd;   // classes imported from this tracker remember which class they came from   // your own classes, even if not listed yet
-    const main = owned.find((x) => isOurs(x.name)) || [...sch.values()].find((x) => x.name === TL.school) || [...sch.values()][0];
+    const main = owned.find((x) => isOurs(x.name)) || [...sch.values()].find((x) => isOurs(x.name)) || [...sch.values()][0];
     SCH.v = { ...main, classes: [...classes.values()].sort((a, b) => String(a.name || '').localeCompare(String(b.name || ''))) }; SCH.at = Date.now();
     return SCH.v;
   }
