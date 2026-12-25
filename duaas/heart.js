@@ -85,6 +85,7 @@
 
   // ---------- the screen ----------
   const css = `
+.hvTop{display:grid;grid-template-columns:1fr 1.25fr;gap:6px;margin:0 0 16px;padding:6px;border-radius:16px;background:#e3ebf5}.hvTop button{min-height:52px;padding:6px 8px;border-radius:12px;background:none;color:var(--ink);font-size:16.5px;font-weight:600;line-height:1.2}.hvTop [data-heart]{background:#f7a833;color:#2b1a00}.hvTop [data-learn][aria-pressed=true]{background:#fff;box-shadow:0 1px 4px #15243f33}.hvTop [data-heart][aria-pressed=true]{box-shadow:inset 0 0 0 3px #b86c00}.hvTip{margin:0 0 14px;padding:12px 14px;border-radius:14px;background:#fff3dc;color:#5a3a00;font-size:15.5px}.hvTip b{font-weight:600}
 .hvGo{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;min-height:58px;margin-top:16px;padding:10px 18px;border-radius:16px;background:#f7a833;color:#2b1a00;font-size:19px;font-weight:600}.hvGo:active{transform:scale(.985)}.hvGo small{display:block;font-weight:400;font-size:14.5px}
 .card{position:relative}.hvSt{display:flex;align-items:center;gap:12px;margin:0 0 10px;padding:10px 14px;border-radius:14px;background:#e6f5eb;color:#175c33}.hvSt img{width:104px;margin:-6px 0;transform:rotate(-5deg);mix-blend-mode:multiply}.hvSt b{font-weight:600}
 .ls img.hvMini{width:62px;height:44px;object-fit:contain;transform:rotate(-6deg);mix-blend-mode:multiply}
@@ -133,7 +134,7 @@
   const nWord = (n) => n + ' word' + (n === 1 ? '' : 's');
   function draw() {
     const { d, P, i, main } = S, m = mine(); let k = 0;
-    main.innerHTML = `<article class="card hv"><h2>${esc(d.title)}</h2>
+    main.innerHTML = `<article class="card hv">${tabs(d, 1)}<h2>${esc(d.title)}</h2>
       ${P.length > 1 ? `<div class="hvTabs" role="group" aria-label="Parts of the duaa">${P.map((x, j) => `<button data-hp="${j}" aria-pressed="${j === i}">Part ${j + 1}${m.p[x[2]] ? ' ✓' : ''}</button>`).join('')}</div>` : ''}
       <div class="hvBox" lang="ar" role="group" aria-label="The words of the duaa">${S.all.map((w) => w === '\n' ? '<br>' : w.s ? `<span class="hvW" data-w="${k++}">${esc(w.t)}</span>` : `<span class="hvX">${esc(w.t)}</span>`).join(' ')}</div>
       <div class="hvDots" id="hvDots"></div><div class="hvMsg" id="hvMsg" role="status" aria-live="polite"></div>
@@ -220,5 +221,6 @@
     return true;
   }
   document.addEventListener('visibilitychange', () => { if (document.hidden && S && S.mic) stopped(); }); addEventListener('pagehide', stop);
-  window.Heart = { can: (d) => parts(d).some((x) => words(x[1]).some((w) => w.s)), passed: (d) => mine().d[d.id] || '', open, leave, click, stamp, day, _words: words, _judge: judge };
+  const tabs = (d, on) => `<div class="hvTop" role="group" aria-label="Learn it or say it by heart"><button data-learn="${esc(d.id)}" aria-pressed="${!on}">📖 Learn it</button><button data-heart="${esc(d.id)}" aria-pressed="${!!on}">🧠 Say it by heart</button></div>`;   // at the top of every duaa
+  window.Heart = { tabs, can: (d) => parts(d).some((x) => words(x[1]).some((w) => w.s)), passed: (d) => mine().d[d.id] || '', open, leave, click, stamp, day, _words: words, _judge: judge };
 })();
