@@ -1,7 +1,7 @@
 /* Fruity Dash: run down the street, three lanes, seen from behind. Opens after 2 hours of reading today (the shared rules are in games/kit.js).
    Everything is in metres: x across (lanes at -2.3, 0, 2.3), y up, z ahead of the runner; p() puts it on the screen. */
 import { kit, rand, pick } from '../games/kit.js';
-import { FRUITS, TAU, clamp, lerp, mix, rgba, loadFruit, fruitPic, star, starPath } from '../flight/world.js';
+import { FRUITS, TAU, clamp, lerp, mix, rgba, loadFruit, fruitPic, kufi, star, starPath } from '../flight/world.js';
 const INK = '#2b1a3a', LW = 2.3, ST = 3.75, FAR = 84, PLACE_M = 380;
 const PLACES = [
   { id: 'souk', n: 'Old City Souk', p: 0, d: 'Lanterns and market stalls', st: 'background:linear-gradient(#5db9f0,#ffe3ad 55%,#d99b5c 56%,#c98a4e)', sky: ['#4fb0ec', '#ffe6b8'], road: ['#d9a566', '#cf9857'], kerb: '#f4d59c', side: ['#c98c50', '#c98c50'], line: '#ffe9c0', wall: ['#f2c98e', '#e9ad72', '#f7dcae', '#dd9563'], night: 0 },
@@ -79,7 +79,7 @@ function runner(c, k, g, T) {   // in metres, feet at 0
   for (const s of [-1, 1]) { const q = Math.sin(ph + (s > 0 ? 0 : Math.PI)); if (air || g.pow.carpet) { limb(s * .42, by + .05, s * .72, by + .2, s * .82, by + .52, dk, .12); disc(c, s * .83, by + .56, .12, '#fff', .04); } else { limb(s * .42, by + .02, s * .74, by - .1, s * .64, by - .05 + q * .3, dk, .12); disc(c, s * .63, by - .03 + q * .33, .12, '#fff', .04); } }
   c.save(); c.translate(0, by); torso(); c.restore();
   function torso() {
-    const s = r / F[6]; c.save(); c.scale(1, -1); if (im) c.drawImage(im, -F[4] * s, -F[5] * s, s, s); else { c.fillStyle = F[1]; c.beginPath(); c.arc(0, 0, r, 0, TAU); c.fill(); } c.restore();
+    const s = r / F[6]; c.save(); c.scale(1, -1); c.save(); c.beginPath(); c.rect(-3, k === 'banana' ? -3 : -.36, 6, 9); if (/star|water|grape$/.test(k)) for (const q of [-3.38, .38]) c.rect(q, -3, 3, 2.64); c.clip(); if (im) c.drawImage(im, -F[4] * s, -F[5] * s, s, s); else { c.fillStyle = F[1]; c.beginPath(); c.arc(0, 0, r, 0, TAU); c.fill(); } c.restore(); c.translate(0, -.29); kufi(c, .41, true); c.restore();
     c.strokeStyle = '#1f6fd0'; c.lineWidth = .08; for (const q of [-1, 1]) { c.beginPath(); c.moveTo(q * .22, .27); c.quadraticCurveTo(q * .46, .22, q * .47, -.05); c.stroke(); }   // a little school bag
     c.beginPath(); c.roundRect(-.29, -.32, .58, .58, .13); c.fillStyle = '#2b8bf0'; c.fill(); line(c, .045); c.beginPath(); c.roundRect(-.29, .02, .58, .24, .1); c.fillStyle = '#1f6fd0'; c.fill(); line(c, .035); c.save(); c.translate(0, -.14); c.scale(1, -1); starPath(c, .13, .5); c.fillStyle = '#ffd84a'; c.fill(); line(c, .025); c.restore(); }
 }

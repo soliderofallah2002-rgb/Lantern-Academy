@@ -87,6 +87,16 @@ export function ground(c, V, A, B, k) {
 const IMG = {};
 export const loadFruit = (k) => new Promise((ok) => { k = FRUITS[k] ? k : 'strawberry'; if (IMG[k] && IMG[k].complete) return ok(k); const i = new Image(); i.onload = i.onerror = () => ok(k); i.src = new URL(`fruit/${k}.webp`, import.meta.url).href; IMG[k] = i; });
 export const fruitPic = (k) => (IMG[k] && IMG[k].complete && IMG[k].naturalWidth ? IMG[k] : null);
+// the kufi (prayer cap): white with a gold band. Drawn with (0, 0) at the middle of its rim, y down, w = half its width. back: seen from behind, so the rim curves up
+export function kufi(c, w, back) {
+  const h = w * .92, d = w * (back ? -.1 : .2), rim = (y, q = 1) => { c.moveTo(-w * q, y); c.quadraticCurveTo(0, y + d * 2, w * q, y); }, gold = '#d99a16'; c.save(); c.lineCap = c.lineJoin = 'round';
+  const shape = () => { c.beginPath(); rim(0); c.lineTo(w * .95, -h * .52); c.bezierCurveTo(w * .86, -h * 1.08, -w * .86, -h * 1.08, -w * .95, -h * .52); c.closePath(); };
+  const g = c.createLinearGradient(-w, 0, w, 0); g.addColorStop(0, '#dfe6f2'); g.addColorStop(.3, '#ffffff'); g.addColorStop(.7, '#fbfcff'); g.addColorStop(1, '#cbd5e6'); shape(); c.fillStyle = g; c.fill(); c.save(); shape(); c.clip();
+  c.strokeStyle = '#c3cee0'; c.lineWidth = w * .035; for (const q of [-.55, 0, .55]) { c.beginPath(); c.moveTo(q * w * 1.02, -h * .42); c.quadraticCurveTo(q * w * .95, -h * .8, 0, -h * 1.02); c.stroke(); }   // the seams
+  c.beginPath(); rim(-h * .1, 1.02); c.lineTo(w * 1.02, -h * .4); c.quadraticCurveTo(0, -h * .4 + d * 2, -w * 1.02, -h * .4); c.closePath(); c.fillStyle = '#ffc93a'; c.fill(); c.strokeStyle = gold; c.lineWidth = w * .045; c.stroke();
+  for (let i = -3; i <= 3; i++) { const u = i / 3.5, x = u * w, y = -h * .25 + d * (1 - u * u), z = w * .1 * (1 - Math.abs(u) * .25); c.beginPath(); c.moveTo(x, y - z); c.lineTo(x + z * .8, y); c.lineTo(x, y + z); c.lineTo(x - z * .8, y); c.closePath(); c.fillStyle = '#0f8a5c'; c.fill(); }
+  c.restore(); shape(); c.lineWidth = w * .075; c.strokeStyle = INK; c.stroke(); c.restore();
+}
 export function hero(c, k, x, y, r, o) {   // o: T time, sp how fast 0–1, tilt, hurt, spin, up
   const F = FRUITS[k] || FRUITS.strawberry, T = o.T, col = F[1], dk = F[3], lt = F[2], sp = o.sp || 0; c.save(); c.translate(x, y); c.rotate((o.tilt || 0) + (o.spin || 0)); c.scale(r, r); c.lineCap = c.lineJoin = 'round';
   // the cape, in the fruit's own colour
@@ -103,11 +113,12 @@ export function hero(c, k, x, y, r, o) {   // o: T time, sp how fast 0–1, tilt
   // the other arm tucked back
   limb([[-.1, .55], [-.45, .92], [-.78, .72]], .17, mix(sk, INK, .15)); blob(-.84, .68, .15, .14, 0, '#fff');
   // body: the pupil's own fruit
-  const im = IMG[k]; c.save(); c.rotate(.42); if (im && im.complete && im.naturalWidth) { const s = .98 / F[6]; c.drawImage(im, -F[4] * s, -F[5] * s, s, s); } else { c.fillStyle = col; c.beginPath(); c.arc(0, 0, .95, 0, TAU); c.fill(); } c.restore();
+  const im = IMG[k], hat = () => { c.translate(.1, -.56); c.rotate(.1); }; c.save(); c.save(); hat(); c.beginPath(); c.rect(-3, -.12, 6, 6); c.restore(); c.clip(); c.rotate(.42); if (im && im.complete && im.naturalWidth) { const s = .98 / F[6]; c.drawImage(im, -F[4] * s, -F[5] * s, s, s); } else { c.fillStyle = col; c.beginPath(); c.arc(0, 0, .95, 0, TAU); c.fill(); } c.restore();
   // face
   const bl = (T * .37) % 1 > .965, ey = -.1; if (o.hurt) { c.strokeStyle = INK; c.lineWidth = .08; for (const X of [.12, .62]) { c.beginPath(); c.moveTo(X - .11, ey - .11); c.lineTo(X + .11, ey + .11); c.moveTo(X + .11, ey - .11); c.lineTo(X - .11, ey + .11); c.stroke(); } c.beginPath(); c.arc(.38, .36, .12, 0, TAU); c.fillStyle = '#7a1230'; c.fill(); }
   else { for (const [X, z] of [[.1, 1], [.6, .92]]) { c.beginPath(); c.ellipse(X, ey, .21 * z, (bl ? .03 : .26) * z, 0, 0, TAU); c.fillStyle = '#fff'; c.fill(); c.lineWidth = .045; c.strokeStyle = INK; c.stroke(); if (!bl) { c.beginPath(); c.ellipse(X + .06, ey + .02, .12 * z, .15 * z, 0, 0, TAU); c.fillStyle = INK; c.fill(); c.beginPath(); c.arc(X + .1, ey - .05, .05, 0, TAU); c.fillStyle = '#fff'; c.fill(); } }
     c.beginPath(); c.moveTo(.16, .27); c.quadraticCurveTo(.4, .58, .64, .25); c.closePath(); c.fillStyle = '#8c1734'; c.fill(); c.lineWidth = .05; c.strokeStyle = INK; c.stroke(); c.beginPath(); c.ellipse(.41, .4, .1, .05, 0, 0, TAU); c.fillStyle = '#ff7d90'; c.fill(); c.fillStyle = 'rgba(255,105,135,.45)'; for (const X of [-.16, .84]) { c.beginPath(); c.ellipse(X, .16, .11, .08, 0, 0, TAU); c.fill(); } }
+  c.save(); hat(); kufi(c, .74); c.restore();
   // one arm reaching forward
   const rr = Math.sin(T * 3) * .04; limb([[.5, .42], [1.05, .5 + rr], [1.52, .1 + rr]], .2, sk); blob(1.62, .04 + rr, .2, .19, 0, '#fff'); c.lineWidth = .04; c.strokeStyle = INK; for (const q of [-.06, .05]) { c.beginPath(); c.moveTo(1.68, .04 + rr + q); c.lineTo(1.8, .04 + rr + q); c.stroke(); }
   c.restore();
