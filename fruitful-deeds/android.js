@@ -2,7 +2,21 @@
 (() => {
   // 1. Offline cache so the app opens instantly and works without signal (Firebase also keeps its own offline copy).
   if ("serviceWorker" in navigator && location.protocol === "https:") {
-    addEventListener("load", () => navigator.serviceWorker.register("sw.js").catch(() => { }));
+    addEventListener("load", () => navigator.serviceWorker.register("sw.js", { updateViaCache: "none" }).catch(() => { }));
+    // A home-screen app can stay open for days: look for a new version whenever it is opened again, and change over to it.
+    // Straight away if it has only just been opened and nothing is being done; otherwise there is a button to press.
+    const SW = navigator.serviceWorker, had = !!SW.controller; let seen = Date.now(), gone = false;
+    const look = () => SW.getRegistration().then(r => r && r.update()).catch(() => { });
+    const busy = () => /^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement?.tagName || "") || !!document.querySelector("#finale.show,#ov.show,#detail.show,#sheet.show,.modal-bg") || document.body.classList.contains("fs");
+    document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible") { seen = Date.now(); look(); } });
+    setInterval(look, 30 * 60000);
+    SW.addEventListener("controllerchange", () => {
+      if (!had || gone) return; gone = true;
+      if (Date.now() - seen < 15000 && !busy()) { location.reload(); return; }
+      const b = document.createElement("button"); b.type = "button"; b.id = "newVer"; b.textContent = "🔄 New version ready. Tap to update";
+      b.style.cssText = "position:fixed;left:50%;bottom:calc(18px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);z-index:10080;border:0;border-radius:999px;padding:13px 22px;background:#5b1f99;color:#fff;font:800 16px/1.2 system-ui,sans-serif;box-shadow:0 6px 20px #0006;cursor:pointer;white-space:nowrap";
+      b.onclick = () => location.reload(); document.body.appendChild(b);
+    });
   }
 
   // 2. Install support for the Admin page's "Install the app on this device" card.

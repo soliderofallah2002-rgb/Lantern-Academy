@@ -1142,7 +1142,7 @@ async function makeCerts(list) {
   toast("Making certificates…", 4000);
   try { await Promise.all(['210px "Great Vibes"', '120px "Mr Dafoe"', '800 60px "Baloo 2"', '600 60px "Baloo 2"'].map(f => document.fonts.load(f))); } catch (e) { }
   const art = {
-    logo: await imgFrom(A.brand?.logo || A.defLogo || "logo.png"),
+    logo: await imgFrom(A.defLogo || "logo.png"),
     bas: await imgFrom(A.brand?.basW || A.brand?.bas || $("#bas img")?.getAttribute("src") || "bas-white.png"),
     sig: A.set.sigImg ? await imgFrom(A.set.sigImg) : null
   };
