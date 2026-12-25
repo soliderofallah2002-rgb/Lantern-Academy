@@ -4176,11 +4176,12 @@ async function tchPush(force) {
 // app, go back with the pupil's record for Fruitful Deeds (points, report)
 function timeSplit(pre) { const o = { q: 0, qd: 0, br: 0, ar: 0, is: 0 }; for (const k in log) { if (pre && !k.startsWith(pre)) continue; const d = log[k] || {}; const qd = d.qd || 0, br = d.br || 0;
   o.q += Math.max(0, (d.t || 0) - qd - br - (d.qg || 0)); o.qd += qd + (d.qg || 0); o.br += br; o.ar += d.ar || 0; o.is += d.is || 0; } for (const k in o) o[k] = Math.round(o[k] / 60); return o; }
+const duaaOwn = () => { try { return ((JSON.parse(localStorage.getItem('la.duh') || '{}')[CLS.cid + '/' + (CLS.sid || '')] || {}).d) || {}; } catch (e) { return {}; } };   // duaas said by heart to the voice checker (duaas/heart.js): { id: date }
 function learnOwn() {   // this device's Arabic / Islamic Studies points and its time in each part of the app
   let L = {}; try { L = JSON.parse(localStorage.getItem('la.lrn') || '{}'); } catch (e) {}
   const sub = (k) => { const re = k === 'is' ? /^is/ : /^(?!is)/, b = Object.entries(L.best || {}).filter(([id]) => re.test(id)).map(([, v]) => v);
     return { p: (L.sp || {})[k] || 0, n: Object.keys(L.pass || {}).filter((id) => re.test(id)).length, t: b.length, b: b.length ? Math.round(b.reduce((x, y) => x + y, 0) / b.length) : 0 }; };
-  return { lq: { p: L.p || 0, ps: Object.keys(L.pass || {}), bs: L.best || {}, s: { ar: sub('ar'), is: sub('is') } }, tm: { m: monKey(), mo: timeSplit(monKey()), all: timeSplit('') } };
+  return { lq: { p: L.p || 0, ps: Object.keys(L.pass || {}), bs: L.best || {}, s: { ar: sub('ar'), is: sub('is') }, du: duaaOwn() }, tm: { m: monKey(), mo: timeSplit(monKey()), all: timeSplit('') } };
 }
 // Qur'an Games (qurangames.js): best score this month in each game and right answers ever, for the class league and the teacher's points
 let QGM = null;
@@ -4211,13 +4212,13 @@ function dvSum(dv) {
   const m = monKey(), w = wkKey(), pw = wkKey(1), E = Object.values(dv);
   const S = { m, mem: 0, rd: 0, w, wrd: 0, wmem: 0, pw, pwrd: 0, pwmem: 0, up: Date.now() }, F = { fm: m, f30: 0, f60: 0, f120: 0 }, Q = { wqd: 0, wbr: 0, pwqd: 0, pwbr: 0 };
   const wk = (e, X, f, pf) => e.w === X ? (e[f] || 0) : e.pw === X ? (e[pf] || 0) : 0;
-  const lq = { p: 0, ps: new Set(), bs: {}, s: { ar: { p: 0, n: 0, t: 0, b: 0 }, is: { p: 0, n: 0, t: 0, b: 0 } } }, tm = { m, mo: { q: 0, qd: 0, br: 0, ar: 0, is: 0 }, all: { q: 0, qd: 0, br: 0, ar: 0, is: 0 } }, bw = { ar: 0, is: 0 }, gm = { m, b: { n: 0, w: 0, g: 0 }, r: 0 };
+  const lq = { p: 0, ps: new Set(), bs: {}, du: {}, s: { ar: { p: 0, n: 0, t: 0, b: 0 }, is: { p: 0, n: 0, t: 0, b: 0 } } }, tm = { m, mo: { q: 0, qd: 0, br: 0, ar: 0, is: 0 }, all: { q: 0, qd: 0, br: 0, ar: 0, is: 0 } }, bw = { ar: 0, is: 0 }, gm = { m, b: { n: 0, w: 0, g: 0 }, r: 0 };
   for (const e of E) {
     if (e.m === m) { S.mem += e.mem || 0; S.rd += e.rd || 0; }
     S.wrd += wk(e, w, 'wrd', 'pwrd'); S.wmem += wk(e, w, 'wmem', 'pwmem'); S.pwrd += wk(e, pw, 'wrd', 'pwrd'); S.pwmem += wk(e, pw, 'wmem', 'pwmem');
     Q.wqd += wk(e, w, 'wqd', 'pwqd'); Q.wbr += wk(e, w, 'wbr', 'pwbr'); Q.pwqd += wk(e, pw, 'wqd', 'pwqd'); Q.pwbr += wk(e, pw, 'wbr', 'pwbr');
     if (e.fm === m) { F.f30 += e.f30 || 0; F.f60 += e.f60 || 0; F.f120 += e.f120 || 0; }
-    const l = e.lq || {}; lq.p += l.p || 0; (l.ps || []).forEach((x) => lq.ps.add(x)); for (const [id, v] of Object.entries(l.bs || {})) lq.bs[id] = Math.max(lq.bs[id] || 0, v || 0);
+    const l = e.lq || {}; lq.p += l.p || 0; (l.ps || []).forEach((x) => lq.ps.add(x)); for (const [id, v] of Object.entries(l.bs || {})) lq.bs[id] = Math.max(lq.bs[id] || 0, v || 0); for (const [id, d] of Object.entries(l.du || {})) if (!lq.du[id] || d < lq.du[id]) lq.du[id] = d;
     for (const k of ['ar', 'is']) { const a = (l.s || {})[k] || {}; lq.s[k].p += a.p || 0; lq.s[k].t += a.t || 0; bw[k] += (a.b || 0) * (a.t || 0); }
     { const g = e.gm || {}; gm.r += g.r || 0; if (g.m === m) for (const k in gm.b) gm.b[k] = Math.max(gm.b[k], (g.b || {})[k] || 0); }   // Qur'an Games: right answers added up, best score of each game kept
     const t = e.tm || {}; for (const k in tm.all) { tm.all[k] += (t.all || {})[k] || 0; if (t.m === m) tm.mo[k] += (t.mo || {})[k] || 0; }
@@ -4254,7 +4255,7 @@ async function learnSync(force) {
   const own = learnOwn(), M = CLS.multi && MERGED;
   const lq = JSON.stringify(M ? M.lq : own.lq), tm = JSON.stringify(M ? M.tm : own.tm);
   const sig = lq + tm; if (!force && CLS.lqSig === sig) return;
-  if (!L.p && !Object.keys(L.pass || {}).length && !CLS.lqSig && !force) { const t = timeSplit(''); if (!t.ar && !t.is && !t.q && !t.qd && !t.br) return; }
+  if (!L.p && !Object.keys(L.pass || {}).length && !Object.keys(own.lq.du).length && !CLS.lqSig && !force) { const t = timeSplit(''); if (!t.ar && !t.is && !t.q && !t.qd && !t.br) return; }
   try { await fsPatch('kid', `/tclasses/${CLS.cid}/students/${CLS.sid}`, { lq, tm }, 1); CLS.lqSig = sig; store.set('cls', CLS); } catch (e) {}
 }
 async function clsPush(force) {

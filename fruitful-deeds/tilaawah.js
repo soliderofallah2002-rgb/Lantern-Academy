@@ -638,7 +638,7 @@
     const sts = await readPupils(true), tps = (await app.db.collection('pupils').get()).docs.map((d) => ({ id: d.id, ...d.data() })); matchAll(sts, tps);
     for (const st of sts) {
       const tp = st.tp; if (!tp || (!st.lq && !st.tm)) continue;
-      const tmNew = st.tm ? JSON.stringify(st.tm) : null, lqNew = st.lq && st.lq.s ? JSON.stringify(st.lq.s) : null, tpNew = st.lq ? JSON.stringify({ bs: st.lq.bs || {}, ps: st.lq.ps || [] }) : null;
+      const tmNew = st.tm ? JSON.stringify(st.tm) : null, lqNew = st.lq && st.lq.s ? JSON.stringify(st.lq.s) : null, tpNew = st.lq ? JSON.stringify({ bs: st.lq.bs || {}, ps: st.lq.ps || [], ...(st.lq.du && Object.keys(st.lq.du).length ? { du: st.lq.du } : {}) }) : null;
       if ((!tmNew || JSON.stringify(tp.stt || null) === tmNew) && (!lqNew || JSON.stringify(tp.slq || null) === lqNew) && (!tpNew || JSON.stringify(tp.slqt || null) === tpNew)) continue;
       await app.mutate(tp.id, (d) => { if (st.tm) d.stt = st.tm; if (st.lq && st.lq.s) d.slq = st.lq.s; if (tpNew) d.slqt = JSON.parse(tpNew); });   // points wait for a teacher's approval
     }

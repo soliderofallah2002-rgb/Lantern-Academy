@@ -34,7 +34,7 @@ body{font-family:Lexend,Duaa,system-ui,sans-serif;font-weight:400}header h1,h2,.
 .yr b{border-radius:15px;background:var(--c);color:#fff;font-weight:600;font-size:32px}.yr.none b{background:#a9b7c9;color:#fff}.yr small{color:var(--mut)}.yr.none{color:var(--mut)}.ls{border:1.5px solid #d6e1ee}.ls i{font-weight:600}
 </style><script src="../fullscreen.js"></script><script src="../wakelock.js"></script></head><body>
 <header><button class="hb" id="back" aria-label="Back">‹</button><h1 id="ttl">Duaas</h1></header><main id="main"></main>
-<script src="../school-config.js"></script><script src="../school-live.js"></script>
+<script src="../school-config.js"></script><script src="../school-live.js"></script><script src="heart.js?v=1"></script>
 <script>
 /* The school's duaa books, Years 1 to 6. A pupil sees the duaas the teacher has released to the class in Fruitful Deeds (la.rel.du); teachers and Ex-Students see all of them. */
 (function () {
@@ -50,28 +50,29 @@ body{font-family:Lexend,Duaa,system-ui,sans-serif;font-weight:400}header h1,h2,.
   function years() {
     head('Duaas', 'Choose a year');
     if (!IN) { $('#main').innerHTML = '<div class="msg"><p>Join your class first to see your duaas.</p><small>Go back to the menu, open The Quran, then Settings, and type the class code from your teacher.</small></div>'; return; }
-    $('#main').innerHTML = `<div class="years">${[1, 2, 3, 4, 5, 6].map((y) => { const n = open(y).length; return `<button class="yr${n ? '' : ' none'}" style="${col(y)}" data-y="${y}"><b>${y}</b><span>Year ${y}<small>${n ? `${n} duaa${n === 1 ? '' : 's'}` : 'None released yet'}</small></span></button>`; }).join('')}</div>`;
+    $('#main').innerHTML = `<div class="years">${[1, 2, 3, 4, 5, 6].map((y) => { const n = open(y).length, h = open(y).filter(Heart.passed).length; return `<button class="yr${n ? '' : ' none'}" style="${col(y)}" data-y="${y}"><b>${y}</b><span>Year ${y}<small>${n ? `${n} duaa${n === 1 ? '' : 's'}${h ? ` · ${h} by heart ✓` : ''}` : 'None released yet'}</small></span></button>`; }).join('')}</div>`;
   }
   function list(y) {
     head(`Year ${y}`, 'Duaas'); const L = open(y); let lv = 0;
-    $('#main').innerHTML = L.length ? L.map((d) => (d.level !== lv ? `<h2>Level ${lv = d.level}</h2>` : '') + `<button class="ls" style="${col(y)}" data-d="${d.id}"><i>${d.n}</i><span>${esc(d.title)}</span>${d.b.some((x) => x[0] === 'a' && Live.at('du', x[2])) ? '<u aria-label="has sound">🔊</u>' : ''}</button>`).join('')
+    $('#main').innerHTML = L.length ? L.map((d) => (d.level !== lv ? `<h2>Level ${lv = d.level}</h2>` : '') + `<button class="ls" style="${col(y)}" data-d="${d.id}"><i>${d.n}</i><span>${esc(d.title)}</span>${d.b.some((x) => x[0] === 'a' && Live.at('du', x[2])) ? '<u aria-label="has sound">🔊</u>' : ''}${Heart.passed(d) ? `<img class="hvMini" src="${Heart.stamp()}" alt="Learnt by heart">` : ''}</button>`).join('')
       : `<div class="msg"><p>No Year ${y} duaas have been released to your class yet.</p><small>Your teacher opens them when you are ready to learn them.</small></div>`;
   }
   function duaa(d) {
     head(d.title, `Year ${d.year} · Level ${d.level}`); const L = open(d.year), i = L.findIndex((x) => x.id === d.id);
-    $('#main').innerHTML = `<article class="card"><h2>${esc(d.title)}</h2>${d.b.map(([t, x, k]) => t === 'a' ? `<div class="a" data-r="${k}"><p lang="ar">${esc(x).replace(/\(([a-z ]+)\)/, '<small dir="ltr">($1)</small>')}</p>${Live.at('du', k) ? `<button class="pl" data-k="${k}">▶ Listen</button>` : ''}</div>` : `<div class="${t}">${esc(x)}</div>`).join('')}</article>
+    const got = Heart.passed(d); $('#main').innerHTML = `<article class="card">${got ? `<div class="hvSt"><img src="${Heart.stamp()}" alt="Your teacher’s stamp"><span><b>You know this one by heart!</b><br>Passed on ${Heart.day(got)}</span></div>` : ''}<h2>${esc(d.title)}</h2>${d.b.map(([t, x, k]) => t === 'a' ? `<div class="a" data-r="${k}"><p lang="ar">${esc(x).replace(/\(([a-z ]+)\)/, '<small dir="ltr">($1)</small>')}</p>${Live.at('du', k) ? `<button class="pl" data-k="${k}">▶ Listen</button>` : ''}</div>` : `<div class="${t}">${esc(x)}</div>`).join('')}${Heart.can(d) ? `<button class="hvGo" data-heart="${d.id}">🧠 <span>${got ? 'Say it by heart again' : 'Say it by heart'}${got ? '' : ' <small>and earn your stamp</small>'}</span></button>` : ''}</article>
       <div class="nav"><button ${i > 0 ? `data-d="${L[i - 1].id}"` : 'disabled'}>‹ Previous</button><button ${i < L.length - 1 ? `data-d="${L[i + 1].id}"` : 'disabled'}>Next ›</button></div>`;
   }
   function route() {
-    stop(); const h = location.hash.slice(1), d = D.find((x) => x.id === h);
-    if (d && open(d.year).includes(d)) duaa(d); else if (/^y[1-6]$/.test(h) && IN) list(+h[1]); else years();
+    stop(); Heart.leave(); const [h, by] = location.hash.slice(1).split('/'), d = D.find((x) => x.id === h);
+    if (d && open(d.year).includes(d) && by === 'heart' && Heart.can(d)) { const L = open(d.year), nx = L.slice(L.indexOf(d) + 1).find((x) => Heart.can(x)); head(d.title, 'By heart'); Heart.open(d, $('#main'), { next: nx && nx.id }); }
+    else if (d && open(d.year).includes(d)) duaa(d); else if (/^y[1-6]$/.test(h) && IN) list(+h[1]); else years();
     scrollTo(0, 0);
   }
-  addEventListener('hashchange', route); addEventListener('storage', (e) => { if (e.key === 'la.rel') route(); });
-  $('#back').onclick = () => { const h = location.hash.slice(1), d = D.find((x) => x.id === h); if (d) location.hash = 'y' + d.year; else if (h) location.hash = ''; else location.href = '../index.html'; };
-  $('#main').onclick = (e) => { const b = e.target.closest('button'); if (!b) return; if (b.dataset.y) location.hash = 'y' + b.dataset.y; else if (b.dataset.d) location.hash = b.dataset.d;
+  addEventListener('hashchange', route); addEventListener('storage', (e) => { if (e.key === 'la.rel' && !/\/heart$/.test(location.hash)) route(); });
+  $('#back').onclick = () => { const [h, by] = location.hash.slice(1).split('/'), d = D.find((x) => x.id === h); if (d && by) location.hash = d.id; else if (d) location.hash = 'y' + d.year; else if (h) location.hash = ''; else location.href = '../index.html'; };
+  $('#main').onclick = (e) => { const b = e.target.closest('button'); if (!b) return; if (Heart.click(b)) return; if (b.dataset.heart) location.hash = b.dataset.heart + '/heart'; else if (b.dataset.y) location.hash = 'y' + b.dataset.y; else if (b.dataset.d) location.hash = b.dataset.d;
     else if (b.dataset.k) { const on = b.classList.contains('on'); stop(); if (on) return; const a = AU = new Audio(Live.src('du', b.dataset.k, 'none.mp3')); b.classList.add('on'); b.textContent = '■ Stop'; a.onended = stop; a.onerror = () => { if (AU !== a) return; stop(); b.textContent = 'Connect to the internet to hear this'; }; a.play().catch(() => {}); } };
-  Live.on(() => { Live.ready('du'); if (D.length) route(); }); Live.ready('du');
+  Live.on(() => { Live.ready('du'); if (D.length && !/\/heart$/.test(location.hash)) route(); }); Live.ready('du');
   fetch('duaas.json', { cache: 'no-cache' }).then((r) => r.json()).then((j) => { D = j; route(); }).catch(() => { $('#main').innerHTML = '<div class="msg"><p>Could not load the duaas. Check the internet and try again.</p></div>'; });
 })();
 </script><script src="../rec-mic.js" data-book="du"></script></body></html>
