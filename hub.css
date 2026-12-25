@@ -7,8 +7,8 @@
 #hub .hLogo{height:32px;width:auto}
 #hub .hApp{height:40px;width:40px;border-radius:10px;margin-left:6px;box-shadow:0 0 0 1px #0001}
 #hub .hBar b{font-size:21px;font-weight:600;letter-spacing:-.01em}
-#hub .hPoster{position:relative;width:100%;max-width:none;margin:0;border-radius:0;box-shadow:none;overflow:hidden;height:clamp(180px,25.7vw,400px);background:#69b1f7}
-#hub .hPoster img{width:100%;height:100%;object-fit:cover;object-position:47% 60%;border-radius:0}
+#hub .hPoster{position:relative;width:100%;max-width:none;margin:0;border-radius:0;box-shadow:none;overflow:hidden;height:clamp(200px,calc(23.8vw + 42px),420px);background:#3f9440}
+#hub .hPoster img{width:100%;height:calc(100% - 41px);object-fit:cover;object-position:47% 100%;border-radius:0}
 #hub #hubTop{border-radius:0}
 #hub .hMain{position:relative;z-index:5;max-width:1120px;margin:-34px auto 0;padding:0 20px}
 #hub .hToday,#hub .hToday.hToday{display:block;width:fit-content;max-width:100%;margin:0 auto 16px;padding:12px 26px!important;border-radius:999px!important;background:var(--blue)!important;color:#fff!important;font-size:17px!important;font-weight:500;text-align:center;text-wrap:balance;box-shadow:0 0 0 6px #ffffff80,0 6px 18px rgba(21,36,63,.22)!important}
@@ -48,9 +48,9 @@
 #hub.saf .hBar,#hub.saf .hPoster{display:none!important}#hub.saf .hMain{margin-top:24px}#hub.saf .hOrd h2.saf{display:flex;color:var(--ink);font:600 26px/1.2 Lexend,system-ui,sans-serif;margin-bottom:14px}
 @media(max-width:560px){
   #hub .hBar{min-height:56px;gap:9px;padding-left:14px;padding-right:14px}#hub .hLogo{height:25px}#hub .hApp{width:34px;height:34px}#hub .hBar b{font-size:18px}
-  #hub .hPoster{height:200px}#hub #hubTop .cap{bottom:36px}#hub .hMain{padding:0 14px;margin-top:-26px}#hub .hGrid{gap:10px}
+  #hub .hPoster{height:226px}#hub #hubTop .cap{bottom:36px}#hub .hMain{padding:0 14px;margin-top:-26px}#hub .hGrid{gap:10px}
   #hub .hC{min-height:82px;gap:12px;padding:11px 12px 11px 11px}#hub .hI{width:56px;height:56px;border-radius:14px}#hub .hC>span:not(.hlCnt){font-size:17px}#hub .hC>span:not(.hlCnt) small{font-size:13.5px}#hub .hC>i,#hub .hlCnt{font-size:13px;padding:6px 10px}
   #hub .hToday,#hub .hToday.hToday{font-size:15.5px!important;padding:10px 20px!important}
 }
-@media(max-height:480px) and (orientation:landscape){#hub .hBar{position:relative}#hub .hPoster{height:170px}}
+@media(max-height:480px) and (orientation:landscape){#hub .hBar{position:relative}#hub .hPoster{height:196px}}
 @media(prefers-reduced-motion:reduce){#hub .hC{transition:none}}
