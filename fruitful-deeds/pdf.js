@@ -12,7 +12,7 @@ window.PDF = (() => {
       img.onerror = () => res(null); img.src = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(svg);
     });
   }
-  const logo = () => A.defLogo || (A.brand?.logo && /^data:image\/png/.test(A.brand.logo) ? A.brand.logo : null);
+  const logo = () => (A.brand?.logoAt && /^data:image\/png/.test(A.brand.logo || '') ? A.brand.logo : A.defLogo || null);
   function header(doc, title, sub) {
     const w = doc.internal.pageSize.getWidth();
     for (let i = 0; i < 40; i++) { const t = i / 39, c = t < .5 ? PUR.map((v, k) => v + (PINK[k] - v) * t * 2) : PINK.map((v, k) => v + (ORG[k] - v) * (t - .5) * 2); doc.setFillColor(...c); doc.rect(w * i / 40, 0, w / 40 + .3, 24, "F"); }

@@ -1142,7 +1142,7 @@ async function makeCerts(list) {
   toast("Making certificates…", 4000);
   try { await Promise.all(['210px "Great Vibes"', '120px "Mr Dafoe"', '800 60px "Baloo 2"', '600 60px "Baloo 2"'].map(f => document.fonts.load(f))); } catch (e) { }
   const art = {
-    logo: await imgFrom(A.defLogo || "logo.png"),
+    logo: await imgFrom((A.brand?.logoAt && A.brand.logo) || A.defLogo || "logo.png"),
     bas: await imgFrom(A.brand?.basW || A.brand?.bas || $("#bas img")?.getAttribute("src") || "bas-white.png"),
     sig: A.set.sigImg ? await imgFrom(A.set.sigImg) : null
   };
@@ -1927,7 +1927,8 @@ async function uploadBrand(kind) {
   const f = await pickFile("image/png,image/jpeg,image/webp,image/gif"); if (!f) return;
   try {
     const orig = await imgToData(f, 360, false), white = await imgToData(f, kind === "logo" ? 260 : 700, true);
-    await setDoc("pub/brand", { ...A.brand, [kind]: orig, [kind + "W"]: white }); toast("Uploaded.");
+    await setDoc("pub/brand", { ...A.brand, [kind]: orig, [kind + "W"]: white, [kind + "At"]: Date.now() });   // (a logo saved without its time is from before the change to As-Suffa: not used)
+    toast("Uploaded.");
   } catch (e) { toast("Could not use that picture."); }
 }
 function genPass() { const ch = "ABCDEFGHJKMNPQRSTUVWXYZabcdefghjkmnpqrstuvwxyz23456789"; const r = crypto.getRandomValues(new Uint32Array(10)); return [...r].map(x => ch[x % ch.length]).join(""); }
