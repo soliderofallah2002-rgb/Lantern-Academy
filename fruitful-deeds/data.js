@@ -1,4 +1,4 @@
-/* Static reference data for the Assuffa Institute tracker */
+/* Static reference data for the As-Suffa Institute tracker */
 window.SCHL = (() => {
   // [English name, Arabic name, verses, start page in the 15-line Madinah Mushaf]
   const SURAH = [

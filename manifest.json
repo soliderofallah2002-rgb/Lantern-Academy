@@ -1,7 +1,7 @@
 {
  "name": "SchoolTilaawah",
  "short_name": "SchoolTilaawah",
- "description": "Assuffa Institute Qur'an recitation app.",
+ "description": "As-Suffa Institute Qur'an recitation app.",
  "start_url": "./index.html",
  "scope": "./",
  "display": "fullscreen",

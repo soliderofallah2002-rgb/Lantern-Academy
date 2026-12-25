@@ -1,7 +1,7 @@
 {
-  "name": "Fruitful Deeds – Assuffa Institute Quraan and behaviour tracker",
+  "name": "Fruitful Deeds – As-Suffa Institute Quraan and behaviour tracker",
   "short_name": "Fruitful Deeds",
-  "description": "Qur'an memorisation and behaviour tracker for Assuffa Institute",
+  "description": "Qur'an memorisation and behaviour tracker for As-Suffa Institute",
   "id": "./",
   "start_url": "./#class",
   "scope": "./",

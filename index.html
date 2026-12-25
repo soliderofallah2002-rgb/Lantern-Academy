@@ -1464,7 +1464,7 @@ body.celebrating #celeb{z-index:100001}   /* the daily-reading fireworks play ov
 <body class="school">
 <div id="hub" role="dialog" aria-modal="true" aria-labelledby="hubTitle">
   <div class="hPoster">
-    <img src="img/menu.jpg" width="1448" height="1086" alt="SchoolTilaawah at Assuffa Institute: Learn, Memorise, Revise">
+    <img src="img/menu.jpg" width="1448" height="1086" alt="SchoolTilaawah at As-Suffa Institute: Learn, Memorise, Revise">
     <h1 id="hubTitle" class="vh">SchoolTilaawah menu</h1>
     <button class="hHot" style="left:31%;top:48.6%;width:37%;height:7.6%" data-go="qaaidah/index.html" aria-label="Audio Qaaidah"><i data-t="qd"></i></button>
     <button class="hHot" style="left:31%;top:57.5%;width:37%;height:7%" data-go="bridge/index.html" aria-label="Bridge to Quraan"><i data-t="br"></i></button>
@@ -1519,7 +1519,7 @@ body.celebrating #celeb{z-index:100001}   /* the daily-reading fireworks play ov
     var sm = (hub.querySelector('.hPoster') || hub).clientWidth < 620;   // a small menu (phone on its side): the short form
     [].forEach.call(hub.querySelectorAll('i[data-t]'), function (i) { var s = v[i.dataset.t] || 0; i.hidden = false; i.textContent = (sm ? '⏱ ' : 'Today: ') + fmt(s); });   // Qaaidah, Bridge and Qur'an: today's time, 0 min too
     document.getElementById('hubToday').innerHTML = all ? 'Reading time today: <b>' + fmt(all) + '</b>' : 'Bismillah — let’s begin';
-    // Arabic and Islamic Studies: for pupils of an Assuffa Institute class (and teachers); open after 15 minutes of reading today,
+    // Arabic and Islamic Studies: for pupils of an As-Suffa Institute class (and teachers); open after 15 minutes of reading today,
     // or after 5 or 10 minutes, or always, as the owner sets in Fruitful Deeds (qr.learnMin)
     var lm = 15; try { var lx = JSON.parse(localStorage.getItem('la.learnMin')); if (lx === 0 || lx === 5 || lx === 10 || lx === 15) lm = lx; } catch (e) {}
     var NEED = lm * 60;

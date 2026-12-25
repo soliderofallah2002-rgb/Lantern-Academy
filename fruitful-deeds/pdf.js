@@ -1,4 +1,4 @@
-/* PDF reports for the Assuffa Institute tracker (jsPDF, loaded from the artifact's own files) */
+/* PDF reports for the As-Suffa Institute tracker (jsPDF, loaded from the artifact's own files) */
 window.PDF = (() => {
   const A = window.APP, N = window.SCHL, R = window.ART;
   const PUR = [106, 27, 154], PINK = [194, 24, 91], ORG = [255, 143, 0], GREY = [110, 96, 128];
@@ -17,7 +17,7 @@ window.PDF = (() => {
     const w = doc.internal.pageSize.getWidth();
     for (let i = 0; i < 40; i++) { const t = i / 39, c = t < .5 ? PUR.map((v, k) => v + (PINK[k] - v) * t * 2) : PINK.map((v, k) => v + (ORG[k] - v) * (t - .5) * 2); doc.setFillColor(...c); doc.rect(w * i / 40, 0, w / 40 + .3, 24, "F"); }
     const lg = A.defLogoW || A.brand?.logoW; let tx = 10; if (lg) { try { const ip = doc.getImageProperties(lg), w = Math.min(42, 20 * ip.width / ip.height), h = w * ip.height / ip.width; doc.addImage(lg, "PNG", 6, 12 - h / 2, w, h, "logoW"); tx = 6 + w + 5; } catch (e) { } }
-    doc.setTextColor(255, 255, 255); doc.setFont("helvetica", "bold"); doc.setFontSize(15); doc.text("Assuffa Institute Quraan and behaviour tracker", tx, 10);
+    doc.setTextColor(255, 255, 255); doc.setFont("helvetica", "bold"); doc.setFontSize(15); doc.text("As-Suffa Institute Quraan and behaviour tracker", tx, 10);
     doc.setFontSize(11); doc.setFont("helvetica", "normal"); doc.text(title + (sub ? "  ·  " + sub : ""), tx, 17);
     doc.setTextColor(40, 24, 64); return 32;
   }
@@ -259,7 +259,7 @@ window.PDF = (() => {
         for (const c of cm) { const lines = doc.splitTextToSize(`${new Date(c.t).toLocaleDateString("en-GB", { day: "numeric", month: "short" })}: ${c.x}`, W - 72); if (y + lines.length * 3.8 > H - 14) break; doc.text(lines, 14, y); y += lines.length * 3.8 + .8; } }
       // ---- the school's stamp, bottom right, at a slight angle like a real one
       const stp = await A.stampOf(A.classes[p.cid]); if (stp) { try { const ip = doc.getImageProperties(stp), sw = 46, sh = sw * ip.height / ip.width; doc.addImage(stp, "PNG", W - 14 - sw, H - 12 - sh, sw, sh, "stamp_" + (p.cid || ""), "MEDIUM", 6); } catch (e) { } }
-      doc.setFont("helvetica", "normal"); doc.setFontSize(7.5); doc.setTextColor(...GREY); doc.text(`Quraan and Behaviour tracker  |  Assuffa Institute  |  ${dateLong}`, W / 2, H - 7, { align: "center" }); doc.setTextColor(...INK);
+      doc.setFont("helvetica", "normal"); doc.setFontSize(7.5); doc.setTextColor(...GREY); doc.text(`Quraan and Behaviour tracker  |  As-Suffa Institute  |  ${dateLong}`, W / 2, H - 7, { align: "center" }); doc.setTextColor(...INK);
     }
     const fname = sel.length === 1 ? `Student report ${A.nm(sel[0])}.pdf` : `Student reports ${A.classes[A.cid]?.name || ""}.pdf`;
     if (info && info.view) return view(doc, fname, sel.length === 1 ? `Student report · ${A.nm(sel[0])}` : `Student reports · ${A.classes[A.cid]?.name || ""}`);

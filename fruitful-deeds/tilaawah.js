@@ -53,8 +53,8 @@
   async function list(path) { const out = []; let pt = ''; do { const j = await fs('GET', path, null, '?pageSize=300' + (pt ? '&pageToken=' + encodeURIComponent(pt) : '')); out.push(...(j.documents || []).map(obj)); pt = j.nextPageToken; } while (pt); return out; }
 
   // every SchoolTilaawah pupil in the madrasah, with their reading minutes by week
-  // Assuffa Institute in SchoolTilaawah, found the same way the app finds it: the teacher's own madrasah, the madrasah of the
-  // teacher's classes, or any madrasah called Assuffa Institute. If there is more than one copy, all their classes are shown.
+  // As-Suffa Institute in SchoolTilaawah, found the same way the app finds it: the teacher's own madrasah, the madrasah of the
+  // teacher's classes, or any madrasah called As-Suffa Institute. If there is more than one copy, all their classes are shown.
   const nk = (n) => String(n || '').toLowerCase().replace(/[^a-z0-9]/g, ''), isOurs = (n) => [TL.school, ...(window.SCHOOL.formerNames || ['Lantern Academy'])].some((x) => nk(n).includes(nk(x)));   // (or its name from before it changed)
   const SCH = { v: null, at: 0 };
   async function findSchool(force) {
