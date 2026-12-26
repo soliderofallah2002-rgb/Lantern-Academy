@@ -29,7 +29,7 @@ window.navInit = function (A) {
   var up = function () { clearTimeout(hT); if (peeking) { peeking = false; A.holdShow(false); setTimeout(function () { held = false; }, 60); } };
   ['pointerup', 'pointercancel', 'pointerleave'].forEach(function (t) { hide.addEventListener(t, up); });
 
-  var hb = $('#bHub'), sp = hb.querySelector('span'); if (sp) sp.textContent = 'Home'; hb.setAttribute('aria-label', 'Home: Qaaidah, duaas, games and more'); hb.title = 'Home'; hb.querySelector('svg').outerHTML = ic('home');
+  var hb = $('#bHub'), sp = hb.querySelector('span'); if (sp) sp.textContent = 'Home'; hb.setAttribute('aria-label', 'Home: the Qur\u2019an\u2019s home page'); hb.title = 'Home'; hb.querySelector('svg').outerHTML = ic('home');
   var he = $('#bHelp'); if (he) { he.innerHTML = ic('help') + '<span>Help</span>'; he.onclick = help.onclick; }
   var mic = $('#mic'), mt = document.createElement('span'); mt.className = 'nvT'; mt.setAttribute('aria-hidden', 'true'); mic.appendChild(mt);
 
@@ -68,6 +68,7 @@ window.navInit = function (A) {
   var two = function () { return A.pages() > 1; };
   // tools that use the space beside the open page
   var wide = function (id) { return function () { if (two()) return press(id); if (innerWidth > innerHeight) { A.toggleView(); setTimeout(function () { press(id); }, 500); return; } A.toast('Turn your phone or iPad sideways to use this', 4000); }; };
+  window.nvWide = function (id) { wide(id)(); };
   function groups() {
     var L = [
       ['My reading', '', [
@@ -99,7 +100,7 @@ window.navInit = function (A) {
     HC.innerHTML = '<h3>On the screen</h3><ul class="nvH">' + row('mic', 'a', 'Recite', 'Read out loud and it follows you. Tap Stop when you finish. Hold it down to switch to listening') +
       row('find', 'k', 'Find', 'Go to any surah, juz or page') + row('mean', 'k', 'Meaning', 'The meaning of each āyah. Tap it again to close') +
       row('eye', 'k', 'Hide words', 'Say the page by heart. Each word appears as you say it. Hold the button for a quick look') +
-      row('home', 'k', 'Home', 'Back to the Qaaidah, duaas and games') + row('swipe', 'k', 'Turn the page', 'Swipe the page, or tap its edge') + row('word', 'k', 'Start from any word', 'Tap the word, then tap Recite') + '</ul>' +
+      row('home', 'k', 'Home', 'The Qur\u2019an\u2019s home page. From there, Menu takes you to the Qaaidah, duaas and games') + row('swipe', 'k', 'Turn the page', 'Swipe the page, or tap its edge') + row('word', 'k', 'Start from any word', 'Tap the word, then tap Recite') + '</ul>' +
       groups().map(function (g) { return '<h3>In More: ' + g[0] + '</h3><ul class="nvH">' + g[2].map(function (t) { return t[4] ? row(t[0], t[5] || g[1], t[1], t[4]) : ''; }).join('') + '</ul>'; }).join('');
   }
   // short messages sit just above the bottom bar, not over it

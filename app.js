@@ -417,7 +417,7 @@ async function psLoad(force) {   // this pupil's passes, copied onto their Schoo
   store.set('psAt', Date.now());
   try { const k = fsO(await fsReq('kid', 'GET', `/tclasses/${CLS.cid}/students/${CLS.sid}`)); const v = k.ps ? JSON.parse(k.ps) : null;
     if (k.fruit && k.fruit !== CLS.fruit) { CLS.fruit = k.fruit; store.set('cls', CLS); } rewardBest(k);   // their fruit and best scores, for the reward games
-    if (JSON.stringify(v) !== JSON.stringify(PS)) { PS = v; store.set('passes', v); psBuild(); if (IMGM()) paint13(); if (rvLocked()) { rvSync(); if ($('#sPlan') && $('#sPlan').classList.contains('open')) showRv(); } } } catch (e) {}
+    if (JSON.stringify(v) !== JSON.stringify(PS)) { PS = v; store.set('passes', v); psBuild(); if (window.qhFresh) qhFresh(); if (IMGM()) paint13(); if (rvLocked()) { rvSync(); if ($('#sPlan') && $('#sPlan').classList.contains('open')) showRv(); } } } catch (e) {}
 }
 function psPaint(p, a, b, front, box, mw, H) {
   if (!PSG) psBuild(); if (!PSG || (!PSG.m.size && !PSG.r.size && PSG.mt < 0 && PSG.rt < 0)) return '';
@@ -1422,7 +1422,7 @@ function bmOpen() {
   P.querySelectorAll('.it').forEach((it) => (it.onclick = () => bmGo(+it.dataset.p, !!it.dataset.ilm)));
 }
 // volume buttons turn the pages (phone and tablet, when switched on in Settings)
-window.qrVol = (d) => { if (document.querySelector('.sheet.open') || ($('#bmPop') && !$('#bmPop').hidden)) return; turn(d); };
+window.qrVol = (d) => { if (document.body.classList.contains('qhOn') || document.querySelector('.sheet.open') || ($('#bmPop') && !$('#bmPop').hidden)) return; turn(d); };
 function volSync() { try { window.QRApp && QRApp.setVolTurn && QRApp.setVolTurn(!!opt.volTurn); } catch (e) {} }
 // ---- memorisation mode: one section — play, loop, hide, tap to hear; recite it from memory, then the set number of times ----
 const MM = { on: false, r: null, prevMode: 'follow', inPass: false, t: 0, blank: true };
@@ -6383,6 +6383,7 @@ function wire() {
   };
   mainEl.addEventListener('click', (e) => { if (performance.now() - dragEnd < 400) { e.stopPropagation(); e.preventDefault(); } }, true);   // a swipe is not a tap on a word
   document.addEventListener('keydown', (e) => {
+    if (document.body.classList.contains('qhOn') && e.key !== 'Escape') return;   // the Qur'an's home page is over the mushaf
     if (e.target.matches('input,textarea,select') || e.target.isContentEditable) return;   // typing in a note
     if (e.key === 'ArrowLeft') turn(1); else if (e.key === 'ArrowRight') turn(-1);
     else if (e.key === ' ') { e.preventDefault(); $('#mic').click(); }
@@ -6491,6 +6492,36 @@ function onOpt(k) {
   }
 }
 
+// what the Qur'an's home page (qh.js) shows and does
+function qhOpenAt(k) { page = W[k].p; ptr = eOf[k]; lastHeardW = -1; render(); }
+function qhTodo() {                                    // today's work: the teacher's plan, or the reader's own
+  const out = [], td = today();
+  if (rvLocked()) {
+    if (PS && !PSG) psBuild();
+    const g = PSG ? PSG.mt : -1;
+    if (g >= 0) { let a = g; while (a > 0 && sOfG(a - 1) === sOfG(g) && !PSG.m.has(a - 1)) a--; out.push({ k: 'New memorising', t: selName([a, g]), go: () => qhOpenAt(firstK(a)) }); }
+    const T = psRevToday(); if (T && T.items.length) out.push({ k: "Today's revision", t: rvGroups(T.items).map((x) => rvRange(x.its)).join(', '), go: () => { const [s, a] = T.items[0], k = W.findIndex((w) => w.s === s && w.a >= (a || 1)); if (k >= 0) qhOpenAt(k); } });
+  } else if (RV.start && rvDayN() >= 0) {
+    const TG = rvTodayGs(); if (TG.length) { const [a, b] = rvProgress(); out.push({ k: `Today's revision: ${a} of ${b} āyāt`, t: rvSurahs(TG), ok: !!RV.done[td], b: a ? 'Carry on' : 'Start', go: rvOpenToday }); }
+  }
+  if (plan.start) { const x = planStats().find((d) => d.date === td); if (x) out.push({ k: `Khatm, day ${x.i + 1} of ${PLANS[plan.days].length}`, t: x.a === x.b ? NAMES[x.a - 1] : `${NAMES[x.a - 1]} to ${NAMES[x.b - 1]}`, ok: x.done, go: () => { if (opt.mode === 'hide') setMode('follow'); openDay(x.i); } }); }
+  const L = store.get('mmLast', null), c = L && MMC[L[0] + '-' + L[1]];
+  if (L && c && c.n > 0 && c.n < mmN()) out.push({ k: `Memorising: recited ${c.n} of ${mmN()} times`, t: selName(L), b: 'Carry on', go: () => window.nvWide('#mmBtn') });
+  return out;
+}
+const qhApi = () => ({ names: NAMES, ar: AR, verses: (s) => VC[s - 1], last: () => PN(NP), log: () => log, todo: qhTodo, at: () => page + '/' + ptr,
+  place: () => { const k = ptr < E.length && shown.includes(W[E[ptr]].p) ? E[ptr] : pageRange[shown[0]][0], p = W[k].p, g = W[k].v, a = p % 2 ? p : p - 1;
+    return { name: NAMES[W[k].s - 1], ar: AR[W[k].s - 1], juz: juzStartG.filter((x) => x <= g).length, page: PN(p), imgs: SCANM() && opt.mushaf !== 'minediary' && IMGM(p) ? [a, a + 1].filter((x) => x >= 1 && x <= NP).map(img13) : [] }; },
+  quiet: () => { if (listening) stopListening(); if (MM.on) mmMode(false); if (TJ.on) tjMode(false); if (AN.on) annMode(false); if (ILM.on) ilmMode(false); if (document.body.classList.contains('trMode')) $('#trmBtn').click(); },
+  to: (t, v) => { if (t === 's') qhOpenAt(sFirstW(+v)); else if (t === 'j') qhOpenAt(firstK(juzStartG[v - 1])); else if (t === 'p') goPage(+v - (IS13() ? 1 : 0)); else { const [s, a] = v.split(':').map(Number); qhOpenAt(firstK(VOFF[s] + a - 1)); } },
+  set: () => $('#bSet').click(), prog: () => $('#bStats').click(), marks: bmOpen,
+  reading: () => { if (LS.on) setListenMode(false); },
+  recite: () => { if (LS.on) setListenMode(false); if (opt.mode === 'hide') setMode('follow'); startListening(); },
+  mem: () => window.nvWide('#mmBtn'),
+  test: () => { if (LS.on) setListenMode(false); setMode('hide'); toast('Words hidden. Tap Recite and say them by heart: each word appears as you say it', 5000); },
+  listen: () => { if (listening) stopListening(); setListenMode(true); lsOpen(); },
+  mean: () => { if (!document.body.classList.contains('trMode')) $('#trmBtn').click(); } });
+
 (async () => {
   plan = Object.assign(plan, store.get('plan', {}));
   buildThemes(); applyTheme(); opt.pray = Object.assign({ city: 'London', method: 'MWL', asr: 'std', high: 'angle' }, opt.pray || {}); bindPrayer();
@@ -6534,6 +6565,7 @@ function onOpt(k) {
   if (window.navInit) navInit({ holdShow, toggleView, toast, setListen: setListenMode, listenOpen: lsOpen, listen: () => LS.on, pages: () => shown.length, madrasah: openMad,
     league: () => (CLS.cid ? () => leagueScreen() : null), revising: () => RV.sess === today() && !RV.done[today()] });
   await render();
+  if (window.qhInit) qhInit(qhApi());
   posLive = true;
   if (opt.engine === 'model' && store.get('modelOnce', false)) startModel();   // warm start after first use
   store.set('modelOnce', opt.engine === 'model' ? store.get('modelOnce', false) : false);

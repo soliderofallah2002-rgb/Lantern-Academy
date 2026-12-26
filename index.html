@@ -1369,7 +1369,7 @@ body.celebrating #celeb{z-index:100001}   /* the daily-reading fireworks play ov
 </style>
 <script src="school-config.js"></script>
 <script src="wakelock.js"></script><script src="fresh.js"></script>
-<link rel="stylesheet" href="hub.css?v=2">
+<link rel="stylesheet" href="hub.css?v=2"><link rel="stylesheet" href="qh.css?v=1">
 <style>.sheet{font-family:Lexend,system-ui,sans-serif}</style>
 </head>
 <body class="school">
@@ -1428,6 +1428,7 @@ body.celebrating #celeb{z-index:100001}   /* the daily-reading fireworks play ov
   </div>
 </div>
 </div>
+<script src="qh.js?v=1"></script>
 <script>
 /* Opening menu: Audio Qaaidah, Bridge to Quraan or the Qur'an. The Qur'an app loads underneath and waits until it is chosen. */
 (function () {
@@ -1484,7 +1485,7 @@ body.celebrating #celeb{z-index:100001}   /* the daily-reading fireworks play ov
   function ordUser() { try { return (JSON.parse(localStorage.getItem('la.opt')) || {}).role === 'ordinary'; } catch (e) { return false; } }
   // Safar Academy pupils (chose it first time, or are in the Safar Academy class): the Qaaidah / Bridge / Qur'an page, every time
   function safUser() { try { return !!(JSON.parse(localStorage.getItem('la.opt')) || {}).safar || /safar\s*academy/i.test((JSON.parse(localStorage.getItem('la.cls')) || {}).cname || ''); } catch (e) { return false; } }
-  function show() { var sf = safUser(), o = ordUser() || sf; var oh = document.querySelector('#hubOrd h2'), op = document.querySelector('#hubOrd p'); if (oh) { oh.lastChild.textContent = sf ? 'Safar Academy' : 'SchoolTilaawah'; var oi = oh.querySelector('img'); if (oi) { oi.src = sf ? 'img/safar.png' : 'img/icon-192.png'; oi.alt = sf ? 'Safar Academy logo' : ''; } oh.classList.toggle('saf', sf); } if (op) op.textContent = sf ? 'What would you like to read today?' : 'Learn to read with the Audio Qaaidah, then the Bridge to Quraan.'; var oq = document.querySelector('#hubOrd [data-go="quran"] small'); if (oq) oq.textContent = sf ? 'Read, listen and revise' : 'Back to the mushaf'; hub.classList.toggle('ord', o); hub.classList.toggle('saf', sf); document.getElementById('hubOrd').hidden = !o; fill(); hub.hidden = false; if (window.hubTopLoad) window.hubTopLoad(); }
+  function show() { if (window.qhHide) window.qhHide(); var sf = safUser(), o = ordUser() || sf; var oh = document.querySelector('#hubOrd h2'), op = document.querySelector('#hubOrd p'); if (oh) { oh.lastChild.textContent = sf ? 'Safar Academy' : 'SchoolTilaawah'; var oi = oh.querySelector('img'); if (oi) { oi.src = sf ? 'img/safar.png' : 'img/icon-192.png'; oi.alt = sf ? 'Safar Academy logo' : ''; } oh.classList.toggle('saf', sf); } if (op) op.textContent = sf ? 'What would you like to read today?' : 'Learn to read with the Audio Qaaidah, then the Bridge to Quraan.'; var oq = document.querySelector('#hubOrd [data-go="quran"] small'); if (oq) oq.textContent = sf ? 'Read, listen and revise' : 'Back to the mushaf'; hub.classList.toggle('ord', o); hub.classList.toggle('saf', sf); document.getElementById('hubOrd').hidden = !o; fill(); hub.hidden = false; if (window.hubTopLoad) window.hubTopLoad(); }
   // the madrasah's top 5s (the app fills them in for pupils signed in to a class)
   window.hubTopDraw = function (T) {
     var el = document.getElementById('hubTop'); if (!el) return;
@@ -1563,7 +1564,8 @@ body.celebrating #celeb{z-index:100001}   /* the daily-reading fireworks play ov
     if (T.qn.length) h += '<div class="pl"><div class="bob">' + plane + rope + banner(T.qn) + '</div></div>';
     el.innerHTML = h; el.hidden = false;
   };
-  function quran(quiet) { hub.hidden = true; go(); if (!quiet) try { history.pushState({ hub: 1 }, ''); } catch (e) {} }
+  function quran(quiet) { hub.hidden = true; go(); if (!quiet) try { history.pushState({ hub: 1 }, ''); } catch (e) {} if (!quiet && home()) window.qhShow(); }
+  function home() { return !!window.qhShow && !ordUser(); }   // the Qur'an's own home page (ordinary users go straight to the mushaf)
   // "skip this menu": straight to the Qur'an at the last page read; the same switch is in Settings
   function skipGet() { try { return localStorage.getItem('la.hubSkip') === '1'; } catch (e) { return false; } }
   function skipSet(v) { try { localStorage.setItem('la.hubSkip', v ? '1' : '0'); } catch (e) {} ['hubSkip', 'optHubSkip'].forEach(function (id) { var x = document.getElementById(id); if (x) x.checked = v; }); }
@@ -1584,9 +1586,9 @@ body.celebrating #celeb{z-index:100001}   /* the daily-reading fireworks play ov
     var b = e.target.closest('[data-go]'); if (!b) return;
     if (b.dataset.go === 'quran') quran(); else location.href = b.dataset.go;
   });
-  addEventListener('popstate', function () { if (hub.hidden) show(); });
+  addEventListener('popstate', function () { if (!hub.hidden) return; if (home() && !window.qhOpen()) window.qhShow(); else show(); });   // back: mushaf → its home page → the menu
   addEventListener('pageshow', function (e) { if (e.persisted && !hub.hidden) fill(); });
-  document.addEventListener('click', function (e) { if (e.target.closest && e.target.closest('#bHub')) show(); });
+  document.addEventListener('click', function (e) { if (e.target.closest && e.target.closest('#bHub')) { if (home()) window.qhShow(); else show(); } });
   window.hubShow = show; window.hubGo = function () { quran(true); };
   window.hubRefill = function () { if (!hub.hidden) fill(); };   // the unlock time changed (Fruitful Deeds)
   // Microphone and voice recognition for the Qaaidah and Bridge pages (reading.js reads "la.vr")
@@ -1777,7 +1779,7 @@ body.celebrating #celeb{z-index:100001}   /* the daily-reading fireworks play ov
 <button id="fsView" aria-label="One page" title="One page (D)"><svg viewBox="0 0 24 24"><rect x="6" y="3.5" width="12" height="17" rx="1"/></svg></button>
 <button id="fsMode" aria-label="Hide or show the words" title="Hide / show the words"><svg viewBox="0 0 24 24"><g class="ic-eye"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></g><path class="ic-heart" d="M12 20.5s-7.5-4.6-9.2-9.3C1.6 7.9 3.7 4.6 7 4.6c2.1 0 3.6 1.2 5 3 1.4-1.8 2.9-3 5-3 3.3 0 5.4 3.3 4.2 6.6-1.7 4.7-9.2 9.3-9.2 9.3z"/></svg></button>
 <div class="toast" id="toast"></div>
-<link rel="stylesheet" href="nav.css?v=2"><script src="nav.js?v=1"></script>
+<link rel="stylesheet" href="nav.css?v=2"><script src="nav.js?v=2"></script>
 <script src="celebrate.js"></script>
 <script src="daygoal.js"></script>
 <script src="sync.js"></script>
