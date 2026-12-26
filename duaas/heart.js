@@ -93,6 +93,7 @@
 .ls img.hvMini{width:62px;height:44px;object-fit:contain;transform:rotate(-6deg);mix-blend-mode:multiply}
 .hvBox{margin:14px 0 6px;padding:16px 12px;border-radius:16px;background:#f3f8fd;border:1.5px solid #d6e1ee;direction:rtl;text-align:center;font:600 33px/1.95 Duaa,serif;color:#160d2b}
 .hvW{display:inline-block;margin:3px 4px;padding:0 9px;border-radius:12px;transition:background .25s,color .25s}.hvX{color:#6b7c96;font-size:.72em;margin:0 4px}
+.fw,.hvW{transition:background .15s,color .15s}.fw{border-radius:.28em;padding:.02em .1em;margin:0 -.1em;-webkit-box-decoration-break:clone;box-decoration-break:clone}.fw.fwDone{color:#19528e}.fw.fwNow,.hvBox .hvW.fwNow{background:#ffd27a;color:#2b1a00}
 .hvBox.hide .hvW{background:#c9d8ea;color:transparent;user-select:none;-webkit-user-select:none}.hvBox.hide .hvW *{visibility:hidden}
 .hvBox .hvW.ok{background:#dff3e5!important;color:#14532d!important;animation:hvPop .35s}.hvBox .hvW.now{box-shadow:0 0 0 3px #f7a833}.hvBox .hvW.bad{background:#ffe7c7!important;color:#7a3b00!important}.hvBox .hvW.shake{animation:hvSh .5s}
 @keyframes hvPop{0%{transform:scale(.8)}60%{transform:scale(1.08)}}@keyframes hvSh{20%,60%{transform:translateX(-6px)}40%,80%{transform:translateX(6px)}}
@@ -217,7 +218,7 @@
   function click(b) {   // a button on the by-heart screen; true if it was one of ours
     if (!S) return false; if (b.id === 'hvMic') { mic(); return true; } if (b.dataset.hp) { begin(+b.dataset.hp); return true; } const h = b.dataset.h; if (!h) return false;
     if (h === 'help') show(); else if (h === 'start' || h === 'heart') begin(S.i); else if (h === 'look') location.hash = S.d.id; else if (h === 'again') { V.load(); paint(); }
-    else if (h === 'hear') { if (S.hear) { S.hear.pause(); S.hear = null; b.textContent = '🔊 Listen'; } else { const a = S.hear = new Audio(Live.src('du', S.P[S.i][2], 'none.mp3')); b.textContent = '■ Stop'; a.onended = a.onerror = () => { if (S && S.hear === a) S.hear = null; b.textContent = '🔊 Listen'; }; a.play().catch(() => {}); } }
+    else if (h === 'hear') { if (S.hear) { S.hear.pause(); S.hear = null; b.textContent = '🔊 Listen'; } else { const a = S.hear = new Audio(Live.src('du', S.P[S.i][2], 'none.mp3')); b.textContent = '■ Stop'; a.onended = a.onerror = () => { if (S && S.hear === a) S.hear = null; b.textContent = '🔊 Listen'; }; a.play().catch(() => {}); const els = [...S.main.querySelectorAll('.hvW')], off = window.Follow ? Follow.run(a, a.src, S.W.map((w) => w.t), els) : () => {}; ['ended', 'error', 'pause'].forEach((t) => a.addEventListener(t, off)); } }
     return true;
   }
   document.addEventListener('visibilitychange', () => { if (document.hidden && S && S.mic) stopped(); }); addEventListener('pagehide', stop);
