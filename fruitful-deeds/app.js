@@ -428,15 +428,29 @@ function renderConnect(msg) {
 async function renderLogin(msg) {
   $("#nav").innerHTML = ""; $("#inst").hidden = true; $("#who").textContent = "";
   let noOwner = false; try { const o = await A.db.doc("meta/owner").get(); noOwner = !o.exists; } catch (e) { }
-  $("#view").innerHTML = `<div class="card login"><h2>Log in</h2><p class="muted">${esc(window.SCHOOL.name)}: teachers, teaching assistants and parents use the email and password the school gave them.</p>
+  document.body.classList.add("front");
+  const FD = document.createElement("div"); FD.className = "frkids"; FD.setAttribute("aria-hidden", "true"); FD.innerHTML = ["apple", "grape", "pineapple", "orange", "kiwi", "strawberry"].map((k, i) => R.avatar(k, "", i * 7 + 3)).join("");
+  $("#view").innerHTML = `<div class="frpic"><img src="../img/as-suffa-building.webp?v=4" alt="${esc(window.SCHOOL.name)}"></div>
+   <div class="frbody"><h1>Fruitful Deeds</h1><p class="frsub">Every pupil’s Qur’an, duaas and good deeds in one place</p>
+   <div class="frways" id="frways"><button data-who="t" class="am"><span><b>I’m a teacher</b><small>Points, tests and reports</small></span>${hIco("arrow")}</button><button data-who="p"><span><b>I’m a parent</b><small>See how your child is doing</small></span>${hIco("arrow")}</button></div>
+   <div class="card login" id="frlog" hidden><h2 id="frt">Log in</h2><p class="muted" id="frm"></p>
    <form id="lf"><label class="f">Email<input type="email" id="le" autocomplete="username" required></label><label class="f" style="margin-top:8px">Password<input type="password" id="lp" autocomplete="current-password" required></label>
-   <button class="btn p" style="margin-top:12px;width:100%">Log in</button></form><p class="neg" id="lmsg">${esc(msg || "")}</p>
-   <div class="row"><button class="btn sm" id="lforgot">Forgot password?</button>${noOwner ? `<button class="btn sm o" id="lowner">First time: create the owner account</button>` : ""}</div></div>`;
+   <button class="btn p" style="margin-top:12px;width:100%">Log in</button></form><p class="neg" id="lmsg" role="status">${esc(msg || "")}</p>
+   <div class="row"><button class="btn sm" id="lforgot">Forgot password?</button><button class="btn sm" id="frback">Back</button>${noOwner ? `<button class="btn sm o" id="lowner">First time: create the owner account</button>` : ""}</div></div>
+   <p class="frhad">“The most beloved deeds to Allah are those done regularly, even if small.”<small>Bukhari and Muslim</small></p></div>`;
+  $(".frpic").appendChild(FD);
+  const who = w => { $("#frways").hidden = !!w; $("#frlog").hidden = !w; if (!w) return;
+    $("#frt").textContent = w === "p" ? "Parent log in" : w === "t" ? "Teacher log in" : "Log in"; $("#frm").textContent = w === "p" ? "Use the email and password the school gave you for your child." : "Use the email and password the school gave you.";
+    $("#frlog").scrollIntoView({ block: "nearest" }); $("#le").focus({ preventScroll: true }); };
+  $("#frways").onclick = e => { const b = e.target.closest("[data-who]"); if (b) who(b.dataset.who); }; $("#frback").onclick = () => who("");
+  const ib = $("#inst"); ib.hidden = false; ib.textContent = "Log in"; ib.dataset.tip = "Log in"; ib.onclick = () => who("a");
+  if (msg) who("a");
   $("#lf").onsubmit = async e => { e.preventDefault(); $("#lmsg").textContent = "Logging in…"; try { await A.fb.signIn($("#le").value.trim(), $("#lp").value); } catch (x) { $("#lmsg").textContent = /network/.test(x.code) ? "Can't reach the internet. Check the connection and try again." : "That email and password didn't match. Please check them and try again."; } };
   $("#lforgot").onclick = async () => { const em = $("#le").value.trim(); if (!em) return ($("#lmsg").textContent = "Type your email first, then press Forgot password."); try { await A.fb.reset(em); $("#lmsg").textContent = "If that email has an account, a link to set a new password is on its way."; } catch (x) { $("#lmsg").textContent = "Couldn't send the email (" + (x.code || "error") + ")."; } };
   const lo = $("#lowner"); if (lo) lo.onclick = renderOwnerSignup;
 }
 function renderOwnerSignup() {
+  document.body.classList.remove("front"); $("#inst").hidden = true;
   $("#view").innerHTML = `<div class="card login"><h2>Create the owner account</h2><p class="muted">The owner adds classes, teachers and pupils. Only one owner can be made.</p>
    <form id="of"><label class="f">Your name<input type="text" id="on" required placeholder="Ustaadh …"></label><label class="f" style="margin-top:8px">Email<input type="email" id="oe" required></label><label class="f" style="margin-top:8px">Password (at least 8 characters)<input type="password" id="op" minlength="8" required></label>
    <button class="btn p" style="margin-top:12px;width:100%">Create owner account</button></form><p class="neg" id="omsg"></p><button class="btn sm" id="oback">Back</button></div>`;
@@ -467,7 +481,7 @@ async function boot() {
   A.fb.onUser(async u => {
     if (!u) { try { localStorage.removeItem("la.recOwn"); } catch (e) { } if (A.uid) location.reload(); else renderLogin(); return; }
     if (A.uid === u.uid) return; A.uid = u.uid;
-    $("#view").innerHTML = `<div class="card empty">Loading the tracker…</div>`;
+    document.body.classList.remove("front"); $("#inst").hidden = true; $("#view").innerHTML = `<div class="card empty">Loading the tracker…</div>`;
     let role = null; try { const r = await A.db.doc("roles/" + u.uid).get(); role = r.exists ? r.data() : null; } catch (e) { }
     if (!role) {
       let o = null; try { o = await A.db.doc("meta/owner").get(); } catch (e) { }
@@ -519,7 +533,9 @@ function listen() {
     A.classes = {}; s.docs.forEach(d => A.classes[d.id] = { id: d.id, ...d.data() });
     let saved = null; try { saved = localStorage.getItem("schl.cid"); } catch (e) { }
     if (!A.cid || !A.classes[A.cid]) A.cid = A.classes[saved] ? saved : Object.keys(A.classes).sort((a, b) => (A.classes[a].name || "").localeCompare(A.classes[b].name || ""))[0] || null;
-    subPupils(); if (first) { first = false; clearTimeout(t); const h = location.hash.slice(1); go(nav.some(n => n.k === h) ? h : "class"); } else render();
+    subPupils(); if (first) { first = false; clearTimeout(t); let h = location.hash.slice(1), on = "1"; try { on = sessionStorage.getItem("schl.on"); sessionStorage.setItem("schl.on", "1"); } catch (e) { }
+      if (!on && h === "class") h = "home";   // opened afresh (home-screen icons made earlier point at the class page): start at Home
+      go(nav.some(n => n.k === h) ? h : "home"); } else render();
   }, e => { clearTimeout(t); $("#view").innerHTML = `<div class="card empty">This login can't open the class data. Check the Firestore rules from the setup guide are published, or ask the owner.</div>`; });
   A.db.doc("cfg/setup").onSnapshot(s => { A.setup = s.exists ? s.data() : null; if (!first) render(); }, () => { });
   A.db.doc("adm/settings").onSnapshot(s => { A.set = s.exists ? s.data() : {}; if (!first) render(); }, () => { });
@@ -532,7 +548,8 @@ function subPupils() {
   if (!A.cid) { A.unsubP = null; return; }
   const cid = A.cid;
   const u = A.db.collection("pupils").where("cid", "==", cid).onSnapshot(s => {
-    if (A.cid !== cid) return; A.P = {}; s.docs.forEach(d => A.P[d.id] = { id: d.id, ...d.data() });
+    if (A.cid !== cid) return; if (A.page === "home") { A.P = {}; s.docs.forEach(d => A.P[d.id] = { id: d.id, ...d.data() }); return; }
+    A.P = {}; s.docs.forEach(d => A.P[d.id] = { id: d.id, ...d.data() });
     if (A.page === "class") { if (A._lc !== cid) { A._lc = cid; renderClass(); } else renderTilesOnly(); } else if (!document.activeElement || !document.activeElement.matches("input,textarea,select")) render();
   }, e => console.warn(e));
   A.unsubP = u; u.cid = cid;
@@ -545,16 +562,16 @@ const SET = () => {
 A.SET = SET;
 
 function buildNav() {
-  nav = A.parent ? [] : [{ k: "class", n: "Class", i: R.ICON.apple }, { k: "tracker", n: "Tracker", i: R.ICON.book }, { k: "overview", n: "Overview", i: R.ICON.chart }, { k: "setup", n: "Setup", i: R.ICON.gear }];
+  nav = A.parent ? [] : [{ k: "home", n: "Home" }, { k: "class", n: "Class", i: R.ICON.apple }, { k: "tracker", n: "Tracker", i: R.ICON.book }, { k: "overview", n: "Overview", i: R.ICON.chart }, { k: "setup", n: "Setup", i: R.ICON.gear }];
   if (A.owner && !A.parent) nav.push({ k: "admin", n: "Admin", i: R.ICON.crown });
-  $("#nav").innerHTML = nav.map(n => `<button data-k="${n.k}">${n.n}</button>`).join("");
+  $("#nav").innerHTML = nav.map(n => `<button data-k="${n.k}">${hIco(n.k)}${n.n}</button>`).join("");
   $("#nav").onclick = e => { const b = e.target.closest("button"); if (b) { SND.unlock(); go(b.dataset.k); } };
 }
 document.addEventListener("pointerover", e => { const b = e.target.closest?.("[data-tip]"); const tip = $("#tip"); if (!b) { tip.classList.remove("show"); return; } tip.textContent = b.dataset.tip; const r = b.getBoundingClientRect(); tip.style.left = Math.min(innerWidth - 120, Math.max(6, r.left + r.width / 2 - 40)) + "px"; tip.style.top = (r.bottom + 6) + "px"; tip.classList.add("show"); });
 document.addEventListener("focusin", e => { if (!e.target.closest?.("[data-tip]")) $("#tip").classList.remove("show"); });
 function go(k) {
   A.page = k; $$("#nav button").forEach(b => b.classList.toggle("on", b.dataset.k === k));
-  document.body.classList.add("in"); document.body.classList.toggle("cls", k === "class"); if (k !== "class") $("#tools").innerHTML = "";
+  document.body.classList.add("in"); document.body.classList.toggle("cls", k === "class"); document.body.classList.toggle("home", k === "home"); if (k !== "class") $("#tools").innerHTML = "";
   try { history.replaceState(null, "", "#" + k); } catch (e) { }
   closeSheet(); render(); scrollTo(0, 0); navRec(); fitSoon();
 }
@@ -610,7 +627,7 @@ function render() {
   if (!Object.keys(A.classes).length && A.page !== "admin" && A.page !== "setup") {
     v.innerHTML = `<div class="card empty"><h2>Welcome!</h2><p>No classes yet. ${A.owner ? "Open Admin to add your first class and pupils." : "Ask the owner to add classes in Admin."}</p>${A.owner ? `<button class="btn p" onclick="APP.go('admin')">Go to Admin</button>` : ""}</div>`; return;
   }
-  ({ class: renderClass, tracker: renderTracker, overview: renderOverview, setup: renderSetup, admin: renderAdmin }[A.page] || renderClass)();
+  ({ home: renderHome, class: renderClass, tracker: renderTracker, overview: renderOverview, setup: renderSetup, admin: renderAdmin }[A.page] || renderClass)();
 }
 A.render = render;
 // headings and buttons in words only: a picture in front of the words is left out (one that stands alone stays)
@@ -619,6 +636,66 @@ A.render = render;
   let q = 0; new MutationObserver(() => { if (!q) q = requestAnimationFrame(() => { q = 0; plain(); }); }).observe(v, { childList: true, subtree: true }); }
 const classSel = (id = "csel") => `<select id="${id}" aria-label="Class">${Object.values(A.classes).sort((a, b) => (a.name || "").localeCompare(b.name || "")).map(c => `<option value="${esc(c.id)}" ${c.id === A.cid ? "selected" : ""}>${esc(c.name)}</option>`).join("")}</select>`;
 A.classSel = classSel;
+
+// ---------- HOME: the teacher's classes, who needs them, this week's top pupils ----------
+function hIco(k) {
+  const d = { home: "M4 11l8-7 8 7M6 9.5V20h12V9.500M10 20v-5h4v5", class: "M8 11a3.200 3.200 0 1 0 0-6.400A3.200 3.200 0 0 0 8 11zM2.500 19.500c0-3.500 2.400-5.500 5.500-5.500s5.500 2 5.500 5.500M16 11a2.800 2.800 0 1 0 0-5.600M16.500 14c2.900 0 5 1.900 5 5", tracker: "M12 7c-2-1.500-5-2-8-1.500V18c3-.5 6 0 8 1.500 2-1.500 5-2 8-1.500V5.500C17 5 14 5.500 12 7zM12 7v12.500", overview: "M5 20v-8M12 20V5M19 20v-5M3.500 20h17", setup: "M4 7h9M17 7h3M4 17h3M11 17h9M15 5v4M9 15v4", admin: "M12 3.500l7.500 3v5c0 4.500-3 7.500-7.500 9-4.500-1.500-7.500-4.500-7.500-9v-5zM9 12l2.200 2.200L15 10",
+    arrow: "M5 12h14M13 6l6 6-6 6", star: "M12 4l2.400 5 5.600.7-4.100 3.800 1.100 5.500-5-2.800-5 2.800 1.100-5.500L4 9.700 9.600 9z", cup: "M8 4h8v5a4 4 0 0 1-8 0zM8 6H5v1a3 3 0 0 0 3 3M16 6h3v1a3 3 0 0 1-3 3M12 13v4M9 20h6M10 17h4", rep: "M6 3.500h8l4 4V20.500H6zM14 3.500v4h4M9 12h6M9 15.500h6", hall: "M3.500 5h17v11h-17zM9 20h6M12 16v4", quran: "M6 4h12v16H6zM9.500 8h5M12 12l2 2-2 2-2-2z" }[k];
+  return d ? `<svg class="hico" viewBox="0 0 24 24" aria-hidden="true"><path d="${d}"/></svg>` : "";
+}
+const HM = { sub: {}, D: {}, all: false, q: 0 };   // each class shown on Home is listened to, so the figures stay right while it is open
+const hmKey = () => "schl.mine." + (A.uid || "");
+const hmSorted = () => Object.values(A.classes).sort((a, b) => (a.name || "").localeCompare(b.name || "", undefined, { numeric: true }));
+function hmMine() { let m = null; try { m = JSON.parse(localStorage.getItem(hmKey()) || "null"); } catch (e) { } const all = hmSorted(), l = Array.isArray(m) ? all.filter(c => m.includes(c.id)) : all; return l.length ? l : all; }
+function hmListen(cs) {
+  const keep = new Set(cs.map(c => c.id));
+  for (const id in HM.sub) if (!keep.has(id)) { try { HM.sub[id](); } catch (e) { } delete HM.sub[id]; delete HM.D[id]; }
+  cs.forEach(c => { if (HM.sub[c.id]) return; HM.sub[c.id] = () => { };
+    HM.sub[c.id] = A.db.collection("pupils").where("cid", "==", c.id).onSnapshot(s => { HM.D[c.id] = s.docs.map(d => ({ id: d.id, ...d.data() })); if (A.page === "home" && !HM.q) HM.q = setTimeout(() => { HM.q = 0; if (A.page === "home") renderHome(); }, 120); }, e => { console.warn(e); HM.D[c.id] = HM.D[c.id] || []; delete HM.sub[c.id]; }); });
+}
+// why a pupil is on the list, most pressing first
+function hmWhy(p) {
+  const w = weeksUnread(p); if (w >= 2 && !readThisWeek(p)) return [100 + w, `Not read for ${w} weeks`];
+  if (targetStatus(p).s === "behind") return [50, "Behind the half-term target"];
+  const t = (p.tests || []).filter(x => !x.ab).sort((a, b) => a.d < b.d ? 1 : -1).slice(0, 2), mx = gmax(yearP(p));
+  return t.length === 2 && t.every(x => x.g / mx <= .4) ? [40, "Last two tests were low"] : null;
+}
+function hmOpen(cid, page, pid) {
+  if (cid && A.classes[cid] && cid !== A.cid) { A.cid = cid; try { localStorage.setItem("schl.cid", cid); } catch (e) { } subPupils(); }
+  if (cid && HM.D[cid] && !Object.keys(A.P).length) HM.D[cid].forEach(p => A.P[p.id] = p);
+  if (pid) A.pid = pid; go(page);
+}
+async function hmPick() {
+  const mine = new Set(hmMine().map(c => c.id));
+  const r = await dialog(`<h2>Choose my classes</h2><p class="muted">Home shows only the ones you tick, on this device. You can still open any class from the Class page.</p><div class="hmticks">${hmSorted().map(c => `<label class="sw"><input type="checkbox" name="c_${esc(c.id)}" ${mine.has(c.id) ? "checked" : ""}>${esc(c.name)}</label>`).join("")}</div><div class="row" style="margin-top:14px"><button class="btn p" data-v="ok">Save</button><button class="btn" data-v="x">Cancel</button></div>`);
+  if (r.v !== "ok") return; const l = hmSorted().filter(c => r.form["c_" + c.id]).map(c => c.id); if (!l.length) return toast("Tick at least one class.");
+  try { if (l.length === Object.keys(A.classes).length) localStorage.removeItem(hmKey()); else localStorage.setItem(hmKey(), JSON.stringify(l)); } catch (e) { } renderHome();
+}
+function renderHome() {
+  const cs = hmMine(); hmListen(cs);
+  const ready = cs.every(c => HM.D[c.id]), hol = holiday(wk(new Date())), mon = +monday(new Date()), D = c => HM.D[c.id] || [], n = (x, w) => `${x} ${w}${x === 1 ? "" : "s"}`;
+  const P = cs.flatMap(c => D(c).map(p => ({ p, c }))), left = P.filter(x => !readThisWeek(x.p)).length;
+  const who = (A.me.name || "").trim(), nmH = !who || /@/.test(who) ? "" : /^(ustaadh|ustadh|ustaad|ustadha|ustaadha|mufti|mawlana|maulana|molana|shaykh|sheikh|sh|mr|mrs|miss|ms|apa|appa|qari|hafiz|imam|dr)\b/i.test(who) ? who : who === "Hasan" || (A.isOwner && /^hasan\b/i.test(who)) ? "Ustaadh Hasan" : who;
+  const line = !ready ? "Counting up the week…" : !P.length ? "No pupils in these classes yet." : hol ? "It’s a holiday week." : left ? `${n(left, "pupil")} still ${left === 1 ? "needs" : "need"} to read to you this week.` : "Every pupil has read this week, alhamdulillah.";
+  const need = P.map(x => ({ ...x, w: hmWhy(x.p) })).filter(x => x.w).sort((a, b) => b.w[0] - a.w[0] || nm(a.p).localeCompare(nm(b.p))), show = HM.all ? need : need.slice(0, 4);
+  const top = P.map(x => ({ ...x, v: sum((x.p.log || []).filter(l => l.t >= mon && l.t >= (x.p.resetAt || 0)).map(l => l.v)) })).filter(x => x.v > 0).sort((a, b) => b.v - a.v || nm(a.p).localeCompare(nm(b.p))).slice(0, 3);
+  const face = p => R.avatar(p.fruit, "", seedOf(p));
+  const pod = (x, i) => x ? `<button class="hmp p${i + 1}" data-hc="${esc(x.c.id)}" data-go="tracker" data-pid="${esc(x.p.id)}">${face(x.p)}<span class="hmst"><b>${ord(i + 1)}</b>${n(x.v, "point")}</span><span class="hmn">${esc(nm(x.p))}</span></button>` : "";
+  const L = [["duaas", "tracker", "Duaas"], ["read", "star", "Reading points"], ["league", "cup", "Class league"], ["rep", "rep", "Student reports"], ["hall", "hall", "Hall display"]];
+  $("#view").innerHTML = `<section class="hmhero"><div class="hmhi"><p>${new Date().toLocaleDateString("en-GB", { weekday: "long", day: "numeric", month: "long" })}</p><h1>Assalaamu alaikum${nmH ? `,<br>${esc(nmH)}` : ""}</h1><p id="hmline">${line}</p></div><img src="../img/as-suffa-building.webp?v=4" alt="${esc(window.SCHOOL.name)}"></section>
+  <div class="hmwrap"><section class="card"><div class="hmh"><h2>Your classes</h2>${Object.keys(A.classes).length > 1 ? `<button class="btn sm" id="hmpick">Choose my classes</button>` : ""}</div>
+   <div class="hmcs">${cs.map(c => { const l = D(c), rd = l.filter(readThisWeek).length; return `<div class="hmc"><div class="hmct"><div><h3>${esc(c.name)}</h3><span>${HM.D[c.id] ? n(l.length, "pupil") : "Loading…"}</span></div><div class="hmf" aria-hidden="true">${l.slice(0, 3).map(face).join("")}</div></div>
+     <div class="hmr"><span>Read this week</span><b>${rd} of ${l.length}</b></div><i class="ovbar"><i style="width:${l.length ? rd / l.length * 100 : 0}%"></i></i>
+     <div class="hmb"><button class="btn o" data-hc="${esc(c.id)}" data-go="class" aria-label="Give points, ${esc(c.name)}">Give points</button><button class="btn hmo" data-hc="${esc(c.id)}" data-go="tracker" aria-label="Add a test, ${esc(c.name)}">Add a test</button></div></div>`; }).join("")}</div></section>
+  <div class="hm2"><section class="card" id="hmneed"><div class="hmh"><h2>Needs your attention</h2>${need.length > 4 ? `<button class="btn sm" id="hmall">${HM.all ? "Show fewer" : "See all " + need.length}</button>` : ""}</div>
+    ${show.map(x => `<button class="hmrow" data-hc="${esc(x.c.id)}" data-go="tracker" data-pid="${esc(x.p.id)}">${face(x.p)}<span class="hmw"><b>${esc(nm(x.p))}</b><small>${esc(x.c.name)}</small></span><span class="hmy">${esc(x.w[1])}</span><span class="hmgo">Open</span></button>`).join("") || `<p class="muted">${ready ? "Nobody just now, alhamdulillah." : "Loading…"}</p>`}</section>
+   <section class="card" id="hmtop"><h2>Top pupils this week</h2>${top.length ? `<div class="hmpod">${pod(top[1], 1)}${pod(top[0], 0)}${pod(top[2], 2)}</div>` : `<p class="muted">${ready ? "No points given yet this week. The first three will stand here." : "Loading…"}</p>`}</section></div>
+  <nav class="hml" id="hmlinks" aria-label="Shortcuts">${L.map(([a, i, t]) => `<button data-l="${a}">${hIco(i)}<span>${t}</span></button>`).join("")}<a href="../index.html">${hIco("quran")}<span>Open the Qur’an app</span></a></nav></div>`;
+  const pk = $("#hmpick"), al = $("#hmall"); if (pk) pk.onclick = hmPick; if (al) al.onclick = () => { HM.all = !HM.all; renderHome(); };
+  $("#view").querySelectorAll("[data-hc]").forEach(b => b.onclick = () => { SND.unlock(); hmOpen(b.dataset.hc, b.dataset.go, b.dataset.pid); });
+  const tl = id => { const b = document.getElementById(id); if (b && !b.hidden) b.click(); else toast("SchoolTilaawah is still connecting. Try again in a moment."); };
+  $("#hmlinks").onclick = e => { const b = e.target.closest("[data-l]"); if (!b) return; ({ duaas: () => { A.ovTab = "du"; hmOpen(A.cid, "overview"); }, read: () => tl("tlBtn"), league: () => tl("tlLgC"), rep: () => { A.ovTab = "class"; hmOpen(A.cid, "overview"); setTimeout(() => $("#srep")?.click(), 60); }, hall: openHall })[b.dataset.l](); };
+}
 
 // ---------- CLASS SCREEN ----------
 function visible() {
@@ -962,7 +1039,7 @@ function openHall() {
   const h = document.createElement("div"); h.id = "hall";
   const logo = $("#logoimg")?.src || "", bas = $("#bas img")?.src || "";
   h.innerHTML = `<canvas class="hsky"></canvas><canvas class="hfw"></canvas>
-   <header class="hhead"><img class="hlogo" src="${esc(logo)}" alt=""><div class="htitle"><div class="hbas">${bas ? `<img src="${esc(bas)}" alt="">` : ""}</div><h2 class="hall-fd" aria-label="Fruitful Deeds"><span style="color:#e8232f">F</span><span style="color:#f7941d">r</span><span style="color:#ffd21f">u</span><span style="color:#4cbb3a">i</span><span style="color:#2f9be8">t</span><span style="color:#8f3fd6">f</span><span style="color:#e8232f">u</span><span style="color:#f7941d">l</span> <span style="color:#4cbb3a">D</span><span style="color:#2f9be8">e</span><span style="color:#8f3fd6">e</span><span style="color:#e8232f">d</span><span style="color:#f7941d">s</span></h2><div class="hhad">“The most beloved deeds to Allah are those done regularly, even if small.”<small>Bukhari &amp; Muslim</small></div><h1 class="hstars">⭐ Today's stars ⭐</h1><div class="hdate"></div></div><div class="hclock"></div></header>
+   <header class="hhead"><img class="hlogo" src="${esc(logo)}" alt=""><div class="htitle"><div class="hbas">${bas ? `<img src="${esc(bas)}" alt="">` : ""}</div><h2 class="hall-fd">Fruitful Deeds</h2><div class="hhad">“The most beloved deeds to Allah are those done regularly, even if small.”<small>Bukhari &amp; Muslim</small></div><h1 class="hstars">⭐ Today's stars ⭐</h1><div class="hdate"></div></div><div class="hclock"></div></header>
    <main class="hstage"><div class="hempty">No points yet today.<br><span>The first star of the day could be you!</span></div></main>
    <div class="hticker"><div class="hlabel">Just now</div><div class="htrack"><div class="hmove"></div></div></div>
    <div class="hctl"><button data-h="snd" title="Sound">🔇</button><button data-h="fs" title="Full screen">⛶</button><button data-h="x" title="Close">✕</button></div>
@@ -1663,6 +1740,7 @@ const HELP = (() => {
     ["#nback", "Back", "Go back to the screen you were on before."],
     ["#nfwd", "Forward", "Go forward again after pressing Back."],
     ["#nundo", "Undo", "Takes back the last thing you did (points, tests, comments). Press again to undo the one before. Ctrl+Z also works."],
+    ["#nav [data-k=home]", "Home", "Your classes, who needs you, and this week's top pupils."],
     ["#nav [data-k=class]", "Class page", "The pupils' fruit tiles for giving points."],
     ["#nav [data-k=tracker]", "Tracker", "One pupil's tests, memorisation target, comments and points log."],
     ["#nav [data-k=overview]", "Overview", "Charts and a sortable table for the whole class, CSV download and student reports."],
@@ -1672,6 +1750,14 @@ const HELP = (() => {
     ["#nhelp", "Help", "Shows these labels. Tap it on any page."]
   ];
   const P = {
+    home: { t: "Home", i: "Your classes at a glance, who to chase, and one-tap ways to the jobs you do most.", s: [
+      ["#hmpick", "Choose my classes", "Pick the classes you teach. Home then shows only those, on this device."],
+      ["[data-hc][data-go=class]", "Give points", "Opens that class's fruits."],
+      ["[data-hc][data-go=tracker]", "Add a test", "Opens that class's tracker."],
+      ["#hmneed", "Needs your attention", "Pupils not read with for two weeks or more, behind their half-term target, or with two low tests in a row. Tap one to open them."],
+      ["#hmtop", "Top pupils this week", "The most points earned since Monday, from the classes shown."],
+      ["#hmlinks", "Shortcuts", "Straight to duaas, reading points, the league, reports, the hall display and the Qur'an app."]
+    ] },
     class: { t: "Class page", i: "Give points to pupils for good work and behaviour. Each pupil is a fruit. Tap a card to give that pupil points.", s: [
       ["#csel", "Choose a class", "Switch between your classes."],
       ["[data-a=all]", "Whole class points", "Give the same skill or behaviour to every pupil present."],
