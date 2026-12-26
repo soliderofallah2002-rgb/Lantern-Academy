@@ -91,6 +91,7 @@ h2{margin:18px 0 8px;font-size:22px}h3{margin:16px 0 6px}
 .bin .got span{background:#e8f8ea;border-radius:10px;padding:0 8px}
 .big{font-size:54px}
 .win{text-align:center}.win h2{font-size:32px;margin:6px 0;color:var(--gr)}
+.act .stMini{position:absolute;right:8px;top:6px;width:62px;height:42px;object-fit:contain;transform:rotate(-7deg);mix-blend-mode:multiply;pointer-events:none}.act.big .stMini{display:none}@media(min-width:461px){.act .stMini{position:static;grid-column:3;grid-row:1/3;width:58px}.act:has(.stMini) .go{display:none}}
 .stamp{width:150px;transform:rotate(-8deg);animation:stp .6s cubic-bezier(.3,1.6,.5,1)}@keyframes stp{from{transform:scale(3) rotate(-30deg);opacity:0}}
 .burst{position:fixed;pointer-events:none;font-size:26px;animation:up .9s ease-out forwards;z-index:99}@keyframes up{to{transform:translateY(-80px) scale(1.4);opacity:0}}
 .lockMsg{text-align:center;padding:40px 10px}
@@ -235,7 +236,7 @@ header{background:#19528e;border-radius:0;box-shadow:0 1px 6px rgba(21,36,63,.2)
 <header><button class="hb" id="back">◀ Back</button><h1 id="hd">Learn</h1><span class="pts" id="pts">⭐ 0</span></header>
 <main id="main"></main>
 <div id="play"><div class="pt"><button class="hb" id="pBack" style="background:var(--pu)">✕</button><h3 id="pTitle"></h3><span class="pts" id="pPts" style="box-shadow:0 2px 0 #0002">⭐ 0</span></div><div class="prog"><i id="pBar" style="width:0"></i></div><div id="stage"></div></div>
-<script src="../school-config.js"></script><script src="../school-live.js"></script>
+<script src="../school-config.js"></script><script src="../school-live.js"></script><script src="../cheer.js?v=1"></script>
 <script>
 /* SchoolTilaawah · Arabic and Islamic Studies.
    Each pupil sees only their own year's topics, and only those their teacher has released for the class in Fruitful
@@ -383,7 +384,7 @@ header{background:#19528e;border-radius:0;box-shadow:0 1px 6px rgba(21,36,63,.2)
       </div>`;
     scrollTo(0, 0);
     $('#main').querySelectorAll('[data-say]').forEach((b) => b.onclick = () => say(b.dataset.say));
-    $('#main').querySelectorAll('[data-a]').forEach((b) => b.onclick = () => { ac(); play(L, b.dataset.a); });
+    $('#main').querySelectorAll('[data-a]').forEach((b) => b.onclick = () => { ac(); play(L, b.dataset.a); }); stamped(L);
   }
 
   // ---------- Islamic Studies: picture cards, key words, then games ----------
@@ -473,13 +474,27 @@ header{background:#19528e;border-radius:0;box-shadow:0 1px 6px rgba(21,36,63,.2)
   function markWrong(L, k) { const w = weakOf(L); if (w.indexOf(k) < 0) w.push(k); saveP(); }
   function markRight(L, k) { const w = weakOf(L), i = w.indexOf(k); if (i >= 0) { w.splice(i, 1); saveP(); } }
 
+  // ---------- Arabic: a game finished with no mistakes earns the teacher's stamp (cheer.js) ----------
+  const stampSrc = () => { const f = window.SCHOOL.myStamp(); return (/^data:/.test(f) ? '' : '../') + f; };
+  const NM = (() => { const n = String(cls.name || '').trim().split(/\s+/)[0]; return n && n.length < 16 ? ', ' + n : ''; })();
+  const WELL = [['Mā shā’ Allāh', 'Every answer was right. Keep practising so you never forget these words.'], ['Excellent', 'You did not make a single mistake. May Allah increase you in knowledge.'], ['Well done', 'No mistakes at all! Your Arabic is getting stronger every day.'], ['Tabārak Allāh', 'All correct! Now teach these words to someone at home.'], ['Amazing work', 'You got everything right the first time. Keep it up!']];
+  const TRY = SUBJ === 'ar' ? '<p class="note">Get everything right first time to earn your teacher’s stamp.</p>' : '';
+  let ACT = '';   // the game being played
+  function perfect(L, small, back, again) {   // true if the stamp was given
+    if (SUBJ !== 'ar') return false; P.st = P.st || {}; (P.st[L.id] = P.st[L.id] || {})[ACT] = today(); saveP();
+    const [t, m] = pick(WELL); try { if (AUD) AUD.pause(); speechSynthesis.cancel(); } catch (e) {}
+    Cheer.win({ title: t + NM + '!', text: m, small, stamp: stampSrc(), buttons: [back || ['Back to the topic', () => $('#pBack').click()], ['Play again', again]] }); return true;
+  }
+  // the small stamp on each game already done with no mistakes
+  const stamped = (L) => { if (SUBJ !== 'ar') return; const d = (P.st || {})[L.id] || {}; $('#main').querySelectorAll('.act[data-a]').forEach((b) => { if (d[b.dataset.a]) b.insertAdjacentHTML('beforeend', `<img class="stMini" src="${esc(stampSrc())}" alt="Stamped: no mistakes">`); }); };
+
   // ---------- the activity screen ----------
   let STOP = null;
   function shell(title) { if (STOP) STOP(); STOP = null; $('#play').classList.add('on'); $('#pTitle').textContent = title; $('#pBar').style.width = '0'; $('#stage').innerHTML = ''; saveP(); return $('#stage'); }
   $('#pBack').onclick = () => { if (STOP) STOP(); STOP = null; try { speechSynthesis.cancel(); } catch (e) {} $('#play').classList.remove('on'); if (CUR) lesson(CUR); };
   const bar = (f) => { $('#pBar').style.width = Math.round(Math.min(1, f) * 100) + '%'; };
   function play(L, a) {
-    mvD(2);
+    mvD(2); ACT = a; Cheer.sound.ready();
     if (SUBJ === 'is') { const B = isBank(L); return ({ flash: aFlash, match: aMatch, quiz: (L) => aRun(L, B.filter((q) => q.k[0] === 'q' || q.k[0] === 'w'), '❓ Quiz', 10), tf: (L) => aRun(L, B.filter((q) => q.tf), '✅ True or false?', 99), balloon: aBalloon, order: (L) => aRun(L, B.filter((q) => q.kind === 'build'), '🔢 Put in order', 99), sort: aSort, test: aTest })[a](L); }
     ({ flash: aFlash, match: aMatch, quiz: (L) => aRun(L, bank(L).filter((q) => q.k[0] === 'w' || q.k[0] === 'p'), '❓ Word quiz', 10), listen: aListen, pics: aPics, gap: (L) => aRun(L, bank(L).filter((q) => q.k[0] === 'p'), '✏️ Fill the gap', 99), build: (L) => aRun(L, bank(L).filter((q) => q.kind === 'build'), '🧩 Build it', 99), sort: aSort, test: aTest })[a](L);
   }
@@ -520,7 +535,8 @@ header{background:#19528e;border-radius:0;box-shadow:0 1px 6px rgba(21,36,63,.2)
     function right(it, e, hadWrong) { if (!hadWrong && !seenWrong.has(it.k)) { firstTry++; } if (!gotK.has(it.k)) { gotK.add(it.k); done++; } markRight(L, it.k); gain(L, 1, e && e.clientX, e && e.clientY); }
     function wrong(it) { wrongs++; if (!seenWrong.has(it.k)) { seenWrong.add(it.k); markWrong(L, it.k); } q.splice(Math.min(2, q.length), 0, it); }   // back in two questions' time
     function finish() {
-      bar(1); yay(); s.innerHTML = `<div class="win"><div class="big">🎉</div><h2>Well done!</h2><p>${firstTry} of ${total} right first time${wrongs ? ' — and you fixed every mistake!' : '!'}</p><button class="next" id="nx">Back to the topic</button> <button class="next" id="ag" style="background:linear-gradient(#b388ff,#7b2ff7);box-shadow:0 5px 0 #4a1b9e">Play again</button></div>`;
+      bar(1); if (!onDone && !wrongs && perfect(L, `${title.replace(/^\S+ /, '')} · ${total} out of ${total}`, null, () => aRun(L, Q, title, max, onDone))) return;
+      yay(); s.innerHTML = `<div class="win"><div class="big">🎉</div><h2>Well done!</h2><p>${firstTry} of ${total} right first time${wrongs ? ' — and you fixed every mistake!' : '!'}</p>${wrongs ? TRY : ''}<button class="next" id="nx">Back to the topic</button> <button class="next" id="ag" style="background:linear-gradient(#b388ff,#7b2ff7);box-shadow:0 5px 0 #4a1b9e">Play again</button></div>`;
       s.querySelector('#nx').onclick = () => $('#pBack').click(); s.querySelector('#ag').onclick = () => aRun(L, Q, title, max, onDone);
       if (onDone) onDone(firstTry, total);
     }
@@ -538,7 +554,7 @@ header{background:#19528e;border-radius:0;box-shadow:0 1px 6px rgba(21,36,63,.2)
   }
   // Match up: tap an Arabic word, then its English meaning
   function aMatch(L) {
-    const s = shell('🔗 Match up'); const set = shuffle(L.words).slice(0, 6); let left = set.length, sel = null;
+    const s = shell('🔗 Match up'); const set = shuffle(L.words).slice(0, 6); let left = set.length, sel = null, slips = 0;
     const ar = shuffle(set), en = shuffle(set);
     s.innerHTML = `<div class="q">${SUBJ === 'is' ? 'Tap a key word, then its meaning' : 'Tap an Arabic word, then its meaning'}</div><div class="mt"><div style="display:flex;flex-direction:column;gap:10px">${ar.map((w) => `<button data-k="${esc(w[1])}" data-s="ar">${A(w[0])}</button>`).join('')}</div><div style="display:flex;flex-direction:column;gap:10px">${en.map((w) => `<button data-k="${esc(w[1])}" data-s="en">${esc(w[1])}</button>`).join('')}</div></div>`;
     s.querySelectorAll('.mt button').forEach((b) => b.onclick = (e) => {
@@ -546,8 +562,8 @@ header{background:#19528e;border-radius:0;box-shadow:0 1px 6px rgba(21,36,63,.2)
       if (!sel) { b.classList.add('no'); setTimeout(() => b.classList.remove('no'), 400); return; }
       const i = L.words.findIndex((w) => w[1] === sel.dataset.k);
       if (sel.dataset.k === b.dataset.k) { yay(); sel.classList.add('done'); b.classList.add('done'); markRight(L, 'w' + i + 'e'); gain(L, 1, e.clientX, e.clientY); sel = null; left--; bar(1 - left / set.length);
-        if (!left) setTimeout(() => { s.innerHTML = '<div class="win"><div class="big">🔗</div><h2>All matched!</h2><button class="next" id="ag">Play again</button></div>'; s.querySelector('#ag').onclick = () => aMatch(L); }, 600); }
-      else { boo(); b.classList.add('no'); setTimeout(() => b.classList.remove('no'), 400); markWrong(L, 'w' + i + 'e'); }
+        if (!left) setTimeout(() => { if (!slips && perfect(L, `Match up · ${set.length} out of ${set.length}`, null, () => aMatch(L))) return; s.innerHTML = '<div class="win"><div class="big">🔗</div><h2>All matched!</h2>' + (slips ? TRY : '') + '<button class="next" id="ag">Play again</button></div>'; s.querySelector('#ag').onclick = () => aMatch(L); }, 600); }
+      else { slips++; boo(); b.classList.add('no'); setTimeout(() => b.classList.remove('no'), 400); markWrong(L, 'w' + i + 'e'); }
     });
   }
   // Listen and pick: the word is spoken; pick it (needs an Arabic voice on the device — otherwise it shows the meaning)
@@ -584,10 +600,10 @@ header{background:#19528e;border-radius:0;box-shadow:0 1px 6px rgba(21,36,63,.2)
     L.sent.forEach((st, i) => { const toks = arBare(st[0]).split(/\s+/).map((t) => t.replace(/^(و|ف|ب|ل)?ال/, '').replace(/[ةه]$/, ''));
       const hit = [...new Set(stems.filter((x) => toks.some((t) => t === x.b)).map((x) => x.m))]; if (hit.length === 1) Q.push({ k: 'gs' + i, t: 'see', ar: st[0], en: st[1], p: hit[0].p, o: shuffle([hit[0].p, ...wrongPics(hit[0].p, 3)]) }); });
     const sents = Q.filter((q) => q.k.startsWith('gs')); let q = Q.filter((x) => !x.k.startsWith('gs')).concat(shuffle(sents).slice(0, 5));
-    const total = q.length; let done = 0, tries = 0;
+    const total = q.length; let done = 0, tries = 0, slips = 0;
     function next() {
       bar(done / total); s.querySelectorAll('.pOpt').forEach((b) => b.disabled = true);
-      if (!q.length) { yay(); s.innerHTML = '<div class="win"><div class="big">📸</div><h2>Brilliant!</h2><p class="note">You matched every word with its picture.</p><button class="next" id="ag">Play again</button></div>'; s.querySelector('#ag').onclick = () => aPics(L); return; }
+      if (!q.length) { if (!slips && perfect(L, `Picture it · ${total} out of ${total}`, null, () => aPics(L))) return; yay(); s.innerHTML = '<div class="win"><div class="big">📸</div><h2>Brilliant!</h2><p class="note">You matched every word with its picture.</p>' + (slips ? TRY : '') + '<button class="next" id="ag">Play again</button></div>'; s.querySelector('#ag').onclick = () => aPics(L); return; }
       const c = q[0]; tries = 0;
       if (c.t === 'see') {
         s.innerHTML = `<div class="pAsk"><button class="say pSay" aria-label="Listen">🔊</button><span class="ar" lang="ar">${esc(c.ar)}</span></div><div class="pGrid">${c.o.map((p, j) => `<button class="pOpt" data-j="${j}">${picHtml(p)}</button>`).join('')}</div>`;
@@ -601,20 +617,20 @@ header{background:#19528e;border-radius:0;box-shadow:0 1px 6px rgba(21,36,63,.2)
           if (c.t === 'word') say(c.ar); if (!tries) { markRight(L, c.k); gain(L, 1, e.clientX, e.clientY); }
           if (c.en) b.insertAdjacentHTML('beforeend', `<small class="pEn">${esc(c.en)}</small>`);
           q.shift(); done++; setTimeout(next, c.en ? 1600 : 1100); }
-        else { boo(); tries++; b.classList.add('no'); b.disabled = true; markWrong(L, c.k); if (tries === 1) q.splice(Math.min(q.length, 4), 0, Object.assign({}, c, { o: shuffle(c.o.slice()) })); if (c.t === 'see') setTimeout(() => say(c.ar), 400); }
+        else { boo(); tries++; slips++; b.classList.add('no'); b.disabled = true; markWrong(L, c.k); if (tries === 1) q.splice(Math.min(q.length, 4), 0, Object.assign({}, c, { o: shuffle(c.o.slice()) })); if (c.t === 'see') setTimeout(() => say(c.ar), 400); }
       });
     }
     next();
   }
   // Sort it: put each word in the right group
   function aSort(L) {
-    const s = shell('🗂️ Sort it'); let items = shuffle(L.sort.flatMap((g) => g.items.map((it) => ({ it, g })))); const total = items.length; let done = 0;
-    function next() { bar(done / total); if (!items.length) { yay(); s.innerHTML = '<div class="win"><div class="big">🗂️</div><h2>All sorted!</h2><button class="next" id="ag">Play again</button></div>'; s.querySelector('#ag').onclick = () => aSort(L); return; }
+    const s = shell('🗂️ Sort it'); let items = shuffle(L.sort.flatMap((g) => g.items.map((it) => ({ it, g })))); const total = items.length; let done = 0, slips = 0;
+    function next() { bar(done / total); if (!items.length) { if (!slips && perfect(L, `Sort it · ${total} out of ${total}`, null, () => aSort(L))) return; yay(); s.innerHTML = '<div class="win"><div class="big">🗂️</div><h2>All sorted!</h2>' + (slips ? TRY : '') + '<button class="next" id="ag">Play again</button></div>'; s.querySelector('#ag').onclick = () => aSort(L); return; }
       const cur = items[0]; s.querySelector('.cur').innerHTML = isAr(cur.it) ? `<span class="ar" lang="ar" style="font-size:40px;color:var(--pu)">${esc(cur.it)}</span>` : `<b style="font-size:26px;color:var(--pu)">${esc(cur.it)}</b>`; say(cur.it); }
     s.innerHTML = `<div class="q">${SUBJ === 'is' ? 'Where does this go?' : 'Where does this word go?'}</div><div class="cur"></div><div class="bins">${L.sort.map((g, i) => `<button class="bin" data-i="${i}"><h4>${A(g.h)}</h4><b>${esc(g.en)}</b><div class="got"></div></button>`).join('')}</div>`;
     s.querySelectorAll('.bin').forEach((b) => b.onclick = (e) => { const cur = items[0]; if (!cur) return; const g = L.sort[+b.dataset.i]; const k = 'o' + cur.g.h + cur.g.items.indexOf(cur.it);
       if (g === cur.g) { yay(); items.shift(); done++; b.querySelector('.got').insertAdjacentHTML('beforeend', `<span>${A(cur.it)}</span>`); markRight(L, k); gain(L, 1, e.clientX, e.clientY); next(); }
-      else { boo(); b.classList.add('no'); setTimeout(() => b.classList.remove('no'), 400); markWrong(L, k); items.push(items.shift()); next(); } });
+      else { boo(); b.classList.add('no'); setTimeout(() => b.classList.remove('no'), 400); slips++; markWrong(L, k); items.push(items.shift()); next(); } });
     next();
   }
   // Topic Challenge: words, sentences and gaps together; wrong ones come back until right. Pass = 80% right first time
@@ -626,8 +642,10 @@ header{background:#19528e;border-radius:0;box-shadow:0 1px 6px rgba(21,36,63,.2)
       if (pct > (P.best[L.id] || 0)) { P.best[L.id] = pct; saveP(); }
       if (ok) {
         const firstPass = !P.pass[L.id]; if (firstPass) { P.pass[L.id] = Date.now(); P.p += 10; P.sp[subjOf(L.id)] = (P.sp[subjOf(L.id)] || 0) + 10; saveP(); }
-        s.innerHTML = `<div class="win"><img class="stamp" src="${esc(((f) => (/^data:/.test(f) ? '' : '../') + f)(window.SCHOOL.myStamp()))}" alt="Passed"><h2>Topic passed!</h2><p>${first} of ${total} right first time${firstPass ? ' · <b>+10 ⭐ bonus</b>' : ''}</p><button class="next" id="nx">Back to my topics</button></div>`; yay(); setTimeout(yay, 300);
-        s.querySelector('#nx').onclick = () => { $('#pBack').click(); CUR = null; list(); };
+        s.innerHTML = `<div class="win"><img class="stamp" src="${esc(((f) => (/^data:/.test(f) ? '' : '../') + f)(window.SCHOOL.myStamp()))}" alt="Passed"><h2>Topic passed!</h2><p>${first} of ${total} right first time${firstPass ? ' · <b>+10 ⭐ bonus</b>' : ''}</p><button class="next" id="nx">Back to my topics</button></div>`;
+        const home = () => { $('#pBack').click(); CUR = null; list(); }; s.querySelector('#nx').onclick = home;
+        if (first === total && perfect(L, `Topic Challenge passed · ${total} out of ${total}${firstPass ? ' · +10 ⭐ bonus' : ''}`, ['Back to my topics', home], () => aTest(L))) { s.innerHTML = ''; return; }
+        yay(); setTimeout(yay, 300);
       } else {
         s.innerHTML = `<div class="win"><div class="big">💪</div><h2>Nearly there!</h2><p>${first} of ${total} right first time — you need ${Math.ceil(total * 0.8)} to pass.<br>Practise the ones you found tricky, then try again.</p><button class="next" id="ag">Try the challenge again</button> <button class="next" id="nx" style="background:linear-gradient(#b388ff,#7b2ff7);box-shadow:0 5px 0 #4a1b9e">Practise first</button></div>`;
         s.querySelector('#ag').onclick = () => aTest(L); s.querySelector('#nx').onclick = () => $('#pBack').click();
