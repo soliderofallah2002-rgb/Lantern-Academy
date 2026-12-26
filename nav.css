@@ -75,3 +75,5 @@ body.nv:not(.rail) .toast{bottom:calc(var(--nvF,110px) + 12px)}
 body.nv:not(.listenmode) #mic.on>svg{visibility:hidden}body.nv:not(.listenmode) #mic.on::before{content:"";position:absolute;left:50%;top:50%;width:30%;height:30%;transform:translate(-50%,-50%);border-radius:18%;background:#fff}
 body.nv #trmPanel.trSide{position:fixed;max-height:34vh;border:1px solid var(--line);border-radius:14px;box-shadow:0 2px 18px rgba(0,0,0,.22);padding:10px 16px}
 body.nv.full.rail #mzRail #nvRec{position:relative;z-index:3;align-self:center}
+/* while the mushaf is still loading: no old buttons flashing up */
+body:not(.nv) header>*,body:not(.nv) footer>*{visibility:hidden}

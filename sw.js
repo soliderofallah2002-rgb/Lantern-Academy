@@ -1,5 +1,5 @@
 // Enables multi-threaded recognition (cross-origin isolation) and keeps the app usable offline.
-const CACHE = 'lantern-tilaawah-v173';   // the web app keeps everything it has opened, so it works offline
+const CACHE = 'lantern-tilaawah-v174';   // the web app keeps everything it has opened, so it works offline
 self.addEventListener('install', () => self.skipWaiting());
 // the voice model's own cache (and downloaded recitations) stay when the app updates: no new downloads after each update
 self.addEventListener('activate', (e) => e.waitUntil((async () => { for (const k of await caches.keys()) if (k !== CACHE && k.startsWith('lantern-tilaawah-')) await caches.delete(k); await self.clients.claim(); })()));
