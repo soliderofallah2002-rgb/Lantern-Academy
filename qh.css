@@ -41,7 +41,8 @@
   .qhM{grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;padding:24px 32px 36px}.qhA{grid-column:1/-1;order:-1}#qh h2,.qhB label{font-size:20px}.qhB{border-radius:20px;padding:20px}
   .qhG{grid-template-columns:repeat(6,minmax(0,1fr));gap:14px}#qh .qhG button{min-height:116px;font-size:16px}
 }
-@media(min-width:1040px){.qhM{grid-template-columns:repeat(var(--n,3),minmax(0,1fr))}}
+@media(min-width:1040px){.qhM{grid-template-columns:repeat(var(--n,2),minmax(0,1fr))}}
 @media(min-width:760px) and (max-height:480px){.qhBar{position:relative}.qhHero>div{padding:16px max(24px,env(safe-area-inset-right)) 16px max(24px,env(safe-area-inset-left));grid-template-columns:minmax(0,1fr) minmax(0,360px);gap:0 32px}.qhT [lang=ar]{display:none}.qhW{margin:10px 0}}
 @media(max-width:350px){#qh .qhG button{font-size:13px}.qhD i{width:28px;height:28px}.qhT [lang=ar]{font-size:24px}}
 @media(min-width:760px) and (max-width:1039px){.qhM.x3 .qhF{grid-column:1/-1}.qhHero>div{gap:0 28px;padding-left:24px;padding-right:24px}.qhM{padding-left:24px;padding-right:24px}}
+.qhBook:empty{aspect-ratio:2000/1415}
