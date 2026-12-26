@@ -282,3 +282,5 @@ body.in.home main{padding-left:0!important;padding-right:0!important}body.front 
 .hmr b,.hmh .btn{white-space:nowrap}
 @media(max-width:560px){.hmct span{display:none}.hmn{height:3.6em}}
 @media(max-width:360px){.hmb .btn{padding:8px 12px;font-size:14.5px}.hmr{font-size:12.5px}.hmwrap h2{font-size:17px}.hmh .btn{padding:5px 10px;font-size:13px}}
+
+@media(min-width:361px) and (max-width:380px){.banner,.banner.wrapt{gap:7px;padding-left:10px;padding-right:10px}}
