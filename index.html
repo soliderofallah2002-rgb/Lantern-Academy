@@ -8,7 +8,7 @@
 <link rel="apple-touch-icon" href="img/apple-touch-icon.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="SchoolTilaawah">
 <title>SchoolTilaawah</title>
 <script>
@@ -46,7 +46,7 @@
 [hidden]{display:none!important}
 html,body{height:100%}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overflow:hidden;
- display:grid;grid-template-rows:auto 1fr auto;height:100dvh;padding:env(safe-area-inset-top) env(safe-area-inset-right) 0 env(safe-area-inset-left)}
+ display:grid;grid-template-rows:auto 1fr auto;height:calc(100dvh + var(--vhFix,0px));padding:env(safe-area-inset-top) env(safe-area-inset-right) 0 env(safe-area-inset-left)}
 button,select,input{font:inherit;color:inherit}
 button{cursor:pointer;border:0;background:none;min-height:44px;min-width:44px;border-radius:12px}
 button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
@@ -1369,8 +1369,19 @@ body.celebrating #celeb{z-index:100001}   /* the daily-reading fireworks play ov
 </style>
 <script src="school-config.js"></script>
 <script src="wakelock.js"></script><script src="fresh.js"></script>
-<link rel="stylesheet" href="hub.css?v=2"><link rel="stylesheet" href="qh.css?v=2">
+<link rel="stylesheet" href="hub.css?v=2"><link rel="stylesheet" href="qh.css?v=2"><link rel="stylesheet" href="who.css?v=1">
 <style>.sheet{font-family:Lexend,system-ui,sans-serif}</style>
+<script>
+/* iPhone home-screen app: iOS counts the screen shorter by the height of the clock bar, which left an empty strip under the buttons */
+(function () {
+  if (!navigator.standalone) return;
+  function fix() { var p = document.createElement('div'); p.style.cssText = 'position:fixed;top:0;height:env(safe-area-inset-top);visibility:hidden'; document.body.appendChild(p); var t = p.offsetHeight; p.remove();
+    var gap = innerHeight > innerWidth ? Math.max(screen.width, screen.height) - innerHeight : 0;
+    document.documentElement.style.setProperty('--vhFix', t > 20 && Math.abs(gap - t) < 5 ? gap + 'px' : '0px'); }
+  addEventListener('DOMContentLoaded', fix); addEventListener('resize', fix);
+})();
+</script>
+<link rel="stylesheet" href="move.css?v=1"><script src="move.js?v=1"></script>
 </head>
 <body class="school">
 <div id="hub" role="dialog" aria-modal="true" aria-labelledby="hubTitle">
@@ -1428,7 +1439,7 @@ body.celebrating #celeb{z-index:100001}   /* the daily-reading fireworks play ov
   </div>
 </div>
 </div>
-<script src="qh.js?v=1"></script>
+<script src="qh.js?v=2"></script>
 <script>
 /* Opening menu: Audio Qaaidah, Bridge to Quraan or the Qur'an. The Qur'an app loads underneath and waits until it is chosen. */
 (function () {
@@ -1485,7 +1496,7 @@ body.celebrating #celeb{z-index:100001}   /* the daily-reading fireworks play ov
   function ordUser() { try { return (JSON.parse(localStorage.getItem('la.opt')) || {}).role === 'ordinary'; } catch (e) { return false; } }
   // Safar Academy pupils (chose it first time, or are in the Safar Academy class): the Qaaidah / Bridge / Qur'an page, every time
   function safUser() { try { return !!(JSON.parse(localStorage.getItem('la.opt')) || {}).safar || /safar\s*academy/i.test((JSON.parse(localStorage.getItem('la.cls')) || {}).cname || ''); } catch (e) { return false; } }
-  function show() { if (window.qhHide) window.qhHide(); var sf = safUser(), o = ordUser() || sf; var oh = document.querySelector('#hubOrd h2'), op = document.querySelector('#hubOrd p'); if (oh) { oh.lastChild.textContent = sf ? 'Safar Academy' : 'SchoolTilaawah'; var oi = oh.querySelector('img'); if (oi) { oi.src = sf ? 'img/safar.png' : 'img/icon-192.png'; oi.alt = sf ? 'Safar Academy logo' : ''; } oh.classList.toggle('saf', sf); } if (op) op.textContent = sf ? 'What would you like to read today?' : 'Learn to read with the Audio Qaaidah, then the Bridge to Quraan.'; var oq = document.querySelector('#hubOrd [data-go="quran"] small'); if (oq) oq.textContent = sf ? 'Read, listen and revise' : 'Back to the mushaf'; hub.classList.toggle('ord', o); hub.classList.toggle('saf', sf); document.getElementById('hubOrd').hidden = !o; fill(); hub.hidden = false; if (window.hubTopLoad) window.hubTopLoad(); }
+  function show() { if (window.nvFsOff) window.nvFsOff(); if (hub.hidden && window.mvIn) mvIn([hub.querySelector('.hPoster'), hub.querySelector('.hMain')], !document.body.classList.contains('start')); if (window.qhHide) window.qhHide(); var sf = safUser(), o = ordUser() || sf; var oh = document.querySelector('#hubOrd h2'), op = document.querySelector('#hubOrd p'); if (oh) { oh.lastChild.textContent = sf ? 'Safar Academy' : 'SchoolTilaawah'; var oi = oh.querySelector('img'); if (oi) { oi.src = sf ? 'img/safar.png' : 'img/icon-192.png'; oi.alt = sf ? 'Safar Academy logo' : ''; } oh.classList.toggle('saf', sf); } if (op) op.textContent = sf ? 'What would you like to read today?' : 'Learn to read with the Audio Qaaidah, then the Bridge to Quraan.'; var oq = document.querySelector('#hubOrd [data-go="quran"] small'); if (oq) oq.textContent = sf ? 'Read, listen and revise' : 'Back to the mushaf'; hub.classList.toggle('ord', o); hub.classList.toggle('saf', sf); document.getElementById('hubOrd').hidden = !o; fill(); hub.hidden = false; if (window.hubTopLoad) window.hubTopLoad(); }
   // the madrasah's top 5s (the app fills them in for pupils signed in to a class)
   window.hubTopDraw = function (T) {
     var el = document.getElementById('hubTop'); if (!el) return;
@@ -1673,7 +1684,7 @@ body.celebrating #celeb{z-index:100001}   /* the daily-reading fireworks play ov
   <div class="shead"><h2>Madrasah</h2><button class="btn alt" data-close>Close</button></div>
   <div class="schoolOnly"><div id="madHead"></div><h3 class="schH"><img alt=""><span id="roleHd">Student</span></h3><div class="row"><label for="optRole">I use this app as</label><select id="optRole"><option value="">Not chosen</option><option value="teacher">Madrasah teacher</option><option value="student">Student of a madrasah</option><option value="ordinary">Ordinary user</option></select></div><div class="row stuOnly"><label for="optStudent">Student's name</label><input id="optStudent" type="text" autocomplete="off" placeholder="e.g. Aisha" style="min-height:44px;font-size:16px;padding:0 12px;border:1px solid var(--line);border-radius:10px;background:var(--bg);flex:1;min-width:160px"></div><p class="note stuOnly">Shown in the fireworks, on the report card and in the daily hifdth reminder.</p><div id="clsBox" hidden></div><label class="tg stuOnly"><input type="checkbox" id="optCard" checked> Show the report card when the app opens (the 30 juz, with the madrasah's stamp on each one memorised)</label><div class="row stuOnly"><button class="btn alt" id="cardPrev" style="min-height:40px">Show the report card now</button></div></div>
 </div></div>
-<div class="sheet" id="sTeach"><div>
+<div class="sheet" id="sTeach"><div class="whTop"></div><div>
   <div class="shead"><h2>Teacher</h2><button class="btn alt" data-close>Close</button></div>
   <div id="tchBox"></div>
 </div></div>
@@ -1779,7 +1790,7 @@ body.celebrating #celeb{z-index:100001}   /* the daily-reading fireworks play ov
 <button id="fsView" aria-label="One page" title="One page (D)"><svg viewBox="0 0 24 24"><rect x="6" y="3.5" width="12" height="17" rx="1"/></svg></button>
 <button id="fsMode" aria-label="Hide or show the words" title="Hide / show the words"><svg viewBox="0 0 24 24"><g class="ic-eye"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></g><path class="ic-heart" d="M12 20.5s-7.5-4.6-9.2-9.3C1.6 7.9 3.7 4.6 7 4.6c2.1 0 3.6 1.2 5 3 1.4-1.8 2.9-3 5-3 3.3 0 5.4 3.3 4.2 6.6-1.7 4.7-9.2 9.3-9.2 9.3z"/></svg></button>
 <div class="toast" id="toast"></div>
-<link rel="stylesheet" href="nav.css?v=2"><script src="nav.js?v=2"></script>
+<link rel="stylesheet" href="nav.css?v=3"><script src="nav.js?v=3"></script>
 <script src="celebrate.js"></script>
 <script src="daygoal.js"></script>
 <script src="sync.js"></script>

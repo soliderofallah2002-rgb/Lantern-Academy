@@ -33,6 +33,33 @@ window.navInit = function (A) {
   var he = $('#bHelp'); if (he) { he.innerHTML = ic('help') + '<span>Help</span>'; he.onclick = help.onclick; }
   var mic = $('#mic'), mt = document.createElement('span'); mt.className = 'nvT'; mt.setAttribute('aria-hidden', 'true'); mic.appendChild(mt);
 
+  // ---- full screen: only the mushaf. A tap brings the buttons back for a few seconds ----
+  P.full = 'M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5'; P.small = 'M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5';
+  var fsT = 0, dn = null, D = document;
+  var fsOn = function () { return B.classList.contains('fsr'); };
+  var bars = function (on, ms) { clearTimeout(fsT); B.classList.toggle('fsrShow', on); if (on) fsT = setTimeout(function again() { if (D.querySelector('.sheet.open')) fsT = setTimeout(again, 1500); else bars(false); }, ms || 5000); };
+  var fsSet = function (on) {
+    if (on === fsOn()) return;
+    if (on) { shut(); if (B.classList.contains('trMode')) press('#trmBtn'); }
+    B.classList.toggle('fsr', on); bars(false); fsLab(); if (A.relayout) A.relayout();
+    if (on) A.toast('Tap the page to show the buttons. Swipe to turn the page.', 4500);
+  };
+  var fsB = btn('nvFs', 'full', 'Full screen', function () { fsSet(!fsOn()); });
+  function fsLab() { fsB.innerHTML = ic(fsOn() ? 'small' : 'full') + '<span>' + (fsOn() ? 'Exit' : 'Full screen') + '</span>'; }
+  ['fullscreenchange', 'webkitfullscreenchange'].forEach(function (t) { D.addEventListener(t, function () { if (fsOn() && !D.fullscreenElement && !D.webkitFullscreenElement) fsSet(false); }); });   // Esc, or the back gesture
+  D.addEventListener('keydown', function (e) { if (e.key === 'Escape' && fsOn() && !D.querySelector('.sheet.open')) fsSet(false); });
+  D.addEventListener('pointerdown', function (e) { dn = { x: e.clientX, y: e.clientY, t: performance.now() }; }, true);
+  D.addEventListener('click', function (e) {   // a plain tap on the page shows or hides the buttons; swipes, pinches and long presses do what they always do
+    if (!fsOn() || !e.target.closest) return;
+    if (e.target.closest('#mic')) return bars(true, 1500);
+    if (!e.target.closest('main') || e.target.closest('button:not(.edge),input,select,a')) { if (B.classList.contains('fsrShow')) bars(true); return; }
+    if (dn && (Math.abs(e.clientX - dn.x) > 10 || Math.abs(e.clientY - dn.y) > 10 || performance.now() - dn.t > 420)) return;
+    e.stopPropagation(); e.preventDefault(); bars(!B.classList.contains('fsrShow'));
+  }, true);
+  // tools with their own bars need the ordinary screen
+  new MutationObserver(function () { if (fsOn() && ['trMode', 'annot', 'memo', 'tajweed', 'ilm'].some(function (c) { return B.classList.contains(c); })) fsSet(false); }).observe(B, { attributes: true, attributeFilter: ['class'] });
+  window.nvFsOff = function () { fsSet(false); };
+
   // where the buttons go: called by the mushaf each time it is laid out
   function place() {
     var rail = B.classList.contains('rail'), box = rail ? $('#mzSide .mzBtns') : $('footer'), nav = $('#trmNav');
@@ -42,6 +69,7 @@ window.navInit = function (A) {
     if (after.nextElementSibling !== hide || hide.nextElementSibling !== more) { after.after(hide); hide.after(more); }
     var ft = $('#mzRail .fsTools');
     if (home.parentElement !== ft) { ft.appendChild(home); ft.appendChild(help); }
+    if (rail) { if (fsB.parentElement !== ft) ft.insertBefore(fsB, home); } else if (he && fsB.nextElementSibling !== he) he.before(fsB);
     if (rail) { if (rec.parentElement !== ft) ft.insertBefore(rec, home); } else if (rec.parentElement !== box) box.insertBefore(rec, find);
     state();
   }
@@ -75,6 +103,7 @@ window.navInit = function (A) {
         ['mark', 'Bookmarks and notes', function () { press('#bMarks'); }, '', 'Save your place and go back to it'],
         ['plan', 'My plan', function () { press('#bPlan'); }, '', 'Your khatm, revision and memorising, day by day'],
         ['log', 'Reading log', function () { press('#bStats'); }, '', 'How long and how much you have read'],
+        [fsOn() ? 'small' : 'full', fsOn() ? 'Exit full screen' : 'Full screen', function () { fsSet(!fsOn()); }, '', 'Only the mushaf. Tap the page to see the buttons again'],
         !$('#bView').hidden && (two() || innerWidth >= 500) ? [two() ? 'one' : 'two', two() ? 'One page' : 'Two pages', A.toggleView, '', 'Show one page or two pages'] : 0]],
       ['Learn', 'g', [
         ['heart', 'Memorise a part', wide('#mmBtn'), '', 'Choose some āyāt, then listen, loop and say them by heart'],
@@ -100,6 +129,7 @@ window.navInit = function (A) {
     HC.innerHTML = '<h3>On the screen</h3><ul class="nvH">' + row('mic', 'a', 'Recite', 'Read out loud and it follows you. Tap Stop when you finish. Hold it down to switch to listening') +
       row('find', 'k', 'Find', 'Go to any surah, juz or page') + row('mean', 'k', 'Meaning', 'The meaning of each āyah. Tap it again to close') +
       row('eye', 'k', 'Hide words', 'Say the page by heart. Each word appears as you say it. Hold the button for a quick look') +
+      row('full', 'k', 'Full screen', 'Only the mushaf. Tap the page to see the buttons, then Exit') +
       row('home', 'k', 'Home', 'The Qur\u2019an\u2019s home page. From there, Menu takes you to the Qaaidah, duaas and games') + row('swipe', 'k', 'Turn the page', 'Swipe the page, or tap its edge') + row('word', 'k', 'Start from any word', 'Tap the word, then tap Recite') + '</ul>' +
       groups().map(function (g) { return '<h3>In More: ' + g[0] + '</h3><ul class="nvH">' + g[2].map(function (t) { return t[4] ? row(t[0], t[5] || g[1], t[1], t[4]) : ''; }).join('') + '</ul>'; }).join('');
   }

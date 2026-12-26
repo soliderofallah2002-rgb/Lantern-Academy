@@ -1,0 +1,12 @@
+/* Quick, smooth movement between pages (with move.js). Browsers that can't do it simply change page as before. */
+@view-transition{navigation:auto}
+::view-transition{background:#eef4fb}
+::view-transition-old(root){animation:mvOut .14s ease-in both}
+::view-transition-new(root){animation:mvIn .28s cubic-bezier(.2,.8,.2,1) .04s both}
+html:active-view-transition-type(back)::view-transition-new(root){animation-name:mvInB}
+html:active-view-transition-type(back)::view-transition-old(root){animation-name:mvOutB}
+@keyframes mvOut{to{opacity:0;transform:translateX(-24px)}}
+@keyframes mvIn{from{opacity:0;transform:translateX(36px)}}
+@keyframes mvOutB{to{opacity:0;transform:translateX(24px)}}
+@keyframes mvInB{from{opacity:0;transform:translateX(-36px)}}
+@media(prefers-reduced-motion:reduce){@view-transition{navigation:none}}

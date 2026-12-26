@@ -1,0 +1,69 @@
+/* The first screen ("Who's using SchoolTilaawah?"), joining a class and the teacher's first sign-in; and the look of every small question box */
+#clsDlg{--paper:#fff;--ink:#15243f;--soft:#475670;--bg:#f3f7fc;--line:#d6e1ee;--blue:#19528e;--amber:#f7a833;color-scheme:light;background:rgba(15,32,58,.55);font:400 16px/1.45 Lexend,system-ui,sans-serif}
+#clsDlg .clsCard{border-radius:20px;padding:22px 22px 20px;box-shadow:0 18px 50px rgba(10,25,50,.3);animation:whStep .24s cubic-bezier(.2,.8,.2,1)}
+@keyframes whStep{from{opacity:0;transform:translateX(28px)}}
+#clsDlg button,#clsDlg input,#clsDlg select{font-family:inherit}
+#clsDlg h3{font-size:22px;font-weight:600;line-height:1.25;letter-spacing:-.01em;margin:0 0 8px}
+#clsDlg .note{color:var(--soft)}#clsDlg .note.err{color:#b3261e;font-weight:500}#clsDlg .note.err:empty{display:none}
+#clsDlg button:focus-visible{outline:3px solid var(--amber);outline-offset:2px}
+
+body.start::before{content:'';position:fixed;inset:0;z-index:18;background:#eef4fb}   /* covers the page that is still loading behind */
+body.start #clsDlg.open{display:block;padding:0 0 max(28px,env(safe-area-inset-bottom));overflow:auto;background:#eef4fb}
+.whBar{display:flex;align-items:center;gap:12px;min-height:64px;padding:max(8px,env(safe-area-inset-top)) max(20px,env(safe-area-inset-right)) 8px max(20px,env(safe-area-inset-left));background:#fff;position:relative;z-index:2;box-shadow:0 1px 6px rgba(21,36,63,.16)}
+.whBar img{height:32px;width:auto}.whBar img+img{height:40px;border-radius:10px;margin-left:6px;box-shadow:0 0 0 1px #0001}.whBar b{font-size:21px;font-weight:600;letter-spacing:-.01em}
+.whPic{display:block;width:100%;height:clamp(190px,24vw,380px);object-fit:cover;object-position:47% 100%;background:#3f9440}
+body.start #clsDlg .clsCard{position:relative;width:min(520px,calc(100% - 28px));max-height:none;overflow:visible;margin:-44px auto 0;padding:26px 26px 24px;box-shadow:0 10px 34px rgba(21,36,63,.16)}
+body.start #clsDlg .clsCard:has(.roles){width:min(980px,calc(100% - 28px))}
+body.start #clsDlg .clsCard:has(.nameList){width:min(680px,calc(100% - 28px))}
+.whHi{margin:0 0 2px;color:var(--blue);font-weight:600;font-size:16px}
+body.start #clsDlg h3{font-size:clamp(23px,2.6vw,30px)}
+body.start #clsDlg .roles{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin:20px 0 16px}
+body.start #clsDlg .role{display:flex;flex-direction:column;align-items:flex-start;gap:0;min-height:0;padding:18px;border:1.5px solid var(--line);border-radius:18px;background:#fff;color:var(--ink);text-align:left;cursor:pointer;position:relative;transition:transform .15s,box-shadow .15s,border-color .15s;-webkit-tap-highlight-color:transparent}
+body.start #clsDlg .role:hover{transform:translateY(-3px);border-color:var(--blue);box-shadow:0 12px 26px rgba(21,36,63,.15)}body.start #clsDlg .role:active{transform:scale(.98)}
+#clsDlg .role .whI{display:grid;place-items:center;width:60px;height:60px;border-radius:16px;background:var(--c);color:#fff;margin-bottom:16px;flex:none}
+#clsDlg .whI svg{width:34px;height:34px}#clsDlg .role>svg{position:absolute;right:16px;top:36px;width:24px;height:24px;color:var(--blue)}
+#clsDlg .role svg,.whBk svg,.whFt svg{fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+#clsDlg .role b{font-size:19.5px;font-weight:600;line-height:1.25}#clsDlg .role small{margin-top:4px;font-size:15px;line-height:1.4;color:var(--soft);opacity:1}
+.whFt{margin:0;color:var(--soft);font-size:14.5px}
+.whBk{display:inline-flex;align-items:center;gap:4px;min-height:44px;margin:-10px 0 4px -8px;padding:0 10px 0 4px;border:0;border-radius:10px;background:none;color:#19528e;font:600 15.5px Lexend,system-ui,sans-serif;cursor:pointer}.whBk svg{width:22px;height:22px}
+body.start .whBk:hover{background:#eef4fb}
+
+/* boxes to type in, and buttons, on these first screens */
+body.start :is(#clsDlg,#sTeach) :is(input[type=text],input[type=password]){box-sizing:border-box;width:100%!important;min-height:56px;padding:0 16px;border:1.5px solid #b9c9dc;border-radius:14px;background:#fff;color:#15243f;font:500 18px Lexend,system-ui,sans-serif}
+body.start :is(#clsDlg,#sTeach) input:focus{outline:3px solid #19528e40;border-color:#19528e}
+body.start #cidIn{text-transform:uppercase;text-align:center;font-size:21px!important;font-weight:600!important}body.start #cidIn::placeholder{color:#64748b;font-weight:400}
+body.start :is(#clsDlg,#sTeach:has(#tIn)) .row{display:flex;flex-wrap:wrap;gap:10px;margin:16px 0 0}
+body.start :is(#clsDlg,#sTeach:has(#tIn)) .row .btn{flex:1 1 160px;min-height:54px;margin:0;border:0;border-radius:27px;background:#f7a833;color:#2b1a00;font:600 17px Lexend,system-ui,sans-serif}
+body.start :is(#clsDlg,#sTeach:has(#tIn)) .row .btn.alt{background:#e3edf8;color:#19528e}
+body.start :is(#clsDlg,#sTeach:has(#tIn)) .btn:hover{filter:brightness(1.04)}
+
+/* the teacher's first sign-in */
+body.start #sTeach{background:#eef4fb;color-scheme:light;overflow:auto}
+body.start #sTeach:has(#tIn){--paper:#fff;--ink:#15243f;font:400 16px/1.45 Lexend,system-ui,sans-serif}
+body.start #sTeach:has(#tIn)>div:last-child{position:relative;inset:auto;width:min(520px,calc(100% - 28px));max-width:none;max-height:none;overflow:visible;box-sizing:border-box;margin:-44px auto 28px;padding:26px 26px 24px;border-radius:20px;color:#15243f;box-shadow:0 10px 34px rgba(21,36,63,.16);animation:whStep .24s cubic-bezier(.2,.8,.2,1)}
+body.start #sTeach:has(#tIn) .shead{display:none}
+#sTeach .whTop{display:none}body.start #sTeach:has(#tIn) .whTop{display:block;position:static;max-width:none;max-height:none;padding:0;margin:0;background:none;border-radius:0;overflow:visible}
+#tchBox .whTl{display:none}body.start #tchBox .whTl{display:block}body.start #tchBox .whTl h3{margin:0 0 6px;font-size:clamp(23px,2.6vw,30px);font-weight:600;letter-spacing:-.01em;color:#15243f}
+body.start #sTeach:has(#tIn) .tLab{display:block;margin-top:14px}body.start #sTeach:has(#tIn) .tLab label{display:block;margin-bottom:6px;font-weight:600;font-size:15.5px}
+body.start #tchBox:has(#tIn) .note{color:#475670}body.start #tchBox .note.err{color:#b3261e}body.start #tchBox .note.err:empty{display:none}
+
+@media(max-width:759px){
+  .whBar{min-height:56px;gap:9px;padding-left:14px;padding-right:14px}.whBar img{height:25px}.whBar img+img{height:34px}.whBar b{font-size:18px}
+  body.start #clsDlg .roles{grid-template-columns:1fr;gap:12px;margin:16px 0 14px}
+  body.start #clsDlg .role{display:grid;grid-template-columns:56px minmax(0,1fr) 22px;column-gap:14px;align-items:center;padding:13px 14px}
+  #clsDlg .role .whI{grid-row:1/3;width:56px;height:56px;margin:0}#clsDlg .role b{font-size:18px;align-self:end}#clsDlg .role small{margin-top:2px;font-size:14.5px;align-self:start}
+  #clsDlg .role>svg{position:static;grid-column:3;grid-row:1/3}
+  body.start #clsDlg .clsCard,body.start #sTeach:has(#tIn)>div:last-child{padding:22px 18px 20px}
+}
+@media(max-height:520px){.whPic{height:120px}.whBar{min-height:50px;padding-top:max(4px,env(safe-area-inset-top));padding-bottom:4px}
+  body.start #clsDlg .clsCard{padding-top:18px}body.start #clsDlg .clsCard:has(.roles) h3{margin-bottom:0}
+  body.start #clsDlg .roles{margin:12px 0}#clsDlg .role .whI{width:48px;height:48px;margin-bottom:10px}#clsDlg .role>svg{top:26px}}
+@media(prefers-reduced-motion:reduce){#clsDlg .clsCard,body.start #sTeach>div{animation:none!important}#hub,#qh{transition:none!important}}
+
+/* one page fades away over the next */
+#hub{transition:opacity .2s ease,display .2s allow-discrete}#hub[hidden]{opacity:0;pointer-events:none}
+#qh{opacity:0;transition:opacity .2s ease,display .2s allow-discrete}#qh:not(.on){pointer-events:none}#qh.on{opacity:1}
+.sheet.open>div{animation:whUp .24s cubic-bezier(.2,.8,.2,1)}@keyframes whUp{from{transform:translateY(40px);opacity:0}}
+@media(prefers-reduced-motion:reduce){.sheet.open>div{animation:none}}
+@media(max-width:359px){.whPic{height:150px}body.start #clsDlg .role{grid-template-columns:48px minmax(0,1fr) 18px;column-gap:10px;padding:11px 10px}#clsDlg .role .whI{width:48px;height:48px}body.start #clsDlg .clsCard{padding:18px 14px}#clsDlg .role small{font-size:14px}}
+@media(max-height:800px) and (min-height:521px) and (min-width:760px){.whPic{height:190px}}

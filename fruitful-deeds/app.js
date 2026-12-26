@@ -570,10 +570,11 @@ function buildNav() {
 document.addEventListener("pointerover", e => { const b = e.target.closest?.("[data-tip]"); const tip = $("#tip"); if (!b) { tip.classList.remove("show"); return; } tip.textContent = b.dataset.tip; const r = b.getBoundingClientRect(); tip.style.left = Math.min(innerWidth - 120, Math.max(6, r.left + r.width / 2 - 40)) + "px"; tip.style.top = (r.bottom + 6) + "px"; tip.classList.add("show"); });
 document.addEventListener("focusin", e => { if (!e.target.closest?.("[data-tip]")) $("#tip").classList.remove("show"); });
 function go(k) {
+  const was = A.page;
   A.page = k; $$("#nav button").forEach(b => b.classList.toggle("on", b.dataset.k === k));
   document.body.classList.add("in"); document.body.classList.toggle("cls", k === "class"); document.body.classList.toggle("home", k === "home"); if (k !== "class") $("#tools").innerHTML = "";
   try { history.replaceState(null, "", "#" + k); } catch (e) { }
-  closeSheet(); render(); scrollTo(0, 0); navRec(); fitSoon();
+  closeSheet(); render(); scrollTo(0, 0); if (window.mvIn && was && was !== k) { const o = $$("#nav button").map(b => b.dataset.k); mvIn($("main"), o.indexOf(k) < o.indexOf(was)); } navRec(); fitSoon();
 }
 A.go = go;
 

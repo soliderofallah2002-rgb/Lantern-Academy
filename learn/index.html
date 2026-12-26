@@ -229,6 +229,7 @@ header{background:#19528e;border-radius:0;box-shadow:0 1px 6px rgba(21,36,63,.2)
 .ls{border-radius:16px;box-shadow:0 2px 8px rgba(21,36,63,.06);border-color:#d6e1ee}.ls::before{display:none}.ls .no{box-shadow:none;background:var(--a1)}.ls.lock .no{background:#a9b7c9}
 .sumCard,.card{border-radius:16px;border-color:#d6e1ee;box-shadow:0 2px 8px rgba(21,36,63,.06)}.tabs .on{background:var(--a1);box-shadow:none}.lHero{border-radius:16px;box-shadow:none}
 </style>
+<link rel="stylesheet" href="../move.css?v=1"><script src="../move.js?v=1"></script>
 </head>
 <body>
 <header><button class="hb" id="back">◀ Back</button><h1 id="hd">Learn</h1><span class="pts" id="pts">⭐ 0</span></header>
@@ -308,8 +309,9 @@ header{background:#19528e;border-radius:0;box-shadow:0 1px 6px rgba(21,36,63,.2)
   saveP();
   Promise.all([fetch(SUBJ === 'is' ? 'islamic.json' : 'arabic.json', { cache: 'no-cache' }).then((r) => r.json()), SUBJ === 'is' ? null : fetch('pics.json', { cache: 'no-cache' }).then((r) => r.json()).catch(() => null)]).then(([d, pc]) => { DATA = d; PICS = pc || {}; list(); }).catch(() => { $('#main').innerHTML = '<p class="lockMsg">Could not load the topics — check the internet and try again.</p>'; });
 
-  let CUR = null, YSEL = 0;
+  let CUR = null, YSEL = 0, mvP = -1; const mvD = (n) => { if (mvP >= 0 && window.mvIn) mvIn($('#main'), n < mvP); mvP = n; };   // move.js
   function list() {
+    mvD(0);
     const years = [...new Set(DATA.map((L) => L.year))].sort();
     if (!ALL && !MYYEAR) { $('#hd').innerHTML = `${NAME}`; $('#main').innerHTML = `<p class="lockMsg">Your class has no year number, so your topics can't be found.<br>Ask your teacher.</p>`; return; }
     const y = ALL ? (YSEL || years[0] || 3) : MYYEAR;
@@ -352,6 +354,7 @@ header{background:#19528e;border-radius:0;box-shadow:0 1px 6px rgba(21,36,63,.2)
     : `<p class="mustNote"><b>To finish this topic you must pass the Topic Challenge.</b> Practise with the games, then get every question in the challenge right.</p>`;
   const chalBtn = (ps) => `<button class="act big${ps ? ' done' : ''}" data-a="test"><i>${ICO.trophy}</i><span class="t">Topic Challenge <b class="must">${ps ? '✓ Passed' : 'Must pass'}</b></span><small>${ps ? 'Passed — take it again any time' : 'You must pass this to finish the topic · get every question right'}</small><em class="go">${ICO.go}</em></button>`;
   function lesson(L) {
+    mvD(1);
     CUR = L; const ps = P.pass[L.id];
     if (SUBJ === 'is') return isLesson(L, ps);
     $('#hd').innerHTML = `${NAME}<small>Year ${L.year} · Topic ${L.n}</small>`;
@@ -476,6 +479,7 @@ header{background:#19528e;border-radius:0;box-shadow:0 1px 6px rgba(21,36,63,.2)
   $('#pBack').onclick = () => { if (STOP) STOP(); STOP = null; try { speechSynthesis.cancel(); } catch (e) {} $('#play').classList.remove('on'); if (CUR) lesson(CUR); };
   const bar = (f) => { $('#pBar').style.width = Math.round(Math.min(1, f) * 100) + '%'; };
   function play(L, a) {
+    mvD(2);
     if (SUBJ === 'is') { const B = isBank(L); return ({ flash: aFlash, match: aMatch, quiz: (L) => aRun(L, B.filter((q) => q.k[0] === 'q' || q.k[0] === 'w'), '❓ Quiz', 10), tf: (L) => aRun(L, B.filter((q) => q.tf), '✅ True or false?', 99), balloon: aBalloon, order: (L) => aRun(L, B.filter((q) => q.kind === 'build'), '🔢 Put in order', 99), sort: aSort, test: aTest })[a](L); }
     ({ flash: aFlash, match: aMatch, quiz: (L) => aRun(L, bank(L).filter((q) => q.k[0] === 'w' || q.k[0] === 'p'), '❓ Word quiz', 10), listen: aListen, pics: aPics, gap: (L) => aRun(L, bank(L).filter((q) => q.k[0] === 'p'), '✏️ Fill the gap', 99), build: (L) => aRun(L, bank(L).filter((q) => q.kind === 'build'), '🧩 Build it', 99), sort: aSort, test: aTest })[a](L);
   }

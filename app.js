@@ -201,7 +201,8 @@ function applyPaper() {
   const c = opt.shadeC || '#5a4626', r = parseInt(c.slice(1, 3), 16), g = parseInt(c.slice(3, 5), 16), b = parseInt(c.slice(5, 7), 16), a = 0.04 * k;
   st.setProperty('--sh1', `rgba(${r},${g},${b},${a.toFixed(3)})`); st.setProperty('--sh2', `rgba(${r},${g},${b},${(a * 0.45).toFixed(3)})`); st.setProperty('--sh3', `rgba(${r},${g},${b},${(a * 0.3).toFixed(3)})`);
 }
-const ONE_EDGE = () => shown.length === 1 && !TRANS() && innerWidth <= innerHeight;   // portrait, one page: a strip of page edges beside it
+const FSR = () => document.body.classList.contains('fsr');   // full screen: only the mushaf (nav.js)
+const ONE_EDGE = () => !FSR() && shown.length === 1 && !TRANS() && innerWidth <= innerHeight;   // portrait, one page: a strip of page edges beside it
 const edgeRoom = () => (opt.edges !== false && shown.length > 1 ? 2 * (6 + (opt.paperK || 5) * 1.6) : ONE_EDGE() ? 22 : 0);
 // one page on screen (portrait): the page sits against the spine side and the edges of the other pages fill the rest
 try { new ResizeObserver(() => requestAnimationFrame(edge1)).observe(mainEl); } catch (e) {}
@@ -212,7 +213,7 @@ function edge1() {   // (the edge strip is now set by the page's side in render(
 // The mushaf comes first: it is sized as large as fits without the progress strip, and the strip then only uses
 // height the page could not use (spread out, within a sensible size), or stays hidden when there is none.
 function sizeBook() {
-  const S = $('#mzStrip'), B = document.body, port = S && !B.classList.contains('full') && !B.classList.contains('rail');
+  const S = $('#mzStrip'), B = document.body, port = S && !FSR() && !B.classList.contains('full') && !B.classList.contains('rail');
   B.classList.add('noStrip'); sizeBook0();
   const wasTop = B.classList.contains('mzInTop'); B.classList.remove('mzInTop');
   if (!port) { if (wasTop) header(); return; }
@@ -241,7 +242,7 @@ function sizeBook0() {
     if (opt.fill === 'on' || size(w0) > size(w0 - railRoom) * 1.04) railRoom = 0;
   }
   document.body.classList.toggle('fillPg', !railRoom && full && n > 1);
-  let cw = Math.min(mainEl.clientWidth - (full ? 0 : 16) - edgeRoom() - railRoom, ghWant ? mainEl.clientWidth - 2 * Math.min(300, innerWidth * 0.2) - edgeRoom() : 1e9), ch = mainEl.clientHeight - (full ? 0 : 16);
+  let cw = Math.min(mainEl.clientWidth - (full ? 0 : FSR() ? 6 : 16) - edgeRoom() - railRoom, ghWant ? mainEl.clientWidth - 2 * Math.min(300, innerWidth * 0.2) - edgeRoom() : 1e9), ch = mainEl.clientHeight - (full ? 0 : 16);
   if (ILM.on) { cw *= ILM.s; ch *= ILM.s; }          // ʿIlm mode: a smaller spread, room for notes
   if (TRANS()) {                      // English under each āyah: a scrolling column per page
     const st = book.style, pw = Math.floor(Math.min(cw / n, n > 1 ? 1e9 : 820));
@@ -4302,9 +4303,15 @@ function clsRender() {
         if (now.dev === u) await fsPatch('kid', path, { dev: '' }, 1); else await fsPatch('kid', path, { devs: String(now.devs || '').split(',').filter((x) => x && x !== u).map((x) => ',' + x).join('') }, 1); } catch (e) {} for (const k in CLS) delete CLS[k]; store.set('cls', CLS); clsDlgClose(); clsRender(); toast('You have left the class.'); };
   }));
 }
+// the first screens ("Who's using SchoolTilaawah?", joining a class, the teacher's first sign-in): who.css
+const WH_TOP = '<div class="whBar"><img src="img/school-logo.png" alt="As-Suffa Institute"><img src="img/icon-192.png" alt=""><b>SchoolTilaawah</b></div><img class="whPic" src="img/as-suffa-building.webp?v=4" alt="The As-Suffa Institute building">';
+const WH_BACK = '<button class="whBk" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.5 5.5 8 12l6.500 6.500"/></svg>Back</button>';
 function clsDlg(html, wire) {
   let d = $('#clsDlg'); if (!d) { d = document.createElement('div'); d.id = 'clsDlg'; document.body.appendChild(d); }
-  d.innerHTML = `<div class="clsCard">${html}</div>`; d.classList.add('open');
+  const start = document.body.classList.contains('start'), old = start && d.querySelector('.clsCard');
+  if (old) { old.outerHTML = `<div class="clsCard">${html}</div>`; d.scrollTop = 0; }   // the first screens: only the white card changes, the picture stays still
+  else d.innerHTML = `${start ? WH_TOP : ''}<div class="clsCard">${html}</div>`;
+  d.classList.add('open');
   d.querySelectorAll('[data-dlgx]').forEach((x) => x.onclick = clsDlgClose);
   if (wire) wire(d); return d;
 }
@@ -4382,11 +4389,12 @@ async function clsLinkOut() {
     <p style="font:800 48px/1.2 system-ui,sans-serif;letter-spacing:14px;text-align:center;margin:10px 0">${clsEsc(pin)}</p><p class="note">Your reading on every device is added together.</p>
     <div class="row"><button class="btn" data-dlgx>Done</button><button class="btn alt" id="pnNew">Change it</button></div>`, (d) => { d.querySelector('#pnNew').onclick = () => clsPinMake(CLS.cid, CLS.sid, () => clsLinkOut(), 1); });
 }
-function clsTyped() {
-  clsDlg(`<h3>Type the class code</h3><p class="note">It is the 12 letters and numbers your teacher gives you.</p><input type="text" id="cidIn" autocapitalize="characters" autocomplete="off" spellcheck="false" placeholder="ABCD-EFGH-JKLM" style="width:100%;letter-spacing:2px">
-    <p class="note err" id="cidErr"></p><div class="row"><button class="btn" id="cidGo">Next</button><button class="btn alt" data-dlgx>Cancel</button></div>`, (d) => {
+function clsTyped(first) {   // first: straight after "I'm a student"
+  clsDlg(`${first ? WH_BACK : ''}<h3>${first ? 'Join your class' : 'Type the class code'}</h3><p class="note">${first ? 'Type the class code' : 'It is the 12 letters and numbers'} your teacher ${first ? 'gave you. It has 12 letters and numbers.' : 'gives you.'}</p><input type="text" id="cidIn" autocapitalize="characters" autocomplete="off" spellcheck="false" aria-label="Class code" placeholder="ABCD-EFGH-JKLM" style="width:100%;letter-spacing:2px">
+    <p class="note err" id="cidErr"></p><div class="row"><button class="btn" id="cidGo">Next</button><button class="btn alt" data-dlgx>${first ? 'I’ll do this later' : 'Cancel'}</button></div>`, (d) => {
     const go = () => { const c = cidOf(d.querySelector('#cidIn').value); if (!c) { d.querySelector('#cidErr').textContent = 'That code is not complete — it has 12 letters and numbers.'; return; } clsFound(c); };
-    d.querySelector('#cidGo').onclick = go; d.querySelector('#cidIn').onkeydown = (e) => { if (e.key === 'Enter') go(); }; setTimeout(() => { const i = d.querySelector('#cidIn'); if (i) i.focus(); }, 50);
+    d.querySelector('#cidGo').onclick = go; d.querySelector('#cidIn').onkeydown = (e) => { if (e.key === 'Enter') go(); }; if (first) d.querySelector('.whBk').onclick = () => roleAsk(true);
+    if (!first || matchMedia('(hover:hover)').matches) setTimeout(() => { const i = d.querySelector('#cidIn'); if (i) i.focus(); }, 50);   // phones: the keyboard waits for a tap
   });
 }
 async function clsFound(cid) {
@@ -4727,14 +4735,17 @@ async function pictureData(file, max, ink) {
 // --- first opening: who is using the app? ---
 function roleAsk(force) {
   if (EDITION !== 'school' || (opt.role && !force)) return;
-  clsDlg(`<h3 style="text-align:center">Assalamu alaykum — who are you?</h3>
-    <div class="roles"><button class="role" data-r="teacher"><span class="rLogo"><img src="img/school-logo.png" alt="As-Suffa Institute logo"><i>👳</i></span><b>Are you a teacher at As-Suffa Institute?</b><small>Sign in, then see the school menu</small></button>
-    <button class="role" data-r="student"><span class="rLogo"><img src="img/school-logo.png" alt="As-Suffa Institute logo"><i><img class="bag" src="img/bag.png" alt=""></i></span><b>Are you a student at As-Suffa Institute?</b><small>Type your class code, then see the school menu</small></button>
-    <button class="role" data-r="ordinary"><span>📖</span><b>Are you an ordinary user?</b><small>Go straight to the Qur'an</small></button></div>
-    <p class="note" style="text-align:center">You can change this later in Settings → Student.</p>`, (d) => {
+  const ic = (p) => `<svg viewBox="0 0 24 24" aria-hidden="true">${p}</svg>`, go = ic('<path d="M9.500 5.500 16 12l-6.500 6.500"/>');
+  const card = (k, c, p, t, m) => `<button class="role" data-r="${k}" style="--c:${c}"><span class="whI">${ic(p)}</span><b>${t}</b><small>${m}</small>${go}</button>`;
+  document.body.classList.add('start');
+  clsDlg(`<p class="whHi">Assalaamu alaikum</p><h3>Who’s using SchoolTilaawah?</h3>
+    <div class="roles">${card('teacher', '#19528e', '<path d="M8.500 4H21v11h-8"/><circle cx="6" cy="8.500" r="2.500"/><path d="M2 20v-3.500A3.500 3.500 0 0 1 5.500 13H8l4.500-3.500M9 20v-6"/>', 'I’m a teacher', 'At As-Suffa Institute')}
+    ${card('student', '#7a3fb5', '<path d="M5.500 11.500a6.500 6.500 0 0 1 13 0V20a1 1 0 0 1-1 1h-11a1 1 0 0 1-1-1z"/><path d="M9.500 5.500V4.500a2.500 2.500 0 0 1 5 0v1M9 10.500h6M8.500 21v-5a1 1 0 0 1 1-1h5a1 1 0 0 1 1 1v5M12 15v2"/>', 'I’m a student', 'At As-Suffa Institute')}
+    ${card('ordinary', '#1f8a56', '<path d="M12 6.500C10 5 6.500 4.500 3 5v13.500c3.500-.5 7 0 9 1.500 2-1.500 5.500-2 9-1.500V5c-3.500-.5-7 0-9 1.500zM12 6.500V20"/>', 'I’m just reading', 'Go straight to the Qur’an')}</div>
+    <p class="whFt">You can change this later in <span style="white-space:nowrap">Settings → Student.</span></p>`, (d) => {
     d.querySelectorAll('.role').forEach((b) => b.onclick = () => {
       const saf = b.dataset.r === 'safar'; opt.role = saf ? 'student' : b.dataset.r; opt.safar = saf; store.set('opt', opt); clsDlgClose(); roleUi();   // Safar Academy pupils are students too
-      if (opt.role === 'ordinary') { window.hubFirst = false; if (window.hubGo) window.hubGo(); return; }   // straight to the mushaf
+      if (opt.role === 'ordinary') { clearInterval(HUB_T); window.hubFirst = false; startEnd(); if (window.hubGo) window.hubGo(); return; }   // straight to the mushaf
       hubAfterRole();
       if (opt.role === 'teacher') tchOpen();
       else if (opt.role === 'student') joinAsk();
@@ -4774,20 +4785,18 @@ async function hubTopLoad(force) {
 }
 window.hubTopLoad = hubTopLoad;
 setTimeout(() => { const h = document.getElementById('hub'); if (h && !h.hidden) hubTopLoad(); }, 2500);
+let HUB_T = 0;
+const startEnd = () => document.body.classList.remove('start');
 function hubAfterRole() {
-  if (!window.hubFirst) return;
-  const t = setInterval(() => { if (document.querySelector('#clsDlg.open') || document.querySelector('.sheet.open')) return; clearInterval(t); window.hubFirst = false; if (window.hubShow) window.hubShow(); }, 400);
+  clearInterval(HUB_T); if (!window.hubFirst) return startEnd();
+  HUB_T = setInterval(() => { if (document.querySelector('#clsDlg.open') || document.querySelector('.sheet.open')) return; clearInterval(HUB_T); window.hubFirst = false; if (window.hubShow) window.hubShow(); startEnd(); }, 80);
 }
-function joinAsk() {
-  clsDlg(`<h3>Join your class</h3><p class="note">Your teacher gives you a class code of 12 letters and numbers.</p>
-    <div class="row"><button class="btn" id="jaType">Type the class code</button></div>
-    <div class="row"><button class="btn alt" data-dlgx>Later</button></div>`, (d) => { d.querySelector('#jaType').onclick = () => clsTyped(); });
-}
+function joinAsk() { clsTyped(true); }
 function roleUi() { const s = $('#optRole'); if (s) s.value = opt.role || ''; document.body.classList.toggle('roleOrd', opt.role === 'ordinary'); document.body.classList.toggle('roleTch', opt.role === 'teacher'); const h = $('#roleHd'); if (h) h.textContent = opt.role === 'teacher' ? 'Teacher' : opt.role === 'student' ? 'Student' : 'You'; clsRender(); }
 
 // --- the teacher's side ---
 let TC = { cls: [], cur: null, kids: [], schools: [], sid: '', mode: '' };
-function tchOpen() { openSheet('#sTeach'); TC.cur = null; TC.sid = ''; TC.mode = ''; tchRender(); }
+function tchOpen() { const wt = $('#sTeach .whTop'); if (wt && !wt.firstChild && document.body.classList.contains('start')) wt.innerHTML = WH_TOP; openSheet('#sTeach'); TC.cur = null; TC.sid = ''; TC.mode = ''; tchRender(); }
 // Fruitful Deeds (the school's points tracker) teacher logins also work here: the email and password are checked with
 // Fruitful Deeds, and the first time a matching SchoolTilaawah account is made with the same password.
 const FD_AUTH = { apiKey: '', projectId: '' };   // one Firebase project, so one login: nothing to check elsewhere
@@ -4940,11 +4949,14 @@ async function tchRender() {
   const b = $('#tchBox'); if (!b) return;
   if (!fbOn()) { b.innerHTML = `<p class="note">Teacher sign-in, classes and the league are not switched on yet: ${clsEsc(SCH_NAME)}'s own online database still has to be connected.</p>`; return; }
   if (!FBS.tch) {
-    b.innerHTML = `<p class="note">${SCH_NAME} teachers: sign in with your Fruitful Deeds email and password to make your classes. No login yet? Ask the school to add you in Fruitful Deeds → Admin → Teachers. Each class gets its own private QR code for your students, and only you can see and change your classes.</p>
-      <div class="row"><label for="tEmail">Email</label><input type="text" id="tEmail" inputmode="email" autocomplete="username" autocapitalize="off"></div>
-      <div class="row"><label for="tPass">Password</label><input type="password" id="tPass" autocomplete="current-password"></div>
+    const start = document.body.classList.contains('start');
+    b.innerHTML = `<div class="whTl">${WH_BACK}<h3>Teacher sign in</h3></div>
+      <p class="note">${start ? 'Use your Fruitful Deeds email and password. No login yet? Ask the school to add you.' : `${SCH_NAME} teachers: sign in with your Fruitful Deeds email and password to make your classes. No login yet? Ask the school to add you in Fruitful Deeds → Admin → Teachers. Each class gets its own private QR code for your students, and only you can see and change your classes.`}</p>
+      <div class="row tLab"><label for="tEmail">Email</label><input type="text" id="tEmail" inputmode="email" autocomplete="username" autocapitalize="off"></div>
+      <div class="row tLab"><label for="tPass">Password</label><input type="password" id="tPass" autocomplete="current-password"></div>
       <p class="note err" id="tErr"></p>
-      <div class="row"><button class="btn" id="tIn">Sign in</button><button class="btn alt" id="tForgot">Forgot password</button></div>`;
+      <div class="row"><button class="btn" id="tIn">Sign in</button><button class="btn alt" id="tForgot">Forgot password</button></div>${start ? '<div class="row"><button class="btn alt" data-close style="background:none">I’ll do this later</button></div>' : ''}`;
+    b.querySelector('.whBk').onclick = () => { $('#sTeach').classList.remove('open'); roleAsk(true); };
     const em = () => $('#tEmail').value.trim(), pw = () => $('#tPass').value, err = (m) => { $('#tErr').textContent = m; };
     const go = async (path) => { err('');
       if (path === 'signInWithPassword') {
@@ -6562,7 +6574,7 @@ const qhApi = () => ({ names: NAMES, ar: AR, verses: (s) => VC[s - 1], last: () 
   ptr = sp != null && sp < E.length && W[E[sp]].p === page ? sp : firstEOnPage(page);
   if (!store.get('two1', 0)) { store.set('two1', 1); if (opt.view === 'one') { opt.view = 'auto'; store.set('opt', opt); } }   // sideways and on computers: two pages for everyone (More has One page)
   buildGo(); wire(); setMode(opt.mode);
-  if (window.navInit) navInit({ holdShow, toggleView, toast, setListen: setListenMode, listenOpen: lsOpen, listen: () => LS.on, pages: () => shown.length, madrasah: openMad,
+  if (window.navInit) navInit({ relayout: () => render(), holdShow, toggleView, toast, setListen: setListenMode, listenOpen: lsOpen, listen: () => LS.on, pages: () => shown.length, madrasah: openMad,
     league: () => (CLS.cid ? () => leagueScreen() : null), revising: () => RV.sess === today() && !RV.done[today()] });
   await render();
   if (window.qhInit) qhInit(qhApi());

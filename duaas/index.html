@@ -32,7 +32,8 @@ h2{margin:22px 0 8px;font-size:17px;font-weight:800;color:var(--pu)}h2:first-chi
 body{font-family:Lexend,Duaa,system-ui,sans-serif;font-weight:400}header h1,h2,.card h2,.ls span,.yr span,.pl,.nav button{font-weight:600}.yr small,header h1 small{font-weight:400}
 .yr,.yr.none{background:#fff;color:var(--ink);border-radius:16px;box-shadow:0 2px 8px rgba(21,36,63,.08);border:1.5px solid #d6e1ee}.yr:hover{border-color:#9db7d4}.yr:active{transform:scale(.985);box-shadow:none}
 .yr b{border-radius:15px;background:var(--c);color:#fff;font-weight:600;font-size:32px}.yr.none b{background:#a9b7c9;color:#fff}.yr small{color:var(--mut)}.yr.none{color:var(--mut)}.ls{border:1.5px solid #d6e1ee}.ls i{font-weight:600}
-</style><script src="../fullscreen.js"></script><script src="../wakelock.js"></script><script src="../fresh.js"></script></head><body>
+</style><script src="../fullscreen.js"></script><script src="../wakelock.js"></script><script src="../fresh.js"></script><link rel="stylesheet" href="../move.css?v=1"><script src="../move.js?v=1"></script>
+</head><body>
 <header><button class="hb" id="back" aria-label="Back">‹</button><h1 id="ttl">Duaas</h1></header><main id="main"></main>
 <script src="../school-config.js"></script><script src="../school-live.js"></script><script src="heart.js?v=2"></script>
 <script>
@@ -66,7 +67,7 @@ body{font-family:Lexend,Duaa,system-ui,sans-serif;font-weight:400}header h1,h2,.
     stop(); Heart.leave(); const [h, by] = location.hash.slice(1).split('/'), d = D.find((x) => x.id === h);
     if (d && open(d.year).includes(d) && by === 'heart' && Heart.can(d)) { const L = open(d.year), nx = L.slice(L.indexOf(d) + 1).find((x) => Heart.can(x)); head(d.title, 'By heart'); Heart.open(d, $('#main'), { next: nx && nx.id }); }
     else if (d && open(d.year).includes(d)) duaa(d); else if (/^y[1-6]$/.test(h) && IN) list(+h[1]); else years();
-    scrollTo(0, 0);
+    scrollTo(0, 0); const dp = by === 'heart' ? 3 : d ? 2 : h ? 1 : 0; if (window.mvIn && window._mvH !== undefined && _mvH !== location.hash) mvIn($('#main'), dp < _mvP); window._mvH = location.hash; window._mvP = dp;
   }
   addEventListener('hashchange', route); addEventListener('storage', (e) => { if (e.key === 'la.rel' && !/\/heart$/.test(location.hash)) route(); });
   $('#back').onclick = () => { const [h, by] = location.hash.slice(1).split('/'), d = D.find((x) => x.id === h); if (d && by) location.hash = d.id; else if (d) location.hash = 'y' + d.year; else if (h) location.hash = ''; else location.href = '../index.html'; };

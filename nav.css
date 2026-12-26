@@ -7,7 +7,7 @@
 #mic .nvT{position:absolute;top:calc(100% + 4px);left:50%;transform:translateX(-50%);color:var(--ink);font:600 var(--nvT,12.5px)/1.15 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;white-space:nowrap;pointer-events:none}
 body.nv #mic:not(.on):not(.wait){background:#f7a833;color:#2b1a00}
 /* everything that now lives in More (the buttons stay in the page: More presses them) */
-body.nv header>*:not(#bHub):not(.where):not(#bHelp),body.nv footer .tools,body.nv #mzSide .rtGrid,body.nv #fsView,body.nv #mzRail .fsT,body.nv #mzRail .railLogo{display:none!important}
+body.nv header>*:not(#bHub):not(.where):not(#nvFs):not(#bHelp),body.nv footer .tools,body.nv #mzSide .rtGrid,body.nv #fsView,body.nv #mzRail .fsT,body.nv #mzRail .railLogo{display:none!important}
 body.nv:not(.rail) #fsMode{display:none!important}
 body.nv.full:not(.annot):not(.memo):not(.tajweed):not(.ilm) #helpFab{display:none}
 
@@ -77,3 +77,25 @@ body.nv #trmPanel.trSide{position:fixed;max-height:34vh;border:1px solid var(--l
 body.nv.full.rail #mzRail #nvRec{position:relative;z-index:3;align-self:center}
 /* while the mushaf is still loading: no old buttons flashing up */
 body:not(.nv) header>*,body:not(.nv) footer>*{visibility:hidden}
+/* the clock's own strip on an iPhone matches the blue bar */
+body.nv:not(.full):not(.fsr)::after{content:'';position:fixed;top:0;left:0;right:0;height:env(safe-area-inset-top);background:var(--bar);z-index:4;pointer-events:none}
+/* the Full screen button */
+body.nv header{grid-template-columns:60px minmax(0,1fr) 66px 46px}
+@media(min-width:380px){body.nv header{grid-template-columns:112px minmax(0,1fr) 66px 46px}body.nv header #bHub{justify-self:start;width:60px!important}}
+body.nv header #nvFs{color:inherit;min-height:48px;padding:0;gap:2px;font-size:12px;font-weight:500;line-height:1.15}body.nv header #nvFs svg{width:23px;height:23px}
+@media(hover:hover){body.nv header #nvFs:hover{background:#ffffff1f}}
+@media(max-height:390px){body.nv.full.rail #mzRail #nvFs{display:none}}
+/* full screen: only the mushaf; the bars slide over it after a tap */
+body.nv.fsr:not(.full){grid-template-rows:minmax(0,1fr)}
+body.nv.fsr:not(.full) main{padding:2px;grid-row:1}
+body.nv.fsr:not(.full) header,body.nv.fsr:not(.full) footer{position:fixed;left:0;right:0;z-index:12;visibility:hidden;transition:transform .24s cubic-bezier(.2,.8,.2,1),visibility 0s .24s}
+body.nv.fsr:not(.full) header{top:0;padding-top:calc(4px + env(safe-area-inset-top));transform:translateY(-102%)}
+body.nv.fsr:not(.full) footer{bottom:0;transform:translateY(102%)}
+body.nv.fsr.fsrShow:not(.full) header,body.nv.fsr.fsrShow:not(.full) footer{transform:none;visibility:visible;transition-delay:0s;box-shadow:0 0 22px rgba(0,0,0,.28)}
+body.nv.fsr.fsrShow:not(.full) footer{box-shadow:0 0 22px rgba(0,0,0,.28),0 70px 0 var(--paper)}
+body.nv.fsr #surBar,body.nv.fsr #mzStrip,body.nv.fsr #helpFab{display:none!important}
+body.nv.fsr:not(.fsrShow) .toast{bottom:calc(26px + env(safe-area-inset-bottom))}
+body.nv.fsr #mzRail,body.nv.fsr #mzSide{transition:opacity .22s,visibility 0s .22s;opacity:0;visibility:hidden}
+body.nv.fsr:not(.fsrShow) #mzRail *,body.nv.fsr:not(.fsrShow) #mzSide *{visibility:hidden!important}
+body.nv.fsr.fsrShow #mzRail,body.nv.fsr.fsrShow #mzSide{opacity:1;visibility:visible;transition-delay:0s}
+@media(prefers-reduced-motion:reduce){body.nv.fsr header,body.nv.fsr footer{transition:none!important}}

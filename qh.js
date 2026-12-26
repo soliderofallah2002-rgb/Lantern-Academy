@@ -83,7 +83,7 @@
   }
   // a page opened from a window over this one (the reading log, a finished plan …): show it
   document.addEventListener('click', function () { if (!A || !el || !el.classList.contains('on')) return; setTimeout(function () { if (el.classList.contains('on') && seen && A.at() !== seen) hide(true); }, 450); });
-  window.qhShow = function () { if (!el) build(); if (A) A.quiet(); document.querySelectorAll('.toast.show').forEach(function (t) { t.classList.remove('show'); }); q = ''; el.querySelector('#qhF').value = ''; find(); draw(); el.classList.add('on'); document.body.classList.add('qhOn'); el.scrollTop = 0; };
+  window.qhShow = function () { if (window.nvFsOff) window.nvFsOff(); if (!el) build(); if (A) A.quiet(); document.querySelectorAll('.toast.show').forEach(function (t) { t.classList.remove('show'); }); q = ''; el.querySelector('#qhF').value = ''; find(); draw(); if (window.mvIn && !el.classList.contains('on')) mvIn([el.querySelector('.qhHero'), el.querySelector('.qhM')]); el.classList.add('on'); document.body.classList.add('qhOn'); el.scrollTop = 0; };
   window.qhHide = function () { hide(); };
   window.qhOpen = function () { return !!el && el.classList.contains('on'); };
   window.qhInit = function (a) { A = a; if (el) { draw(); find(); } };
