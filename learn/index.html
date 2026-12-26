@@ -236,7 +236,7 @@ header{background:#19528e;border-radius:0;box-shadow:0 1px 6px rgba(21,36,63,.2)
 <header><button class="hb" id="back">◀ Back</button><h1 id="hd">Learn</h1><span class="pts" id="pts">⭐ 0</span></header>
 <main id="main"></main>
 <div id="play"><div class="pt"><button class="hb" id="pBack" style="background:var(--pu)">✕</button><h3 id="pTitle"></h3><span class="pts" id="pPts" style="box-shadow:0 2px 0 #0002">⭐ 0</span></div><div class="prog"><i id="pBar" style="width:0"></i></div><div id="stage"></div></div>
-<script src="../school-config.js"></script><script src="../school-live.js"></script><script src="../cheer.js?v=1"></script>
+<script src="../school-config.js"></script><script src="../school-live.js"></script><script src="../cheer.js?v=2"></script>
 <script>
 /* SchoolTilaawah · Arabic and Islamic Studies.
    Each pupil sees only their own year's topics, and only those their teacher has released for the class in Fruitful
@@ -436,14 +436,14 @@ header{background:#19528e;border-radius:0;box-shadow:0 1px 6px rgba(21,36,63,.2)
       if (!q.length) { if (!slips && perfect(L, `Balloon pop · ${total} out of ${total}`, null, () => aBalloon(L))) return; yay(); s.innerHTML = '<div class="win"><div class="big">🎈</div><h2>All popped!</h2>' + (slips ? TRY : '') + '<button class="next" id="ag">Play again</button> <button class="next" id="nx" style="background:linear-gradient(#b388ff,#7b2ff7);box-shadow:0 5px 0 #4a1b9e">Back to the topic</button></div>'; s.querySelector('#ag').onclick = () => aBalloon(L); s.querySelector('#nx').onclick = () => $('#pBack').click(); return; }
       const it = q[0]; s.innerHTML = `${it.pic ? `<div class="qpic">${esc(it.pic)}</div>` : ''}<div class="q">${it.q}</div><div class="sky"></div>`;
       const sky = s.querySelector('.sky'), W = sky.clientWidth, n = it.o.length, slow = 9 + Math.min(done, 6) * -0.4;
-      let bad = false;
+      let bad = false, won = false;   // won: the right one is popped, so a late tap on another balloon is not a mistake
       function launch() {
         sky.innerHTML = ''; shuffle(it.o).forEach((o, i) => {
           const b = document.createElement('button'); b.className = 'bal'; b.innerHTML = A(o); b.style.background = COL[(i + done) % COL.length];
           const bw = Math.max(80, Math.min(130, Math.floor(W / n) - 8)); b.style.width = bw + 'px'; b.style.minHeight = bw + 'px'; b.style.fontSize = (bw < 110 ? 13 : 15) + 'px'; b.style.padding = (bw < 110 ? 8 : 14) + 'px';
           b.style.left = Math.max(2, Math.min(W - bw - 2, (W / n) * i + (W / n - bw) / 2)) + 'px'; b.style.animationDuration = (slow + Math.random() * 2) + 's'; b.style.animationDelay = (i * 0.5) + 's';
-          b.onclick = (e) => { if (o === it.a) { b.classList.add('pop'); yay(); q.shift(); if (!bad) { markRight(L, it.k); gain(L, 1, e.clientX, e.clientY); } done++; tm.push(setTimeout(next, 500)); }
-            else { slips++; boo(); b.classList.add('pop'); if (!bad) { bad = true; markWrong(L, it.k); } } };
+          b.onclick = (e) => { if (o === it.a) { if (won) return; won = true; b.classList.add('pop'); yay(); q.shift(); if (!bad) { markRight(L, it.k); gain(L, 1, e.clientX, e.clientY); } done++; tm.push(setTimeout(next, 500)); }
+            else { if (won) return; slips++; boo(); b.classList.add('pop'); if (!bad) { bad = true; markWrong(L, it.k); } } };
           sky.appendChild(b);
         });
         tm.push(setTimeout(launch, (slow + 3.5) * 1000));   // missed them all: send them up again
@@ -495,7 +495,7 @@ header{background:#19528e;border-radius:0;box-shadow:0 1px 6px rgba(21,36,63,.2)
   $('#pBack').onclick = () => { if (STOP) STOP(); STOP = null; try { speechSynthesis.cancel(); } catch (e) {} $('#play').classList.remove('on'); if (CUR) lesson(CUR); };
   const bar = (f) => { $('#pBar').style.width = Math.round(Math.min(1, f) * 100) + '%'; };
   function play(L, a) {
-    mvD(2); ACT = a; Cheer.sound.ready();
+    mvD(2); ACT = a; Cheer.sound.ready(); new Image().src = stampSrc();
     if (SUBJ === 'is') { const B = isBank(L); return ({ flash: aFlash, match: aMatch, quiz: (L) => aRun(L, B.filter((q) => q.k[0] === 'q' || q.k[0] === 'w'), '❓ Quiz', 10), tf: (L) => aRun(L, B.filter((q) => q.tf), '✅ True or false?', 99), balloon: aBalloon, order: (L) => aRun(L, B.filter((q) => q.kind === 'build'), '🔢 Put in order', 99), sort: aSort, test: aTest })[a](L); }
     ({ flash: aFlash, match: aMatch, quiz: (L) => aRun(L, bank(L).filter((q) => q.k[0] === 'w' || q.k[0] === 'p'), '❓ Word quiz', 10), listen: aListen, pics: aPics, gap: (L) => aRun(L, bank(L).filter((q) => q.k[0] === 'p'), '✏️ Fill the gap', 99), build: (L) => aRun(L, bank(L).filter((q) => q.kind === 'build'), '🧩 Build it', 99), sort: aSort, test: aTest })[a](L);
   }

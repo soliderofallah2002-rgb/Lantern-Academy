@@ -31,19 +31,23 @@ window.Cheer = (function () {
   }
   const css = `#chWin{position:fixed;inset:0;z-index:10000;display:grid;place-items:center;overflow:auto;padding:18px;background:rgba(14,28,52,.82);font-family:Lexend,system-ui,sans-serif}#chWin canvas{position:fixed;inset:0;width:100%;height:100%;pointer-events:none}
 #chWin>div{position:relative;box-sizing:border-box;width:min(460px,100%);padding:26px 22px 22px;border-radius:24px;background:#fff;color:#15243f;text-align:center;animation:chUp .4s}#chWin h2{margin:0 0 4px;font:600 27px/1.25 Lexend,system-ui,sans-serif;color:#19528e;text-wrap:balance}#chWin p{margin:8px auto;font-size:18px;line-height:1.45;text-wrap:balance}#chWin .t{color:#475670;font-size:16px}
-#chWin .s{width:min(300px,80%);margin:8px auto 2px;display:block;mix-blend-mode:multiply;animation:chStamp .5s .45s both}.chRow{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin-top:16px}.chRow button{min-height:48px;padding:8px 20px;border:0;border-radius:14px;background:#dce9f7;color:#19528e;font:600 17px Lexend,system-ui,sans-serif;cursor:pointer}.chRow button.p{background:#f7a833;color:#2b1a00}.chRow button:focus-visible{outline:3px solid #19528e;outline-offset:2px}
-@keyframes chUp{from{transform:translateY(40px);opacity:0}}@keyframes chStamp{0%{transform:scale(3) rotate(12deg);opacity:0;animation-timing-function:cubic-bezier(.6,0,.9,.6)}44%{transform:scale(.93) rotate(-5deg);opacity:1}100%{transform:scale(1) rotate(-5deg);opacity:1}}@media(max-height:560px){#chWin>div{padding:14px 18px}#chWin .s{width:190px}}
+#chWin .s{position:relative;z-index:3;width:min(340px,96%);height:auto;aspect-ratio:960/699;object-fit:contain;margin:0 auto 10px;display:block;transform:rotate(-5deg);animation:chStamp .5s .45s backwards}#chWin .s.on{animation:none}.chRow{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin-top:16px}.chRow button{min-height:48px;padding:8px 20px;border:0;border-radius:14px;background:#dce9f7;color:#19528e;font:600 17px Lexend,system-ui,sans-serif;cursor:pointer}.chRow button.p{background:#f7a833;color:#2b1a00}.chRow button:focus-visible{outline:3px solid #19528e;outline-offset:2px}
+@keyframes chUp{from{transform:translateY(40px);opacity:0}}@keyframes chStamp{0%{transform:scale(3) rotate(12deg);opacity:0;animation-timing-function:cubic-bezier(.6,0,.9,.6)}44%{transform:scale(.93) rotate(-5deg);opacity:1}100%{transform:scale(1) rotate(-5deg);opacity:1}}@media(max-height:560px){#chWin>div{padding:12px 18px;width:min(640px,100%)}#chWin .s{width:min(230px,60%)}}
 @media(prefers-reduced-motion:reduce){#chWin *{animation-duration:.01s!important}}`;
   // { title, text, small, stamp, buttons: [[label, what it does], …] }: words are plain text
   function win(o) {
     if (!document.getElementById('chCss')) { const s = document.createElement('style'); s.id = 'chCss'; s.textContent = css; document.head.appendChild(s); }
     const old = document.getElementById('chWin'); if (old) old.remove();
     const w = document.createElement('div'), calm = matchMedia('(prefers-reduced-motion:reduce)').matches; w.id = 'chWin'; w.setAttribute('role', 'dialog'); w.setAttribute('aria-modal', 'true'); w.setAttribute('aria-label', 'Passed');
-    w.innerHTML = '<canvas></canvas><div><h2></h2><img class="s" alt="Your teacher’s stamp"><p class="m"></p><p class="t"></p><div class="chRow"></div></div>';
+    w.innerHTML = '<canvas></canvas><div><img class="s" alt="Your teacher’s stamp"><h2></h2><p class="m"></p><p class="t"></p><div class="chRow"></div></div>';
     const $ = (x) => w.querySelector(x); $('h2').textContent = o.title; $('.m').textContent = o.text; $('.t').textContent = o.small || ''; $('.s').src = o.stamp;
     o.buttons.forEach(([t, f], i) => { const b = document.createElement('button'); b.textContent = t; if (!i) b.className = 'p'; b.onclick = () => { w.remove(); f(); }; $('.chRow').appendChild(b); });
     $('.s').addEventListener('animationstart', () => { const hit = calm ? 10 : 220; Thud.play(hit); try { if (navigator.vibrate) setTimeout(() => navigator.vibrate(60), hit); } catch (e) {} }, { once: true });
-    document.body.appendChild(w); $('.chRow button').focus(); if (!calm) confetti($('canvas'));
+    // the stamp's picture is ready before the window opens, and stays put once it has landed whatever the phone does with the animation
+    const im = $('.s'); let open = false; im.addEventListener('animationend', () => im.classList.add('on'));
+    const show = () => { if (open) return; open = true; document.body.appendChild(w); $('.chRow button').focus({ preventScroll: true }); if (!calm) confetti($('canvas')); setTimeout(() => im.classList.add('on'), 1300); };
+    let again = 0; im.onerror = () => { if (!again++ && !/^data:/.test(o.stamp)) im.src = o.stamp + '?r=' + Date.now(); };
+    setTimeout(show, 1500); (im.decode ? im.decode() : Promise.resolve()).then(show, () => setTimeout(show, 400));
   }
   return { sound: Thud, confetti, win };
 })();
