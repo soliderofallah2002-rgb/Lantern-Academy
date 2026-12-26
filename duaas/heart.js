@@ -95,10 +95,17 @@
       hiss(t, 'bandpass', 800, 0.8, 1.5, 0.085); hiss(t, 'highpass', 2600, 0.7, 0.3, 0.03);   // rubber hitting paper
       hiss(t + 0.21, 'bandpass', 1900, 1.1, 0.16, 0.05);                    // and lifting off again
     }
+    function joy(x, t, out) {   // well done! five quick rising notes, a bright finish, and sparkles
+      const note = (at, f, v, len) => [[1, 1, 'triangle'], [2, 0.28, 'sine'], [3, 0.1, 'sine']].forEach(([m, k, type]) => { const o = x.createOscillator(), g = x.createGain(); o.type = type; o.frequency.value = f * m;
+        g.gain.setValueAtTime(0.0001, at); g.gain.exponentialRampToValueAtTime(v * k, at + 0.012); g.gain.exponentialRampToValueAtTime(0.0001, at + len / Math.sqrt(m)); o.connect(g); g.connect(out); o.start(at); o.stop(at + len + 0.02); });
+      [523.25, 659.25, 783.99, 1046.5, 1318.51].forEach((f, i) => note(t + i * 0.09, f, 0.3, 0.4));
+      [523.25, 783.99, 1046.5, 1318.51, 1567.98].forEach((f) => note(t + 0.52, f, 0.17, 1.5));
+      [2093, 2637, 3136, 2793.8, 3520, 4186].forEach((f, i) => note(t + 0.66 + i * 0.075, f, 0.055, 0.35));
+    }
     const session = (k) => { try { if (navigator.audioSession) navigator.audioSession.type = k; } catch (e) {} };
-    return { draw,
+    return { draw, joy,
       ready() { session('auto'); try { c = c || new (window.AudioContext || window.webkitAudioContext)(); if (c.state !== 'running') c.resume().catch(() => {}); } catch (e) {} },   // must be inside a tap, or phones keep it silent
-      async play(wait) { if (!c) return; const at = performance.now() + wait; session('playback'); try { if (c.state !== 'running') await c.resume(); const g = c.createGain(); g.gain.value = 0.9; const lim = c.createDynamicsCompressor(); g.connect(lim); lim.connect(c.destination); draw(c, c.currentTime + Math.max(0.01, (at - performance.now()) / 1000), g); } catch (e) {} setTimeout(() => session('auto'), wait + 900); } };
+      async play(wait) { if (!c) return; const at = performance.now() + wait; session('playback'); try { if (c.state !== 'running') await c.resume(); const g = c.createGain(); g.gain.value = 0.9; const lim = c.createDynamicsCompressor(); g.connect(lim); lim.connect(c.destination); draw(c, c.currentTime + Math.max(0.01, (at - performance.now()) / 1000), g); joy(c, c.currentTime + Math.max(0.01, (at + 430 - performance.now()) / 1000), g); } catch (e) {} setTimeout(() => session('auto'), wait + 2900); } };
   })();
 
   // ---------- the screen ----------
@@ -242,5 +249,5 @@
   }
   document.addEventListener('visibilitychange', () => { if (document.hidden && S && S.mic) stopped(); }); addEventListener('pagehide', stop);
   const tabs = (d, on) => `<div class="hvTop" role="group" aria-label="Learn it or say it by heart"><button data-learn="${esc(d.id)}" aria-pressed="${!on}">📖 Learn it</button><button data-heart="${esc(d.id)}" aria-pressed="${!!on}">🧠 Say it by heart</button></div>`;   // at the top of every duaa
-  window.Heart = { tabs, can: (d) => parts(d).some((x) => words(x[1]).some((w) => w.s)), passed: (d) => mine().d[d.id] || '', open, leave, click, stamp, day, _thud: Thud.draw, _words: words, _judge: judge };
+  window.Heart = { tabs, can: (d) => parts(d).some((x) => words(x[1]).some((w) => w.s)), passed: (d) => mine().d[d.id] || '', open, leave, click, stamp, day, _thud: Thud.draw, _joy: Thud.joy, _words: words, _judge: judge };
 })();
