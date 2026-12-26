@@ -83,6 +83,24 @@
     catch (e) { const r = rate / 16000, y = new Float32Array(Math.floor(n / r)); for (let i = 0; i < y.length; i++) y[i] = all[Math.floor(i * r)]; return y; }
   }
 
+  // ---------- the sound of the stamp coming down on the page (made here, so there is no file to load) ----------
+  const Thud = (() => {
+    let c;
+    function draw(x, t, out) {
+      const N = x.createBuffer(1, x.sampleRate * 0.4, x.sampleRate), d = N.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
+      const amp = (at, v, len) => { const g = x.createGain(); g.gain.setValueAtTime(0.0001, at); g.gain.exponentialRampToValueAtTime(v, at + 0.003); g.gain.exponentialRampToValueAtTime(0.0001, at + len); g.connect(out); return g; };
+      const tone = (at, a, b, v, len) => { const o = x.createOscillator(); o.type = 'sine'; o.frequency.setValueAtTime(a, at); o.frequency.exponentialRampToValueAtTime(b, at + len * 0.6); o.connect(amp(at, v, len)); o.start(at); o.stop(at + len + 0.02); };
+      const hiss = (at, type, f, q, v, len) => { const s = x.createBufferSource(), k = x.createBiquadFilter(); s.buffer = N; k.type = type; k.frequency.value = f; k.Q.value = q; s.connect(k); k.connect(amp(at, v, len)); s.start(at); s.stop(at + len + 0.02); };
+      tone(t, 180, 70, 0.5, 0.2); tone(t, 480, 250, 0.42, 0.1);           // the desk under the page: a deep thump and a knock small speakers can play
+      hiss(t, 'bandpass', 800, 0.8, 1.5, 0.085); hiss(t, 'highpass', 2600, 0.7, 0.3, 0.03);   // rubber hitting paper
+      hiss(t + 0.21, 'bandpass', 1900, 1.1, 0.16, 0.05);                    // and lifting off again
+    }
+    const session = (k) => { try { if (navigator.audioSession) navigator.audioSession.type = k; } catch (e) {} };
+    return { draw,
+      ready() { session('auto'); try { c = c || new (window.AudioContext || window.webkitAudioContext)(); if (c.state !== 'running') c.resume().catch(() => {}); } catch (e) {} },   // must be inside a tap, or phones keep it silent
+      async play(wait) { if (!c) return; const at = performance.now() + wait; session('playback'); try { if (c.state !== 'running') await c.resume(); const g = c.createGain(); g.gain.value = 0.9; const lim = c.createDynamicsCompressor(); g.connect(lim); lim.connect(c.destination); draw(c, c.currentTime + Math.max(0.01, (at - performance.now()) / 1000), g); } catch (e) {} setTimeout(() => session('auto'), wait + 900); } };
+  })();
+
   // ---------- the screen ----------
   const css = `
 .hvTop{display:grid;grid-template-columns:1fr 1.25fr;gap:6px;margin:0 0 16px;padding:6px;border-radius:16px;background:#e3ebf5}.hvTop button{min-height:52px;padding:6px 8px;border-radius:12px;background:none;color:var(--ink);font-size:16.5px;font-weight:600;line-height:1.2}.hvTop [data-heart]{background:#f7a833;color:#2b1a00}.hvTop [data-learn][aria-pressed=true]{background:#fff;box-shadow:0 1px 4px #15243f33}.hvTop [data-heart][aria-pressed=true]{box-shadow:inset 0 0 0 3px #b86c00}.hvTip{margin:0 0 14px;padding:12px 14px;border-radius:14px;background:#fff3dc;color:#5a3a00;font-size:15.5px}.hvTip b{font-weight:600}
@@ -102,8 +120,8 @@
 .hvTabs{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:10px}.hvTabs button{min-height:40px;padding:6px 14px;border-radius:99px;background:#e3ebf5;color:var(--ink);font-weight:500}.hvTabs button[aria-pressed=true]{background:var(--pu);color:#fff}
 .hvBar{height:8px;border-radius:9px;background:#e3ebf5;overflow:hidden;max-width:300px;margin:10px auto 0}.hvBar i{display:block;height:100%;background:var(--pu)}
 #hvWin{position:fixed;inset:0;z-index:50;display:grid;place-items:center;overflow:auto;padding:18px;background:rgba(14,28,52,.82)}#hvWin canvas{position:fixed;inset:0;width:100%;height:100%;pointer-events:none}
-#hvWin>div{position:relative;width:min(460px,100%);padding:26px 22px 22px;border-radius:24px;background:#fff;text-align:center;animation:hvUp .4s}#hvWin h2{margin:0 0 4px;font-size:27px;color:var(--pu)}#hvWin p{margin:8px auto;font-size:18px;text-wrap:balance}#hvWin .s{width:min(300px,80%);margin:8px auto 2px;display:block;mix-blend-mode:multiply;animation:hvStamp .5s .45s cubic-bezier(.2,.9,.3,1.2) both}#hvWin .t{color:var(--mut);font-size:16px}
-@keyframes hvUp{from{transform:translateY(40px);opacity:0}}@keyframes hvStamp{0%{transform:scale(3) rotate(12deg);opacity:0}100%{transform:scale(1) rotate(-5deg);opacity:1}}
+#hvWin>div{position:relative;width:min(460px,100%);padding:26px 22px 22px;border-radius:24px;background:#fff;text-align:center;animation:hvUp .4s}#hvWin h2{margin:0 0 4px;font-size:27px;color:var(--pu)}#hvWin p{margin:8px auto;font-size:18px;text-wrap:balance}#hvWin .s{width:min(300px,80%);margin:8px auto 2px;display:block;mix-blend-mode:multiply;animation:hvStamp .5s .45s both}#hvWin .t{color:var(--mut);font-size:16px}
+@keyframes hvUp{from{transform:translateY(40px);opacity:0}}@keyframes hvStamp{0%{transform:scale(3) rotate(12deg);opacity:0;animation-timing-function:cubic-bezier(.6,0,.9,.6)}44%{transform:scale(.93) rotate(-5deg);opacity:1}100%{transform:scale(1) rotate(-5deg);opacity:1}}
 @media(max-width:480px){.hvBox{font-size:29px;margin-inline:-8px}}@media(prefers-reduced-motion:reduce){.hvBox *,#hvWin *{animation-duration:.01s!important}}`;
   { const s = document.createElement('style'); s.textContent = css; document.head.appendChild(s); }
   const MIC = '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg>', STOP = '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="7" y="7" width="10" height="10" rx="1.500" fill="currentColor"/></svg>';
@@ -156,6 +174,7 @@
   const say = (a, b) => { S.msg = [a, b || '']; paint(); };
 
   async function mic() {
+    Thud.ready();
     if (S.mic) return stopped(); if (S.opening || V.st !== 'ready') return; const me = S, run = S.run; document.querySelectorAll('audio').forEach((a) => a.pause()); if (S.hear) { S.hear.pause(); S.hear = null; }
     if (S.done) begin(S.i, S.mode); S.opening = true; paint();
     const M = Mic({ level(r) { const b = S === me && S.main.querySelector('#hvMic'); if (b) b.style.setProperty('--l', Math.min(1, r * 9).toFixed(2)); },
@@ -208,7 +227,8 @@
     const d = S.d, nm = first(), t = WELL[Math.floor(Math.random() * WELL.length)](nm ? ', ' + esc(nm) : ''), nx = S.nav && S.nav.next, w = document.createElement('div'); w.id = 'hvWin'; w.setAttribute('role', 'dialog'); w.setAttribute('aria-modal', 'true'); w.setAttribute('aria-label', 'Passed');
     w.innerHTML = `<canvas></canvas><div><h2>${t[0]}</h2><img class="s" src="${esc(stamp())}" alt="Your teacher’s stamp"><p>${t[1]}</p><p class="t">${esc(d.title)} · learnt by heart</p><div class="hvRow">${nx ? `<button class="p" data-w="next">Next duaa ›</button>` : ''}<button data-w="ok">${nx ? 'Done' : 'Close'}</button></div></div>`;
     document.body.appendChild(w); const nav = S.nav, me = S; w.onclick = (e) => { const b = e.target.closest('button'); if (!b) return; w.remove(); if (S === me) leave(); location.hash = b.dataset.w === 'next' ? nx : d.id; if (nav && nav.back) nav.back(); }; w.querySelector('button').focus();
-    try { if (navigator.vibrate) setTimeout(() => navigator.vibrate(60), 900); } catch (e) {} if (!matchMedia('(prefers-reduced-motion:reduce)').matches) confetti(w.querySelector('canvas'));
+    const im = w.querySelector('.s'); im.addEventListener('animationstart', () => { const calm = matchMedia('(prefers-reduced-motion:reduce)').matches, hit = calm ? 10 : 220; Thud.play(hit); try { if (navigator.vibrate) setTimeout(() => navigator.vibrate(60), hit); } catch (e) {} }, { once: true });   // 220 ms: the moment it touches the page
+    if (!matchMedia('(prefers-reduced-motion:reduce)').matches) confetti(w.querySelector('canvas'));
   }
   function confetti(c) {
     const x = c.getContext('2d'), W = c.width = innerWidth, H = c.height = innerHeight, C = ['#f7a833', '#a41930', '#19528e', '#1f8a4c', '#ffd76a', '#5cb8ff'], A = Array.from({ length: 130 }, () => ({ x: W / 2 + (Math.random() - 0.5) * 120, y: H * 0.42, u: (Math.random() - 0.5) * 15, v: -5 - Math.random() * 13, r: Math.random() * 6, w: 6 + Math.random() * 8, c: C[Math.floor(Math.random() * C.length)] })); let t = 0;
@@ -222,5 +242,5 @@
   }
   document.addEventListener('visibilitychange', () => { if (document.hidden && S && S.mic) stopped(); }); addEventListener('pagehide', stop);
   const tabs = (d, on) => `<div class="hvTop" role="group" aria-label="Learn it or say it by heart"><button data-learn="${esc(d.id)}" aria-pressed="${!on}">📖 Learn it</button><button data-heart="${esc(d.id)}" aria-pressed="${!!on}">🧠 Say it by heart</button></div>`;   // at the top of every duaa
-  window.Heart = { tabs, can: (d) => parts(d).some((x) => words(x[1]).some((w) => w.s)), passed: (d) => mine().d[d.id] || '', open, leave, click, stamp, day, _words: words, _judge: judge };
+  window.Heart = { tabs, can: (d) => parts(d).some((x) => words(x[1]).some((w) => w.s)), passed: (d) => mine().d[d.id] || '', open, leave, click, stamp, day, _thud: Thud.draw, _words: words, _judge: judge };
 })();
