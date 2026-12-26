@@ -352,8 +352,8 @@ header{background:#19528e;border-radius:0;box-shadow:0 1px 6px rgba(21,36,63,.2)
   // the Topic Challenge must be passed to finish a topic: said under the heading and on the challenge itself
   const mustNote = (ps) => ps
     ? `<p class="mustNote done"><b>You passed this topic.</b> Play the games or take the Topic Challenge again whenever you like.</p>`
-    : `<p class="mustNote"><b>To finish this topic you must pass the Topic Challenge.</b> Practise with the games, then get every question in the challenge right.</p>`;
-  const chalBtn = (ps) => `<button class="act big${ps ? ' done' : ''}" data-a="test"><i>${ICO.trophy}</i><span class="t">Topic Challenge <b class="must">${ps ? '✓ Passed' : 'Must pass'}</b></span><small>${ps ? 'Passed — take it again any time' : 'You must pass this to finish the topic · get every question right'}</small><em class="go">${ICO.go}</em></button>`;
+    : `<p class="mustNote"><b>To finish this topic you must pass the Topic Challenge.</b> Practise with the games, then get at least 80% right first time in the challenge.</p>`;
+  const chalBtn = (ps) => `<button class="act big${ps ? ' done' : ''}" data-a="test"><i>${ICO.trophy}</i><span class="t">Topic Challenge <b class="must">${ps ? '✓ Passed' : 'Must pass'}</b></span><small>${ps ? 'Passed — take it again any time' : 'You must pass this to finish the topic · get 80% right first time'}</small><em class="go">${ICO.go}</em></button>`;
   function lesson(L) {
     mvD(1);
     CUR = L; const ps = P.pass[L.id];
@@ -410,7 +410,7 @@ header{background:#19528e;border-radius:0;box-shadow:0 1px 6px rgba(21,36,63,.2)
       </div>`;
     scrollTo(0, 0);
     $('#main').querySelectorAll('[data-say]').forEach((b) => b.onclick = () => say(b.dataset.say));
-    $('#main').querySelectorAll('[data-a]').forEach((b) => b.onclick = () => { ac(); play(L, b.dataset.a); });
+    $('#main').querySelectorAll('[data-a]').forEach((b) => b.onclick = () => { ac(); play(L, b.dataset.a); }); stamped(L);
   }
   function isBank(L) {
     const W = L.words || [], Q = [];
@@ -429,11 +429,11 @@ header{background:#19528e;border-radius:0;box-shadow:0 1px 6px rgba(21,36,63,.2)
     const s = shell('🎈 Balloon pop'), weak = weakOf(L), COL = ['#e91e63', '#2196f3', '#43a047', '#f4511e', '#7b2ff7', '#00838f'];
     let q = shuffle(isBank(L).filter((x) => x.kind === 'mc' && x.o.every((o) => String(o).length <= 60)));
     q.sort((x, y) => (weak.indexOf(y.k) >= 0) - (weak.indexOf(x.k) >= 0)); q = q.slice(0, 10);
-    const total = q.length; let done = 0, tm = []; if (!total) { s.innerHTML = '<p class="lockMsg">Nothing to play here.</p>'; return; }
+    const total = q.length; let done = 0, tm = [], slips = 0; if (!total) { s.innerHTML = '<p class="lockMsg">Nothing to play here.</p>'; return; }
     STOP = () => tm.forEach(clearTimeout);
     function next() {
       tm.forEach(clearTimeout); tm = []; bar(done / total);
-      if (!q.length) { yay(); s.innerHTML = '<div class="win"><div class="big">🎈</div><h2>All popped!</h2><button class="next" id="ag">Play again</button> <button class="next" id="nx" style="background:linear-gradient(#b388ff,#7b2ff7);box-shadow:0 5px 0 #4a1b9e">Back to the topic</button></div>'; s.querySelector('#ag').onclick = () => aBalloon(L); s.querySelector('#nx').onclick = () => $('#pBack').click(); return; }
+      if (!q.length) { if (!slips && perfect(L, `Balloon pop · ${total} out of ${total}`, null, () => aBalloon(L))) return; yay(); s.innerHTML = '<div class="win"><div class="big">🎈</div><h2>All popped!</h2>' + (slips ? TRY : '') + '<button class="next" id="ag">Play again</button> <button class="next" id="nx" style="background:linear-gradient(#b388ff,#7b2ff7);box-shadow:0 5px 0 #4a1b9e">Back to the topic</button></div>'; s.querySelector('#ag').onclick = () => aBalloon(L); s.querySelector('#nx').onclick = () => $('#pBack').click(); return; }
       const it = q[0]; s.innerHTML = `${it.pic ? `<div class="qpic">${esc(it.pic)}</div>` : ''}<div class="q">${it.q}</div><div class="sky"></div>`;
       const sky = s.querySelector('.sky'), W = sky.clientWidth, n = it.o.length, slow = 9 + Math.min(done, 6) * -0.4;
       let bad = false;
@@ -443,7 +443,7 @@ header{background:#19528e;border-radius:0;box-shadow:0 1px 6px rgba(21,36,63,.2)
           const bw = Math.max(80, Math.min(130, Math.floor(W / n) - 8)); b.style.width = bw + 'px'; b.style.minHeight = bw + 'px'; b.style.fontSize = (bw < 110 ? 13 : 15) + 'px'; b.style.padding = (bw < 110 ? 8 : 14) + 'px';
           b.style.left = Math.max(2, Math.min(W - bw - 2, (W / n) * i + (W / n - bw) / 2)) + 'px'; b.style.animationDuration = (slow + Math.random() * 2) + 's'; b.style.animationDelay = (i * 0.5) + 's';
           b.onclick = (e) => { if (o === it.a) { b.classList.add('pop'); yay(); q.shift(); if (!bad) { markRight(L, it.k); gain(L, 1, e.clientX, e.clientY); } done++; tm.push(setTimeout(next, 500)); }
-            else { boo(); b.classList.add('pop'); if (!bad) { bad = true; markWrong(L, it.k); } } };
+            else { slips++; boo(); b.classList.add('pop'); if (!bad) { bad = true; markWrong(L, it.k); } } };
           sky.appendChild(b);
         });
         tm.push(setTimeout(launch, (slow + 3.5) * 1000));   // missed them all: send them up again
@@ -474,19 +474,20 @@ header{background:#19528e;border-radius:0;box-shadow:0 1px 6px rgba(21,36,63,.2)
   function markWrong(L, k) { const w = weakOf(L); if (w.indexOf(k) < 0) w.push(k); saveP(); }
   function markRight(L, k) { const w = weakOf(L), i = w.indexOf(k); if (i >= 0) { w.splice(i, 1); saveP(); } }
 
-  // ---------- Arabic: a game finished with no mistakes earns the teacher's stamp (cheer.js) ----------
+  // ---------- a game finished with no mistakes earns the teacher's stamp (cheer.js) ----------
   const stampSrc = () => { const f = window.SCHOOL.myStamp(); return (/^data:/.test(f) ? '' : '../') + f; };
   const NM = (() => { const n = String(cls.name || '').trim().split(/\s+/)[0]; return n && n.length < 16 ? ', ' + n : ''; })();
-  const WELL = [['Mā shā’ Allāh', 'Every answer was right. Keep practising so you never forget these words.'], ['Excellent', 'You did not make a single mistake. May Allah increase you in knowledge.'], ['Well done', 'No mistakes at all! Your Arabic is getting stronger every day.'], ['Tabārak Allāh', 'All correct! Now teach these words to someone at home.'], ['Amazing work', 'You got everything right the first time. Keep it up!']];
-  const TRY = SUBJ === 'ar' ? '<p class="note">Get everything right first time to earn your teacher’s stamp.</p>' : '';
+  const WELL = SUBJ === 'is' ? [['Mā shā’ Allāh', 'Every answer was right. Now try to live by what you have learned.'], ['Excellent', 'You did not make a single mistake. May Allah increase you in knowledge.'], ['Well done', 'No mistakes at all! Tell someone at home what you learned today.'], ['Tabārak Allāh', 'All correct! Beneficial knowledge is a gift from Allah.'], ['Amazing work', 'You got everything right the first time. Keep it up!']]
+    : [['Mā shā’ Allāh', 'Every answer was right. Keep practising so you never forget these words.'], ['Excellent', 'You did not make a single mistake. May Allah increase you in knowledge.'], ['Well done', 'No mistakes at all! Your Arabic is getting stronger every day.'], ['Tabārak Allāh', 'All correct! Now teach these words to someone at home.'], ['Amazing work', 'You got everything right the first time. Keep it up!']];
+  const TRY = '<p class="note">Get everything right first time to earn your teacher’s stamp.</p>';
   let ACT = '';   // the game being played
   function perfect(L, small, back, again) {   // true if the stamp was given
-    if (SUBJ !== 'ar') return false; P.st = P.st || {}; (P.st[L.id] = P.st[L.id] || {})[ACT] = today(); saveP();
+    P.st = P.st || {}; (P.st[L.id] = P.st[L.id] || {})[ACT] = today(); saveP();
     const [t, m] = pick(WELL); try { if (AUD) AUD.pause(); speechSynthesis.cancel(); } catch (e) {}
     Cheer.win({ title: t + NM + '!', text: m, small, stamp: stampSrc(), buttons: [back || ['Back to the topic', () => $('#pBack').click()], ['Play again', again]] }); return true;
   }
   // the small stamp on each game already done with no mistakes
-  const stamped = (L) => { if (SUBJ !== 'ar') return; const d = (P.st || {})[L.id] || {}; $('#main').querySelectorAll('.act[data-a]').forEach((b) => { if (d[b.dataset.a]) b.insertAdjacentHTML('beforeend', `<img class="stMini" src="${esc(stampSrc())}" alt="Stamped: no mistakes">`); }); };
+  const stamped = (L) => { const d = (P.st || {})[L.id] || {}; $('#main').querySelectorAll('.act[data-a]').forEach((b) => { if (d[b.dataset.a]) b.insertAdjacentHTML('beforeend', `<img class="stMini" src="${esc(stampSrc())}" alt="Stamped: no mistakes">`); }); };
 
   // ---------- the activity screen ----------
   let STOP = null;
