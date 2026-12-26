@@ -1,0 +1,77 @@
+/* The labelled buttons round the mushaf: Find, Meaning, Recite, Hide words, More (nav.js) */
+.nvB{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;min-width:0;min-height:52px;padding:4px 2px;border-radius:14px;color:var(--ink);font:500 var(--nvT,12.5px)/1.15 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;white-space:nowrap;-webkit-tap-highlight-color:transparent;touch-action:manipulation;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+.nvB svg,.nvI svg{width:var(--nvI,26px);height:var(--nvI,26px);flex:none;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.nvB.on{color:var(--green);font-weight:600}
+#nvMean.on{background:light-dark(#e3edf8,#22324a)}
+@media(hover:hover){.nvB:hover{background:light-dark(#edf3fa,#22324a)}}
+#mic .nvT{position:absolute;top:calc(100% + 4px);left:50%;transform:translateX(-50%);color:var(--ink);font:600 var(--nvT,12.5px)/1.15 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;white-space:nowrap;pointer-events:none}
+body.nv #mic:not(.on):not(.wait){background:#f7a833;color:#2b1a00}
+/* everything that now lives in More (the buttons stay in the page: More presses them) */
+body.nv header>*:not(#bHub):not(.where):not(#bHelp),body.nv footer .tools,body.nv #mzSide .rtGrid,body.nv #fsView,body.nv #mzRail .fsT,body.nv #mzRail .railLogo{display:none!important}
+body.nv:not(.rail) #fsMode{display:none!important}
+body.nv.full:not(.annot):not(.memo):not(.tajweed):not(.ilm) #helpFab{display:none}
+
+/* top bar */
+body.nv header{display:grid;grid-template-columns:64px minmax(0,1fr) 64px;gap:4px;padding:4px 6px}
+body.nv.full:not(.peek) header{display:none}
+body.nv header #bHub,body.nv header #bHelp{display:flex;flex-direction:column;gap:2px;width:auto!important;min-width:0!important;min-height:48px;padding:0;justify-self:stretch;font-size:12px;font-weight:500;line-height:1.15}
+body.nv header #bHub svg,body.nv header #bHelp svg{width:23px;height:23px}
+body.nv header #bHub span,body.nv header #bHelp span{display:block}
+body.nv header .where{display:flex;min-width:0;justify-content:center}
+body.nv header .where b{font-size:18px;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+body.nv header .where small{font-size:13px;opacity:.88}
+body.nv #surBar>b{display:none}
+
+/* bottom bar */
+body.nv footer{grid-template-columns:minmax(0,.85fr) minmax(0,1fr) auto minmax(0,1.2fr) minmax(0,.85fr);gap:0 1px;padding:4px max(4px,calc(50% - 330px)) calc(4px + env(safe-area-inset-bottom))}
+body.nv.full:not(.peek):not(.trMode) footer{display:none}
+body.nv footer .left{grid-column:1/-1;text-align:center;padding:0 8px;margin-bottom:4px}
+body.nv footer #heard{text-align:center}
+body.nv footer #status{height:18px;line-height:18px;-webkit-line-clamp:1;font-size:13.5px}
+body.nv footer #mic{width:60px;height:60px;margin:0 6px 20px}
+body.nv footer #trmNav{gap:8px;padding:0 4px}body.nv footer #trmNav button{width:54px;height:54px;min-width:0}
+body.nv.full.trMode footer>*:not(#trmPanel){display:none!important}
+body.nv.full.trMode footer{padding:0;border:0}
+@media(max-width:370px){.nvB{--nvT:11px}#mic .nvT{--nvT:11px}}
+/* recording your voice (only when the echo is on) */
+#nvRec{display:none;align-items:center;justify-content:center;gap:7px;min-height:40px;padding:0 14px;border-radius:20px;border:1.5px solid #c0392b;color:#c0392b;background:var(--paper);font:600 13.5px/1 system-ui,sans-serif;font-variant-numeric:tabular-nums;white-space:nowrap}
+body.nvRec #nvRec{display:inline-flex}#nvRec i{width:11px;height:11px;border-radius:50%;background:currentColor}#nvRec.on{background:#c0392b;color:#fff}#nvRec.on i{border-radius:2px}
+body.nv footer #nvRec{grid-column:1/-1;justify-self:center;margin-bottom:6px}
+body.annot #nvRec,body.memo #nvRec,body.tajweed #nvRec{visibility:hidden}
+
+/* sideways, iPads and computers: two pages, the same buttons down the sides */
+body.nv.full.rail{--nvI:clamp(21px,3.3vh,31px);--nvT:clamp(11.5px,1.75vh,14.5px)}
+body.nv.full.rail #mzSide .mzBtns{display:flex;align-self:stretch;align-items:stretch;gap:clamp(0px,1.3vh,14px)!important}
+body.nv.full.rail .nvB{min-height:clamp(42px,8.4vh,72px);pointer-events:auto}
+body.nv.full.rail #mzSide #mic{align-self:center;flex:none;width:clamp(48px,8.6vh,78px)!important;height:clamp(48px,8.6vh,78px)!important;min-height:0;margin:2px 0 calc(var(--nvT)*1.15 + 6px)}
+body.nv.full.rail #mzSide #mic>svg{width:50%;height:50%}
+body.nv.full.rail #mzSide #trmNav{justify-content:center;gap:4px}body.nv.full.rail #mzSide #trmNav button{width:42px;height:42px;min-width:0;min-height:0}
+body.nv.full.rail #mzRail .fsTools{display:flex;flex-direction:column;align-items:stretch;gap:2px!important;transform:none!important}
+body.nv.full.rail #mzRail .fsTools>.nvB{width:auto!important;height:auto!important;font-size:var(--nvT)!important;padding:4px 6px}
+body.nv.full.rail #mzRail .fsTools>.nvB svg{width:var(--nvI)!important;height:var(--nvI)!important}
+body.nv.full.rail #mzRail #nvRec{padding:0 8px;font-size:12px;width:auto!important;height:36px!important;font-size:12px!important}
+@media(max-height:450px){body.nv.full.rail #mzSide .mzEta{display:none}}
+@media(max-height:365px){body.nv.full.rail #mzSide .bat,body.nv.full.rail #mzRail .mzPray{display:none}body.nv.full.rail .nvB{min-height:38px;gap:1px}}
+@media(max-height:325px){body.nv.full.rail #mzSide .mzTimer,body.nv.full.rail #mzRail .mzJuz{display:none}}
+
+/* More, and Help */
+.nvS .nvG{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.nvS h3{margin:14px 2px 8px;font-size:14px;font-weight:600;color:var(--muted)}
+.nvTl{display:flex;align-items:center;gap:11px;min-height:60px;padding:8px 10px;border-radius:14px;text-align:left;background:light-dark(#f3f7fc,#1d2622);color:var(--ink);font:500 15px/1.2 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+.nvTl small{display:block;margin-top:3px;font-size:12.5px;font-weight:400;color:var(--muted)}
+.nvTl.on{outline:2px solid var(--green);outline-offset:-2px}
+.nvI{flex:none;display:grid;place-items:center;width:40px;height:40px;border-radius:11px;background:#19528e;color:#fff;--nvI:23px;--nvT:20px}
+.nvI.g{background:#1c7a4a}.nvI.p{background:#7a3fb5}.nvI.s{background:#475670}.nvI.a{background:#f7a833;color:#2b1a00}.nvI.k{background:light-dark(#e3edf8,#22324a);color:var(--green)}
+.nvS.sheet>div{--w:min(860px,100%)}
+.nvH{display:grid;gap:0;margin:0;padding:0;list-style:none}
+.nvH li{display:flex;align-items:center;gap:13px;padding:9px 2px;border-top:1px solid var(--line);font-size:15.5px;line-height:1.35}
+.nvH b{display:block;font-weight:600}.nvH span.d{color:var(--muted);font-size:14px}
+@media(min-width:700px){.nvS .nvG{grid-template-columns:repeat(3,minmax(0,1fr))}.nvS .nvH{grid-template-columns:repeat(2,minmax(0,1fr));column-gap:28px}}
+body.rail .nvS.sheet>div{inset:0 0 0 auto;margin:0;width:min(720px,86vw);max-height:none;border-radius:20px 0 0 20px;padding:14px max(18px,env(safe-area-inset-right)) 18px 18px}
+body.rail .nvS .shead{top:-14px}
+@media(min-width:640px){body.rail #sMore .nvC{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0 12px}body.rail #sMore .nvG{grid-template-columns:minmax(0,1fr);gap:6px}body.rail #sMore h3{margin-top:4px}body.rail #sMore .nvTl{min-height:54px;font-size:14.5px;padding:6px 9px}}
+body.nv:not(.rail) .toast{bottom:calc(var(--nvF,110px) + 12px)}
+/* reciting: a stop square, to match the word under it */
+body.nv:not(.listenmode) #mic.on>svg{visibility:hidden}body.nv:not(.listenmode) #mic.on::before{content:"";position:absolute;left:50%;top:50%;width:30%;height:30%;transform:translate(-50%,-50%);border-radius:18%;background:#fff}
+body.nv #trmPanel.trSide{position:fixed;max-height:34vh;border:1px solid var(--line);border-radius:14px;box-shadow:0 2px 18px rgba(0,0,0,.22);padding:10px 16px}
+body.nv.full.rail #mzRail #nvRec{position:relative;z-index:3;align-self:center}

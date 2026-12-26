@@ -116,7 +116,7 @@ function pageFont(p) {
 const book = $('#book'), mainEl = $('#main');
 let shown = [];
 // one page or two: chosen with the Two pages button (PC / web), otherwise by the screen's shape
-const twoUp = () => opt.view === 'two' ? innerWidth >= 500 : opt.view === 'one' ? false : opt.spread && innerWidth > innerHeight * 1.15 && innerWidth > 640;
+const twoUp = () => opt.view === 'two' ? innerWidth >= 500 : opt.view === 'one' ? false : opt.spread && innerWidth > innerHeight * 1.15 && innerWidth >= 560;
 function toggleView() {
   opt.view = shown.length > 1 ? 'one' : 'two'; store.set('opt', opt); render();
   toast(opt.view === 'two' ? 'Two pages' : 'One page');
@@ -270,7 +270,7 @@ function sizeBook0() {
 // in full-screen two-page view the microphone sits in the empty bar beside the pages
 function placeMic() {
   const mic = $('#mic'), full = document.body.classList.contains('full');
-  if (!full) { document.body.classList.remove('rail'); if ($('#fsMode').parentElement !== document.body) document.body.appendChild($('#fsMode')); if (mic.parentElement !== $('footer')) { $('footer').insertBefore(mic, $('.tools')); } if ($('#fxBtn').parentElement !== $('.tools')) $('.tools').insertBefore($('#fxBtn'), $('#bHint')); if ($('#recBtn').parentElement !== $('.tools')) $('#fxBtn').after($('#recBtn')); mic.style.right = ''; mic.classList.remove('corner'); return; }
+  if (!full) { document.body.classList.remove('rail'); if ($('#fsMode').parentElement !== document.body) document.body.appendChild($('#fsMode')); if (mic.parentElement !== $('footer')) { $('footer').insertBefore(mic, $('.tools')); } if ($('#fxBtn').parentElement !== $('.tools')) $('.tools').insertBefore($('#fxBtn'), $('#bHint')); if ($('#recBtn').parentElement !== $('.tools')) $('#fxBtn').after($('#recBtn')); mic.style.right = ''; mic.classList.remove('corner'); if (window.nvPlace) nvPlace(); return; }
   if (mic.parentElement !== document.body) document.body.appendChild(mic);
   if ($('#fxBtn').parentElement !== $('.tools')) $('.tools').insertBefore($('#fxBtn'), $('#bHint'));
   if (!document.body.classList.contains('rail') && $('#recBtn').parentElement !== $('.tools')) $('#fxBtn').after($('#recBtn'));
@@ -286,6 +286,7 @@ function placeMic() {
     const bt = $('#mzSide .mzBtns'); if (mic.parentElement !== bt) { let g = bt.querySelector('.rtGrid'); if (!g) { g = document.createElement('div'); g.className = 'rtGrid'; } bt.appendChild(mic); bt.appendChild(g); if (EDITION === 'school') g.append($('#fsMode'), $('#fxBtn'), $('#tfBtn'), $('#anBtn'), $('#mmBtn'), $('#tjBtn'), $('#recBtn')); else { g.append($('#fsMode'), $('#tfBtn'), $('#anBtn'), $('#mmBtn'), $('#tjBtn'), $('#ilmBtn')); $('#mzRail .fsTools').append($('#fxBtn'), $('#recBtn')); } bt.appendChild($('#fsView')); }
     mic.classList.remove('corner'); $('#fsMode').classList.remove('corner'); mic.style.right = ''; $('#fsMode').style.right = '';
     { const ac = $('.mzAcc'), ft = rail.querySelector('.fsTools'); if (ac && ft && ac.nextElementSibling !== ft) rail.insertBefore(ac, ft); }   // accuracy sits where the logo was
+    if (window.nvPlace) nvPlace();
     renderRail(); renderStatus(); railFit(); return;
   }
   if ($('#fsMode').parentElement !== document.body) document.body.appendChild($('#fsMode'));
@@ -293,6 +294,7 @@ function placeMic() {
   if (mic.parentElement !== document.body) document.body.appendChild(mic);
   mic.style.right = (corner ? 10 : Math.max(4, bar / 2 - 32)) + 'px';
   const fb = $('#fsMode'); fb.classList.toggle('corner', corner); fb.style.right = (corner ? 16 : Math.max(10, bar / 2 - 26)) + 'px';
+  if (window.nvPlace) nvPlace();
   renderStrip();
 }
 function setFull(on) {
@@ -706,7 +708,7 @@ function tfMenu() {
       if (!TF.on) tfToggle(); else { tfLoad(); tfUpdate(); } }); }
   m.innerHTML = '<div class="tfMT">Tafseer · التفسير</div>' + TFB.map(([v, n]) => `<button data-v="${v}" class="${TF.on && opt.tfBook === v ? 'cur' : ''}"><b>${n.split(' — ')[0]}</b>${n.includes(' — ') ? `<small>${n.split(' — ')[1]}</small>` : ''}</button>`).join('') + (TF.on ? '<button data-v="off" class="off"><b>Turn tafseer off</b></button>' : '');
   m.classList.add('open');
-  const r = $('#tfBtn').getBoundingClientRect(), w = m.offsetWidth, h = m.offsetHeight;
+  const r0 = $('#tfBtn').getBoundingClientRect(), r = r0.width ? r0 : { left: innerWidth / 2 + m.offsetWidth / 2 + 10, right: innerWidth / 2, top: innerHeight / 2, height: 0 }, w = m.offsetWidth, h = m.offsetHeight;   // chosen from More: in the middle
   let x = r.left - w - 10; if (x < 6) x = Math.min(innerWidth - w - 6, r.right + 10);
   m.style.left = Math.max(6, x) + 'px'; m.style.top = Math.max(6, Math.min(innerHeight - h - 6, r.top + r.height / 2 - h / 2)) + 'px';
   setTimeout(() => document.addEventListener('pointerdown', tfMenuAway, true), 0);
@@ -720,7 +722,7 @@ function railAlign() {
   const L = document.querySelector('#mzRail .fsTools'), R = document.querySelector('#mzSide .rtGrid'), V = $('#fsView'), S = $('#mzSide'), RL = $('#mzRail');
   [L, R, V].forEach((e) => { if (e) e.style.transform = ''; });
   if (!L || !R || !S || !document.body.classList.contains('rail') || !document.body.classList.contains('full')) return true;
-  const lr = L.getBoundingClientRect(), rr = R.getBoundingClientRect(); if (!lr.height || !rr.height) return true;
+  const lr = L.getBoundingClientRect(), rr = R.getBoundingClientRect(); if (!lr.height || !rr.height) return RL.scrollHeight <= RL.clientHeight + 1 && S.scrollHeight <= S.clientHeight + 1;
   const g = Math.max(6, (parseFloat(getComputedStyle(document.body).getPropertyValue('--rb')) || 44) * .2);
   const mic = S.querySelector('#mic'), mb = mic && mic.getClientRects().length ? mic.getBoundingClientRect().bottom : S.getBoundingClientRect().top;
   const vis = V && V.getClientRects().length, vh = vis ? V.getBoundingClientRect().height : 0;
@@ -1557,7 +1559,11 @@ function trmShow() {
 function trmPlace() {      // the translation always sits at the foot; if it would cover the page, the top bar is hidden and the page slides up into its room (same size)
   const B = document.body, P = $('#trmPanel'); B.classList.remove('trUp'); mainEl.style.transform = '';
   if (!P || P.hidden) return;
-  P.style.maxHeight = '';
+  P.style.maxHeight = ''; P.classList.toggle('trSide', B.classList.contains('rail')); P.style.left = P.style.right = P.style.top = P.style.bottom = '';
+  if (B.classList.contains('rail')) {      // two pages: across the open book, at the foot, or at the top when the āyah itself is low on the page
+    const b = book.getBoundingClientRect(), hs = [...document.querySelectorAll('.trm')].map((e) => e.getBoundingClientRect()).filter((r) => r.height), low = hs.length && Math.max(...hs.map((r) => r.bottom)) > innerHeight * 0.64;
+    P.style.left = Math.round(b.left) + 'px'; P.style.right = Math.round(innerWidth - b.right) + 'px'; P.style.top = low ? '0' : 'auto'; P.style.bottom = low ? 'auto' : '0'; return;
+  }
   const pgs = [...book.querySelectorAll('.page')].map((e) => e.getBoundingClientRect()).filter((r) => r.height);
   if (!pgs.length) return;
   const ft = P.parentElement.getBoundingClientRect().top, low = Math.max(...pgs.map((r) => r.bottom)), need = Math.min(P.scrollHeight, innerHeight * 0.3);
@@ -2207,6 +2213,7 @@ function helpBusy() {
 }
 function helpHintOff() { const h = $('#helpHint'); if (h) h.remove(); document.querySelectorAll('.hpPulse').forEach((e) => e.classList.remove('hpPulse')); if (!store.get('helpSeen', false)) store.set('helpSeen', true); }
 function helpHint() {
+  if (window.nvPlace) return;   // the buttons have their names on them now
   if (store.get('helpSeen', false)) return;
   if (helpBusy()) { setTimeout(helpHint, 3000); return; }
   const btn = [$('#helpFab'), $('#bHelp')].find((b) => b && helpVisible(b)); if (!btn) { setTimeout(helpHint, 3000); return; }
@@ -6158,8 +6165,8 @@ function wire() {
   const fm = $('#fsMode'); let fmT = 0, fmDown = false, fmLong = false, fmWasHide = false, fmRv = false;
   fm.style.touchAction = 'none'; fm.addEventListener('contextmenu', (e) => e.preventDefault());
   fm.onclick = (e) => {
-    if (!e || e.detail === 0) { if (rvPeek()) return; setMode(opt.mode === 'hide' ? 'follow' : 'hide'); toast(opt.mode === 'hide' ? 'Memorise: words hidden' : 'Follow: all words shown'); return; }   // keyboard / the Hint button
-    if (!fmWasHide) { setMode('hide'); toast('Memorise: words hidden — hold the eye to look, long-press to show them'); }
+    if (!e || e.detail === 0) { if (rvPeek()) return; setMode(opt.mode === 'hide' ? 'follow' : 'hide'); toast(opt.mode === 'hide' ? 'Words hidden: each one appears as you say it' : 'All the words are showing'); return; }   // keyboard / the Hint button
+    if (!fmWasHide) { setMode('hide'); toast('Words hidden: each one appears as you say it'); }
   };
   fm.addEventListener('pointerdown', (e) => {
     fmWasHide = opt.mode === 'hide' && !holdPrev; if (!fmWasHide) return;
@@ -6522,7 +6529,10 @@ function onOpt(k) {
   { const pw = store.get('posW', null); if (pw != null && W[pw]) page = W[pw].p; }   // open where you last were, on this or (with sync) any device
   const sp = store.get('ptr', null);
   ptr = sp != null && sp < E.length && W[E[sp]].p === page ? sp : firstEOnPage(page);
+  if (!store.get('two1', 0)) { store.set('two1', 1); if (opt.view === 'one') { opt.view = 'auto'; store.set('opt', opt); } }   // sideways and on computers: two pages for everyone (More has One page)
   buildGo(); wire(); setMode(opt.mode);
+  if (window.navInit) navInit({ holdShow, toggleView, toast, setListen: setListenMode, listenOpen: lsOpen, listen: () => LS.on, pages: () => shown.length, madrasah: openMad,
+    league: () => (CLS.cid ? () => leagueScreen() : null), revising: () => RV.sess === today() && !RV.done[today()] });
   await render();
   posLive = true;
   if (opt.engine === 'model' && store.get('modelOnce', false)) startModel();   // warm start after first use
