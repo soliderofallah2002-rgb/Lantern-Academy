@@ -38,7 +38,7 @@
   function draw() {
     if (!el) return;
     var S = window.SCHOOL || {}, o = J('opt') || {}, c = J('cls') || {}, saf = !!o.safar || /safar\s*academy/i.test(c.cname || ''), im = el.querySelector('.qhBar img'), src = saf ? 'img/safar.png' : 'img/school-logo.png';
-    if (im.getAttribute('src') !== src) { im.src = src; im.alt = saf ? 'Safar Academy' : S.name || 'As-Suffa Institute'; }
+    if (im.getAttribute('src') !== src) { im.src = src; im.alt = saf ? 'Safar Academy' : S.name || 'As-Suffa Maktab'; }
     var nm = o.role === 'teacher' ? String(J('tchName') || '').trim() : String((c.cid && c.name) || o.student || '').trim().split(/\s+/)[0]; if (/@/.test(nm)) nm = '';
     el.querySelector('#qhHi').textContent = 'Assalaamu alaikum' + (nm ? ', ' + nm : '');
     var when = minutes(), w = A && A.place(), go = el.querySelector('.qhGo'), book = el.querySelector('.qhBook'); go.disabled = !A;

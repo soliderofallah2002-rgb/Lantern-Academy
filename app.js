@@ -2099,7 +2099,7 @@ const HELP_SHEET = {
   sStats: ['Reading log', 'How long you read each day, pages and āyāt, your streak, and the good deeds estimate.'],
   sSet: ['Settings', 'From the top: recognition (engine, accuracy, learning your voice), memorisation, the mushaf and the reciter for tapped āyāt, prayer times, colours and paper, page turning, tafseer, and backup (export / import) at the bottom.'],
   sMad: ['Madrasah', 'Choose how you use the app (teacher, student or just yourself), your name, the opening report card, and for teachers the madrasah, its logo and stamp, and classes.'],
-  sTeach: ['Teacher', 'Sign in with your As-Suffa Institute email, then your classes: add pupils, show the class QR code for pupils to join, and write a message on the league.'],
+  sTeach: ['Teacher', 'Sign in with your As-Suffa Maktab email, then your classes: add pupils, show the class QR code for pupils to join, and write a message on the league.'],
 };
 const HELP_TOOLS = {
   read: 'Tap a word to see its meaning', text: 'Type a note on the page', pen: 'Write on the page with your finger or a pen', hl: 'Highlight words',
@@ -4304,7 +4304,7 @@ function clsRender() {
   }));
 }
 // the first screens ("Who's using SchoolTilaawah?", joining a class, the teacher's first sign-in): who.css
-const WH_TOP = '<div class="whBar"><img src="img/school-logo.png" alt="As-Suffa Institute"><img src="img/icon-192.png" alt=""><b>SchoolTilaawah</b></div><img class="whPic" src="img/as-suffa-building.webp?v=4" alt="The As-Suffa Institute building">';
+const WH_TOP = '<div class="whBar"><img src="img/school-logo.png" alt="As-Suffa Maktab"><img src="img/icon-192.png" alt=""><b>SchoolTilaawah</b></div><img class="whPic" src="img/as-suffa-building.webp?v=5" alt="The As-Suffa Maktab building">';
 const WH_BACK = '<button class="whBk" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.5 5.5 8 12l6.500 6.500"/></svg>Back</button>';
 function clsDlg(html, wire) {
   let d = $('#clsDlg'); if (!d) { d = document.createElement('div'); d.id = 'clsDlg'; document.body.appendChild(d); }
@@ -4739,8 +4739,8 @@ function roleAsk(force) {
   const card = (k, c, p, t, m) => `<button class="role" data-r="${k}" style="--c:${c}"><span class="whI">${ic(p)}</span><b>${t}</b><small>${m}</small>${go}</button>`;
   document.body.classList.add('start');
   clsDlg(`<p class="whHi">Assalaamu alaikum</p><h3>Who’s using SchoolTilaawah?</h3>
-    <div class="roles">${card('teacher', '#19528e', '<path d="M8.500 4H21v11h-8"/><circle cx="6" cy="8.500" r="2.500"/><path d="M2 20v-3.500A3.500 3.500 0 0 1 5.500 13H8l4.500-3.500M9 20v-6"/>', 'I’m a teacher', 'At As-Suffa Institute')}
-    ${card('student', '#7a3fb5', '<path d="M5.500 11.500a6.500 6.500 0 0 1 13 0V20a1 1 0 0 1-1 1h-11a1 1 0 0 1-1-1z"/><path d="M9.500 5.500V4.500a2.500 2.500 0 0 1 5 0v1M9 10.500h6M8.500 21v-5a1 1 0 0 1 1-1h5a1 1 0 0 1 1 1v5M12 15v2"/>', 'I’m a student', 'At As-Suffa Institute')}
+    <div class="roles">${card('teacher', '#19528e', '<path d="M8.500 4H21v11h-8"/><circle cx="6" cy="8.500" r="2.500"/><path d="M2 20v-3.500A3.500 3.500 0 0 1 5.500 13H8l4.500-3.500M9 20v-6"/>', 'I’m a teacher', 'At As-Suffa Maktab')}
+    ${card('student', '#7a3fb5', '<path d="M5.500 11.500a6.500 6.500 0 0 1 13 0V20a1 1 0 0 1-1 1h-11a1 1 0 0 1-1-1z"/><path d="M9.500 5.500V4.500a2.500 2.500 0 0 1 5 0v1M9 10.500h6M8.500 21v-5a1 1 0 0 1 1-1h5a1 1 0 0 1 1 1v5M12 15v2"/>', 'I’m a student', 'At As-Suffa Maktab')}
     ${card('ordinary', '#1f8a56', '<path d="M12 6.500C10 5 6.500 4.500 3 5v13.500c3.500-.5 7 0 9 1.500 2-1.500 5.500-2 9-1.500V5c-3.500-.5-7 0-9 1.500zM12 6.500V20"/>', 'I’m just reading', 'Go straight to the Qur’an')}</div>
     <p class="whFt">You can change this later in <span style="white-space:nowrap">Settings → Student.</span></p>`, (d) => {
     d.querySelectorAll('.role').forEach((b) => b.onclick = () => {
@@ -4992,7 +4992,7 @@ async function tchRender() {
     if (TC.sid && !TC.schools.some((x) => x.id === TC.sid)) { try { TC.schools.push(fsO(await fsReq('tch', 'GET', `/schools/${TC.sid}`))); } catch (e) {} }   // a madrasah just joined with its code
     TC.schools.sort((a, b) => a.name.localeCompare(b.name)); TC.uid = s.uid;
   } catch (e) { b.innerHTML = `<p class="note err">${clsEsc(e.message)}</p><div class="row"><button class="btn alt" id="tRe">Try again</button><button class="btn alt" id="tOut">Sign out</button></div>`; $('#tRe').onclick = tchRender; $('#tOut').onclick = tchOut; return; }
-  // As-Suffa Institute is the only madrasah: every teacher goes straight into it
+  // As-Suffa Maktab is the only madrasah: every teacher goes straight into it
   let NS = TC.schools.find(isOurSch);
   if (!NS) { try { const r = await fsReq('tch', 'POST', ':runQuery', { structuredQuery: { from: [{ collectionId: 'schools' }], limit: 20 } }); NS = (Array.isArray(r) ? r : []).filter((x) => x.document).map((x) => fsO(x.document)).find(isOurSch); } catch (e) {} }
   if (!NS && store.get('tchSch', '')) { try { const x = fsO(await fsReq('tch', 'GET', `/schools/${store.get('tchSch', '')}`)); if (isOurSch(x)) NS = x; } catch (e) {} }
@@ -5097,7 +5097,7 @@ async function tchNameSet(n) {
   for (const t of tchIn()) await fsPatch('tch', `/tclasses/${t.cid}/students/${t.sid}`, { name: n || 'Teacher' }, 1).catch((e) => { if (e.code !== 404) throw e; });
 }
 function tchOut() { delete FBS.tch; store.set('fbS', FBS); TC = { cls: [], cur: null, kids: [] }; clsRender(); tchRender(); if (window.mineOpts) mineOpts(); }
-// This app is for As-Suffa Institute only: no new madrasahs can be set up. A new teacher joins it with its code.
+// This app is for As-Suffa Maktab only: no new madrasahs can be set up. A new teacher joins it with its code.
 const SCH_NAME = window.SCHOOL.name, isOurSch = (x) => !!x && String(ourNm(x.name) || '').toLowerCase().replace(/[^a-z0-9]/g, '').includes(SCH_NAME.toLowerCase().replace(/[^a-z0-9]/g, ''));
 async function tchStaffOk(b) {   // a teacher is someone the owner has added in Fruitful Deeds
   if (FBS.tch.ver) return true;
@@ -5124,7 +5124,7 @@ function schForm(S) {
   b.innerHTML = `<div class="row acctRow">${TC.schools && TC.schools.length ? '<button class="btn alt" id="sfBack">← Back</button>' : `<span class="note acctNote">Signed in as <b>${clsEsc(FBS.tch.email || '')}</b></span><button class="btn alt" id="tOut">Sign out</button>`}</div>
     <h3>${S ? 'Edit ' + clsEsc(S.name) : 'Set up your madrasah'}</h3>
     <p class="note">${S ? '' : 'Your madrasah gets its own classes and league. Its logo appears in the fireworks, on the report card and around the app for your students.'}</p>
-    <div class="row"><label for="sfName">Name</label><input type="text" id="sfName" maxlength="80" placeholder="e.g. As-Suffa Institute" value="${clsEsc(S ? S.name : '')}"></div>
+    <div class="row"><label for="sfName">Name</label><input type="text" id="sfName" maxlength="80" placeholder="e.g. As-Suffa Maktab" value="${clsEsc(S ? S.name : '')}"></div>
     <div class="sfPics"><div class="sfPic"><b>Logo</b><div class="pv" id="pvLogo"></div><label class="btn alt">Choose a picture<input type="file" accept="image/*" id="sfLogo" hidden></label><button class="btn alt sm" id="sfLogoX">No logo</button></div>
       <div class="sfPic"><b>Stamp for report cards <span class="note">(optional)</span></b><div class="pv" id="pvStamp"></div><label class="btn alt">Choose a picture<input type="file" accept="image/*" id="sfStamp" hidden></label><button class="btn alt sm" id="sfStampX">Use a plain stamp</button></div></div>
     <p class="note">A white background is taken away automatically. A photo of your stamp on white paper works well.</p>

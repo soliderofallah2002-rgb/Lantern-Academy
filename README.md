@@ -1,3 +1,3 @@
-# SchoolTilaawah for As-Suffa Institute
+# SchoolTilaawah for As-Suffa Maktab
 
 The web app. School details (name, teachers' email domain, database) are in `school-config.js`.

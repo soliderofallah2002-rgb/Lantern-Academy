@@ -1,4 +1,4 @@
-/* As-Suffa Institute Quraan and Behaviour tracker — main app */
+/* As-Suffa Maktab Quraan and Behaviour tracker — main app */
 {
 const N = window.SCHL, R = window.ART, SND = R.SND;
 const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
@@ -430,7 +430,7 @@ async function renderLogin(msg) {
   let noOwner = false; try { const o = await A.db.doc("meta/owner").get(); noOwner = !o.exists; } catch (e) { }
   document.body.classList.add("front");
   const FD = document.createElement("div"); FD.className = "frkids"; FD.setAttribute("aria-hidden", "true"); FD.innerHTML = ["apple", "grape", "pineapple", "orange", "kiwi", "strawberry"].map((k, i) => R.avatar(k, "", i * 7 + 3)).join("");
-  $("#view").innerHTML = `<div class="frpic"><img src="../img/as-suffa-building.webp?v=4" alt="${esc(window.SCHOOL.name)}"></div>
+  $("#view").innerHTML = `<div class="frpic"><img src="../img/as-suffa-building.webp?v=5" alt="${esc(window.SCHOOL.name)}"></div>
    <div class="frbody"><h1>Fruitful Deeds</h1><p class="frsub">Every pupil’s Qur’an, duaas and good deeds in one place</p>
    <div class="frways" id="frways"><button data-who="t" class="am"><span><b>I’m a teacher</b><small>Points, tests and reports</small></span>${hIco("arrow")}</button><button data-who="p"><span><b>I’m a parent</b><small>See how your child is doing</small></span>${hIco("arrow")}</button></div>
    <div class="card login" id="frlog" hidden><h2 id="frt">Log in</h2><p class="muted" id="frm"></p>
@@ -683,7 +683,7 @@ function renderHome() {
   const face = p => R.avatar(p.fruit, "", seedOf(p));
   const pod = (x, i) => x ? `<button class="hmp p${i + 1}" data-hc="${esc(x.c.id)}" data-go="tracker" data-pid="${esc(x.p.id)}">${face(x.p)}<span class="hmst"><b>${ord(i + 1)}</b>${n(x.v, "point")}</span><span class="hmn">${esc(nm(x.p))}</span></button>` : "";
   const L = [["duaas", "tracker", "Duaas"], ["read", "star", "Reading points"], ["league", "cup", "Class league"], ["rep", "rep", "Student reports"], ["hall", "hall", "Hall display"]];
-  $("#view").innerHTML = `<section class="hmhero"><div class="hmhi"><p>${new Date().toLocaleDateString("en-GB", { weekday: "long", day: "numeric", month: "long" })}</p><h1>Assalaamu alaikum${nmH ? `,<br>${esc(nmH)}` : ""}</h1><p id="hmline">${line}</p></div><img src="../img/as-suffa-building.webp?v=4" alt="${esc(window.SCHOOL.name)}"></section>
+  $("#view").innerHTML = `<section class="hmhero"><div class="hmhi"><p>${new Date().toLocaleDateString("en-GB", { weekday: "long", day: "numeric", month: "long" })}</p><h1>Assalaamu alaikum${nmH ? `,<br>${esc(nmH)}` : ""}</h1><p id="hmline">${line}</p></div><img src="../img/as-suffa-building.webp?v=5" alt="${esc(window.SCHOOL.name)}"></section>
   <div class="hmwrap"><section class="card"><div class="hmh"><h2>Your classes</h2>${Object.keys(A.classes).length > 1 ? `<button class="btn sm" id="hmpick">Choose my classes</button>` : ""}</div>
    <div class="hmcs">${cs.map(c => { const l = D(c), rd = l.filter(readThisWeek).length; return `<div class="hmc"><div class="hmct"><div><h3>${esc(c.name)}</h3><span>${HM.D[c.id] ? n(l.length, "pupil") : "Loading…"}</span></div><div class="hmf" aria-hidden="true">${l.slice(0, 3).map(face).join("")}</div></div>
      <div class="hmr"><span>Read this week</span><b>${rd} of ${l.length}</b></div><i class="ovbar"><i style="width:${l.length ? rd / l.length * 100 : 0}%"></i></i>
@@ -1201,7 +1201,7 @@ async function drawCert(c, art) {
   if (art.sig) { const h = 170, w = Math.min(600, h * art.sig.width / art.sig.height); x.drawImage(art.sig, SX - w / 2, LY - h - 4, w, h); }
   else { x.save(); x.translate(SX, LY - 34); x.rotate(-.05); x.fillStyle = "#1b2a6b"; fitText(x, headName(), 620, 120, '400 #px "Mr Dafoe", cursive'); x.fillText(headName(), 0, 0); x.restore(); }
   x.fillStyle = "#2a2a3a"; x.font = '800 46px "Baloo 2", sans-serif'; x.fillText(headName(), SX, LY + 56);
-  x.fillStyle = "#6b5a45"; x.font = '600 40px "Baloo 2", sans-serif'; x.fillText("Head Teacher, As-Suffa Institute", SX, LY + 104);
+  x.fillStyle = "#6b5a45"; x.font = '600 40px "Baloo 2", sans-serif'; x.fillText("Head Teacher, As-Suffa Maktab", SX, LY + 104);
   return cv;
 }
 const fmtLong = d => (typeof d === "number" ? new Date(d) : d).toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric" });
@@ -2037,8 +2037,8 @@ async function emailParents() {
   for (const c of Object.values(A.classes)) for (const p of await classPupils(c.id)) { if (!p.email) continue; const cs = await A.db.doc("cred/" + p.id).get(); if (cs.exists) rows.push({ p, c, ...cs.data() }); }
   if (!rows.length) return toast("Create parent passwords first.");
   const link = `${url}/#c=${A.configCode()}`;
-  const body = r => `Assalaamu alaikum,\n\nYou can now see ${r.p.first}'s Qur'an and behaviour progress at As-Suffa Institute.\n\nLink: ${link}\nEmail: ${r.email}\nPassword: ${r.pass}\n\nOpen the link, then log in with the email and password above. You can change the password after logging in.\n\nJazakAllahu khayran`;
-  const mail = r => `mailto:${encodeURIComponent(r.email)}?subject=${encodeURIComponent("As-Suffa Institute Quraan tracker login for " + r.p.first)}&body=${encodeURIComponent(body(r))}`;
+  const body = r => `Assalaamu alaikum,\n\nYou can now see ${r.p.first}'s Qur'an and behaviour progress at As-Suffa Maktab.\n\nLink: ${link}\nEmail: ${r.email}\nPassword: ${r.pass}\n\nOpen the link, then log in with the email and password above. You can change the password after logging in.\n\nJazakAllahu khayran`;
+  const mail = r => `mailto:${encodeURIComponent(r.email)}?subject=${encodeURIComponent("As-Suffa Maktab Quraan tracker login for " + r.p.first)}&body=${encodeURIComponent(body(r))}`;
   dialog(`<h2>Email every parent</h2><p class="muted">Each button opens an email ready to send from your own email app. If your browser blocks it, copy the message instead, or download the list for a mail merge.</p>
    <div class="row"><button class="btn o" id="csvx">⬇ Download list (CSV)</button><button class="btn" id="cpall">Copy all messages</button></div>
    <table style="margin-top:8px">${rows.map((r, i) => `<tr><td><b>${esc(nm(r.p))}</b><br><span class="muted">${esc(r.c.name)} · ${esc(r.email)}</span></td><td><a class="btn sm p" href="${esc(mail(r))}" target="_blank" rel="noopener">✉ Open email</a></td><td><button class="btn sm" data-cp="${i}">Copy</button></td></tr>`).join("")}</table><div class="row" style="margin-top:10px"><button class="btn" data-v="ok">Close</button></div>`,
